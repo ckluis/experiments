@@ -471,7 +471,7 @@
     <h2>Kill the node. The user never knows.</h2>
     <p>
       The canonical exchange: on the left, a room and its live view in plain G# — faithful
-      to the shipped tour: a primary-constructor data class, Go-flavored slices,
+      to the shipped tour: a primary-constructor data class, a growable list,
       <code style="font-family:var(--mono);font-size:.88em">scope</code> joining its
       children, <code style="font-family:var(--mono);font-size:.88em">await for</code> over
       an async sequence. On the right, what happens when you murder the machine it runs on.
@@ -483,15 +483,15 @@
         <pre><span class="k">package</span> App.Rooms
 
 <span class="k">import</span> Fugue.Live
-<span class="k">import</span> Gsharp.Extensions.Go   <span class="c">// slices, append</span>
+<span class="k">import</span> System.Collections.Generic
 
 <span class="k">data class</span> <span class="ty">Message</span>(user <span class="ty">UserId</span>, body <span class="ty">string</span>)
 
 <span class="k">class</span> <span class="ty">Room</span> : <span class="ty">Grain</span> {
-    <span class="k">var</span> members = []<span class="ty">UserId</span>{}
+    <span class="k">let</span> members = <span class="ty">List</span>[<span class="ty">UserId</span>]()
 
     <span class="k">func</span> join(user <span class="ty">UserId</span>) {
-        members = append(members, user)   <span class="c">// single-threaded — no lock</span>
+        members.Add(user)   <span class="c">// single-threaded — no lock</span>
     }
     <span class="c">// fugue derives posts() async sequence[Message] from grain writes</span>
 }
@@ -619,10 +619,10 @@ history was already running.</span></pre>
         homework, not the answers, and the view-grain layer is its deepest original bet.</p>
       </div>
       <div class="edge">
-        <h3>Zero training corpus + a v0.3 language.</h3>
+        <h3>Zero training corpus + a v0.6 language.</h3>
         <p>Models write C# and Elixir fluently; they write G# barely. The language is real —
         a compiler, a full spec, a tour small enough to hold in a context window — but it is
-        v0.3 with one primary maintainer, and no model has trained on it. The guts are C#
+        v0.6 with one primary maintainer, and no model has trained on it. The guts are C#
         assemblies and the G# surface is deliberately thin, but day-one agent fluency is
         lost. Stated plainly.</p>
       </div>
@@ -661,7 +661,7 @@ history was already running.</span></pre>
     <p>
       Fugue — a concept study in the G# ecosystem: Orleans virtual actors as the unit of
       state, LiveView-over-SignalR as the unit of interface. Code samples are faithful to
-      the shipped G# tour (v0.3). Cousins to the samen · eigen · kern · streng · taal ·
+      the shipped G# tour (v0.6). Cousins to the samen · eigen · kern · streng · taal ·
       regel family. Independent voices, one score — and every voice immortal.
     </p>
   </div>
