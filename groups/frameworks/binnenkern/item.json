@@ -1,0 +1,26 @@
+{
+  "name": "Binnenkern",
+  "order": 12,
+  "status": "preview",
+  "repo": "ckluis/binnenkern",
+  "line": "define an action once, get the button, API, Help and agent tool",
+  "question": "What if you defined how a deal closes once, and the screen, the API, the Help page and the agent all followed that rule?",
+  "body": "A Go framework for business applications on PostgreSQL. Describe what a record means, who owns it and which actions change it. The server uses those definitions for HTTP, Help, MCP, workflows and reports, and an agent can preview a change before anyone confirms it. The web interface is HTML components and CSS files, with no frontend build. A preview release: use it with fictional data.",
+  "stack": [
+    "Go",
+    "PostgreSQL",
+    "HTML components",
+    "MCP"
+  ],
+  "links": [
+    {
+      "label": "Live",
+      "href": "https://ckluis.github.io/binnenkern/"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/ckluis/binnenkern"
+    }
+  ],
+  "alt": "Binnenkern — one action definition feeding a button, an API call, a Help answer and an agent tool"
+}

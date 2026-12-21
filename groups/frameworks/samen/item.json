@@ -3,12 +3,13 @@
   "order": 10,
   "status": "shipped",
   "repo": "ckluis/samen",
-  "line": "a governed B2B-SaaS foundry",
-  "question": "What if the boring 80% of a SaaS product came preset — and you could support tenants without ever seeing their customers?",
-  "body": "A governed B2B-SaaS foundry that presets the boring 80% — identity, CRM, billing, support, and the product UI — as six governed idioms on one Postgres per product. Support your tenants without ever seeing their customers.",
+  "line": "a B2B SaaS that starts in year two",
+  "question": "What if a new B2B SaaS started with its first year already built, and your own staff couldn't read a customer's personal fields without a yes?",
+  "body": "An open-source Elixir base with sign-up, billing, a CRM, a support desk and an admin console already built and tested, plus a generator that emits a running app. Personal fields stay masked for your staff by default. Support can see a real value only after a second person approves, for a limited time, in a log the customer can read. Erasing a person destroys the key their personal fields are encrypted with.",
   "stack": [
     "Elixir",
     "Ash",
+    "Phoenix LiveView",
     "Oban",
     "Postgres"
   ],
@@ -22,5 +23,5 @@
       "href": "https://github.com/ckluis/samen"
     }
   ],
-  "alt": "samen — a governed B2B-SaaS foundry"
+  "alt": "samen — two planes on one Postgres, both masked, with a vault that opens only through an approved grant"
 }

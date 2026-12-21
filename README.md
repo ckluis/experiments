@@ -18,7 +18,7 @@ and, where one exists, its source repository. Each spec links back to the index.
 ```
 groups/<group>/group.json          title, question line, accent colour, order, old anchors, optional page link
 groups/<group>/<item>/item.json    name, status, line, question, description, stack, facts, links
-groups/<group>/<item>/preview.*    the card image (or "preview": "/path/in/repo.png" in item.json)
+groups/<group>/<item>/preview.*    the drawing beside the entry (or "preview": "/path/in/repo.png" in item.json)
 ```
 
 ```sh
@@ -27,8 +27,9 @@ node build/build.mjs --check  # exits 1 if anything is stale
 ```
 
 To add an experiment, add a folder with an `item.json` and a `preview.png`, then run the build.
-The design lives in `build/index.template.html`. Statuses: `shipped`, `spec`, `concept`,
-`case-study`, `local`, `archived`. `registry.json` is the machine-readable list of every
+The design lives in `build/index.template.html`. The large projects at the top come from
+`build/featured.json`, with their screenshots in `previews/featured/`. Statuses: `shipped`, `spec`, `concept`,
+`preview`, `case-study`, `local`, `archived`. `registry.json` is the machine-readable list of every
 folder and its metadata — don't edit it by hand.
 
 ## The experiments
@@ -41,7 +42,9 @@ folder and its metadata — don't edit it by hand.
 | Foundations | **eigen** — local-first hypermedia in one Rust binary | Rust · Postgres | Spec | [read the spec](eigen.html) |
 | Foundations | **taal** — the BEAM, built on Go | Go · Actor model | Spec | [read the spec](taal.html) |
 | Foundations | **streng** — a closed-world TypeScript | TypeScript · Native compiler | Spec | [read the spec](streng.html) |
-| Platforms & frameworks | **samen** — a governed B2B-SaaS foundry | Elixir · Ash · Oban · Postgres | Shipped | [live](https://ckluis.github.io/samen/) · [code](https://github.com/ckluis/samen) |
+| Platforms & frameworks | **samen** — a B2B SaaS that starts in year two | Elixir · Ash · Phoenix LiveView · Oban · Postgres | Shipped | [live](https://ckluis.github.io/samen/) · [code](https://github.com/ckluis/samen) |
+| Platforms & frameworks | **Binnenkern** — define an action once, get the button, API, Help and agent tool | Go · PostgreSQL · HTML components · MCP | Preview | [live](https://ckluis.github.io/binnenkern/) · [code](https://github.com/ckluis/binnenkern) |
+| Platforms & frameworks | **Binnenkern ERP** — from won deal to paid invoice, built to push Binnenkern | Go · Binnenkern · PostgreSQL | Preview | [live](https://ckluis.github.io/binnenkern-erp/) · [code](https://github.com/ckluis/binnenkern-erp) |
 | Platforms & frameworks | **tinker** — internal tools on data you can't see | Rust · PostgreSQL 18 · MCP | Shipped | [live](https://ckluis.github.io/tinker/) · [code](https://github.com/ckluis/tinker) |
 | Platforms & frameworks | **chord** — the omakase full-stack for G# | G# · Full-stack | Spec | [read the spec](chord.html) |
 | Platforms & frameworks | **fugue** — the Phoenix of G#, on Orleans | G# · Orleans | Spec | [read the spec](fugue.html) |
@@ -49,7 +52,7 @@ folder and its metadata — don't edit it by hand.
 | Platforms & frameworks | **lui** — layout-first UI with an AI sidecar | UI framework · AI sidecar | Spec | [read the spec](lui.html) |
 | Platforms & frameworks | **cauldron** — a web framework from zero dependencies | Common Lisp · SBCL · Zero deps · One binary | Archived | [code](https://github.com/ckluis/cauldron) · [kern took it further](kern.html) |
 | Platforms & frameworks | **crucible-works** — a business platform built to prove cauldron | Common Lisp · On cauldron · Multi-tenant Postgres | Archived | [code](https://github.com/ckluis/crucible-works) · [samen took it further](https://ckluis.github.io/samen/) |
-| Agent tools | **baton** v8.0.0 — just a usage line | Claude Code status line · sh · jq · PowerShell | Shipped | [live](https://ckluis.github.io/baton/) · [code](https://github.com/ckluis/baton) · [changelog](https://github.com/ckluis/baton/blob/main/CHANGELOG.md) · [history](https://ckluis.github.io/baton/#history) |
+| Agent tools | **baton** v8.0.1 — just a usage line | Claude Code status line · sh · jq · PowerShell | Shipped | [live](https://ckluis.github.io/baton/) · [code](https://github.com/ckluis/baton) · [changelog](https://github.com/ckluis/baton/blob/main/CHANGELOG.md) · [history](https://ckluis.github.io/baton/#history) |
 | Agent tools | **luminaryTeam** — a 40-expert adversarial review | Prompts · Multi-agent · Claude | Archived | [live](https://ckluis.github.io/luminaryTeam/) · [code](https://github.com/ckluis/luminaryTeam) |
 | Agent tools | **senkani** — token compression for coding agents | Swift · macOS · MCP | Archived | [live](https://ckluis.github.io/senkani) · [code](https://github.com/ckluis/senkani) |
 | Agent tools | **workflowForge** — paste a workflow, get a page you can send | Single-file HTML · SVG renderer · Bring your own model · No server | Shipped | [live](https://ckluis.github.io/workflowForge/) · [code](https://github.com/ckluis/workflowForge) |
@@ -73,9 +76,9 @@ folder and its metadata — don't edit it by hand.
 
 ## Card drawings
 
-Each card shows `preview.svg` from the item's folder: a drawing of the project's mechanism or signature
+Each entry shows `preview.svg` from the item's folder: a drawing of the project's mechanism or signature
 UI on a dark ground, in one shared style. The spec is in [`build/card-style.md`](build/card-style.md).
-Stars and forks come from GitHub and are cached in `build/github-stats.json`; refresh them with
+Stars, forks and last-push dates in `registry.json` come from GitHub and are cached in `build/github-stats.json`; refresh them with
 `node build/build.mjs --stats`.
 
 The index's own social card is generated from `previews/_social-experiments-src.html`:

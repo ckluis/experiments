@@ -1,0 +1,25 @@
+{
+  "name": "Binnenkern ERP",
+  "order": 13,
+  "status": "preview",
+  "repo": "ckluis/binnenkern-erp",
+  "line": "from won deal to paid invoice, built to push Binnenkern",
+  "question": "What does a framework still lack when you build a whole ERP on it?",
+  "body": "An open-source CRM and ERP on Binnenkern. A won deal drafts the sales order, each delivery creates its own invoice and journal entry, and stock agrees with the books. Purchases need a second employee's approval, and returns become credit notes and refunds. When a screen needs something the framework can't do, the framework gets it. An early preview with fictional data, not ready to run a business.",
+  "stack": [
+    "Go",
+    "Binnenkern",
+    "PostgreSQL"
+  ],
+  "links": [
+    {
+      "label": "Live",
+      "href": "https://ckluis.github.io/binnenkern-erp/"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/ckluis/binnenkern-erp"
+    }
+  ],
+  "alt": "Binnenkern ERP — a won deal becomes an order, a delivery, an invoice and a payment, with a journal entry under each delivery"
+}

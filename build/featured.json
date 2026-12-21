@@ -1,0 +1,32 @@
+[
+  {
+    "item": "samen",
+    "image": "previews/featured/samen.webp",
+    "size": "big"
+  },
+  {
+    "item": "kolom",
+    "image": "previews/featured/kolom.webp"
+  },
+  {
+    "item": "binnenkern",
+    "image": "previews/featured/binnenkern.webp"
+  },
+  {
+    "item": "overlook",
+    "image": "previews/featured/overlook.webp",
+    "note": "Concept: an open letter to Slack"
+  },
+  {
+    "item": "wijzer",
+    "image": "previews/featured/wijzer.webp",
+    "note": "Concept: an open letter to Apple"
+  },
+  {
+    "group": "rewrites",
+    "name": "Rewrites",
+    "image": "previews/featured/rewrites.webp",
+    "size": "wide",
+    "note": "Three rewrites of Campfire in F#"
+  }
+]

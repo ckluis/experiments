@@ -3,7 +3,8 @@
 //
 //   groups/<group>/group.json          one per project type: title, question line, accent, order
 //   groups/<group>/<item>/item.json    one per experiment: name, status, repo, copy, stack, links
-//   groups/<group>/<item>/preview.*    the card image (preview.svg preferred), or "preview": "/repo/path"
+//   groups/<group>/<item>/preview.*    the drawing beside each entry (preview.svg preferred), or "preview": "/repo/path"
+//   build/featured.json                the large projects at the top: an item or a group with a page, and a screenshot
 //
 // Writes registry.json, index.html, the README table and the social-card counts.
 //   node build/build.mjs           write
@@ -24,20 +25,20 @@ const REFRESH = process.argv.includes('--stats');
 
 const STATUS = {
   shipped:      { label: 'Shipped',    filter: 'shipped' },
+  preview:      { label: 'Preview',    filter: 'shipped' },
   spec:         { label: 'Spec',       filter: 'progress' },
   concept:      { label: 'Concept',    filter: 'progress' },
   local:        { label: 'Local',      filter: 'progress' },
   'case-study': { label: 'Case study', filter: 'case' },
   archived:     { label: 'Archived',   filter: 'archived' },
 };
-const FILTERS = [['all', 'All'], ['shipped', 'Shipped'], ['progress', 'Spec & concept'], ['case', 'Case studies'], ['archived', 'Archived']];
+const FILTERS = [['all', 'All'], ['shipped', 'Shipped'], ['progress', 'Specs and concepts'], ['case', 'Case studies']];
 
 const errors = [];
 const rel = p => path.relative(ROOT, p).split(path.sep).join('/');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = n => String(n).padStart(2, '0');
 const isExternal = href => /^https?:\/\//.test(href);
-const fmtDate = iso => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 function readJSON(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
@@ -118,7 +119,7 @@ for (const it of all) if (it.repo && !stats.repos[it.repo]) console.warn(`! no c
 
 /* ---------- derive ---------- */
 
-const counts = { experiments: all.length, shipped: all.filter(i => i.status === 'shipped').length, groups: groups.length };
+const counts = { experiments: all.length, shipped: all.filter(i => STATUS[i.status].filter === 'shipped').length, groups: groups.length };
 groups.forEach((g, gi) => {
   g.num = pad(gi + 1);
   g.items.forEach((it, ii) => { it.num = `${g.num}.${pad(ii + 1)}`; it.group = g; it.primary = it.links[0]; it.gh = it.repo ? stats.repos[it.repo] || null : null; });
@@ -127,65 +128,52 @@ groups.forEach((g, gi) => {
 /* ---------- render pieces ---------- */
 
 const linkAttrs = href => isExternal(href) ? ` href="${esc(href)}" target="_blank" rel="noopener"` : ` href="${esc(href)}"`;
-const arrow = href => isExternal(href) ? '↗' : '→';
-const num = (it, k) => it.gh
-  ? `<span class="c-num${it.gh[k] ? '' : ' zero'}">${it.gh[k]}</span>`
-  : `<span class="c-num none" title="${it.repo ? 'not fetched yet' : 'no public repository'}">—</span>`;
-
-const nav = groups.map(g => `<a href="#${g.slug}" data-nav="${g.slug}" style="--g:${g.accent}"><span>${g.num}</span>${esc(g.nav || g.title)}</a>`).join('');
-const chips = groups.map(g => `<a href="#${g.slug}" data-nav="${g.slug}" style="--g:${g.accent}"><i></i>${esc(g.nav || g.title)}<span>${g.items.length}</span></a>`).join('');
 const filters = FILTERS.map(([k, label], i) => {
-  const n = k === 'all' ? all.length : all.filter(it => STATUS[it.status].filter === k).length;
-  return `<button type="button" data-filter="${k}" aria-pressed="${i === 0}">${label}<span>${n}</span></button>`;
+  const n = all.filter(it => STATUS[it.status].filter === k).length;
+  return `<button type="button" id="f-${k}" data-filter="${k}" aria-pressed="${i === 0}">${label}${k === 'all' ? '' : ` ${n}`}</button>`;
 }).join('');
 
-function card(it) {
-  const facts = it.facts.length ? `<div class="kf">${it.facts.slice(0, 3).map(([n, l]) => `<span><b>${esc(n)}</b> ${esc(l)}</span>`).join('')}</div>` : '';
-  const links = it.links.map((l, i) => `<a class="${i === 0 ? 'kb' : 'kl'}"${linkAttrs(l.href)}>${esc(l.label)} ${arrow(l.href)}</a>`).join('');
-  const updated = it.gh && it.gh.pushed ? `<span class="kd">updated ${fmtDate(it.gh.pushed)}</span>` : '';
-  return `<div class="card" style="--g:${it.group.accent}">
-          <div class="kimg"><img src="${esc(it.previewPath)}" alt="${esc(it.alt || it.name)}" loading="lazy" decoding="async" width="640" height="400"></div>
-          <div class="kbody">
-            <div class="kt"><b>${esc(it.name)}${it.version ? ` <sup>${esc(it.version)}</sup>` : ''}</b><span class="kst s-${it.status}">${STATUS[it.status].label}</span></div>
-            <p class="kq">${esc(it.question)}</p>
-            <p class="kdesc">${esc(it.body)}</p>
-            ${facts}
-            <div class="ks">${it.stack.map(s => `<span>${esc(s)}</span>`).join('')}${updated}</div>
-            <div class="kls">${links}</div>
-          </div>
-        </div>`;
-}
-
 function row(it) {
-  return `<li class="row" id="${it.slug}" data-status="${STATUS[it.status].filter}">
-        <a class="rlink"${linkAttrs(it.primary.href)}>
-          <span class="c-proj"><b>${esc(it.name)}</b>${it.version ? `<sup>${esc(it.version)}</sup>` : ''}</span>
-          <span class="c-desc">${esc(it.line)}</span>
-          <span class="c-st s-${it.status}"><i></i>${STATUS[it.status].label}</span>
-          ${num(it, 'stars')}
-          ${num(it, 'forks')}
-          <span class="c-go" aria-hidden="true">${arrow(it.primary.href)}</span>
-        </a>
-        <details class="more"><summary aria-label="Preview ${esc(it.name)}"><span></span></summary></details>
-        ${card(it)}
+  const more = it.links.slice(1).map(l => `<a${linkAttrs(l.href)} aria-label="${esc(it.name)}: ${esc(l.label)}">${esc(l.label)}</a>`).join('');
+  return `<li class="row" id="${it.slug}" data-status="${STATUS[it.status].filter}" style="--g:${it.group.accent}">
+        <img src="${esc(it.previewPath)}" alt="" loading="lazy" decoding="async" width="640" height="400">
+        <div>
+          <h4><a${linkAttrs(it.primary.href)}>${esc(it.name)}</a></h4>
+          <p>${esc(it.line)}</p>
+          <div class="meta"><span class="s-${it.status}">${STATUS[it.status].label}${it.version ? ` ${esc(it.version)}` : ''}</span>${more}</div>
+        </div>
       </li>`;
 }
 
 function section(g) {
+  const live = g.items.filter(it => it.status !== 'archived');
   const aliases = g.aliases.map(a => `<span id="${esc(a)}" class="alias" aria-hidden="true"></span>`).join('');
-  return `<section class="tg" id="${g.slug}" style="--g:${g.accent}">${aliases}
-      <header class="tgh${g.page ? ' haspage' : ''}">
-        <span class="tgn">${g.num}</span>
-        <h2>${esc(g.title)}</h2>
-        <p>${esc(g.line)}</p>${g.page ? `
-        <a class="tgp"${linkAttrs(g.page.href)}>${esc(g.page.label)} ${arrow(g.page.href)}</a>` : ''}
-        <span class="tgc">${g.items.length}</span>
-      </header>
-      <ol class="rows">
-      ${g.items.map(row).join('\n      ')}
-      </ol>
+  return `<section class="g" id="${g.slug}" style="--g:${g.accent}">${aliases}
+      <header><h3>${esc(g.title)}</h3><p>${esc(g.line)}</p>${g.page ? `<a${linkAttrs(g.page.href)}>${esc(g.page.label)}</a>` : ''}</header>
+      <ul>
+      ${live.map(row).join('\n      ')}
+      </ul>
     </section>`;
 }
+
+const archived = all.filter(it => it.status === 'archived');
+const archive = `<details id="archive"${archived.length ? '' : ' hidden'}><summary>Archived (${archived.length})</summary><div class="g"><ul>
+      ${archived.map(row).join('\n      ')}
+      </ul></div></details>`;
+
+const featured = (readJSON(path.join(ROOT, 'build', 'featured.json')) || []).map(f => {
+  const it = f.item && all.find(i => i.slug === f.item);
+  const g = f.group && groups.find(x => x.slug === f.group);
+  if (!it && !(g && g.page)) errors.push(`build/featured.json: "${f.item || f.group}" is not an item, or not a group with a page`);
+  if (!f.image || !fs.existsSync(path.join(ROOT, f.image))) errors.push(`build/featured.json: image ${f.image} does not exist`);
+  if (errors.length) return '';
+  const name = f.name || (it ? it.name : g.title);
+  return `<a class="f${f.size ? ` ${f.size}` : ''}"${linkAttrs(it ? it.primary.href : g.page.href)}>
+      <img src="${esc(f.image)}" alt="${esc(name)}, a screenshot of its page" decoding="async" width="1200" height="750">
+      <div><h3>${esc(name)}</h3><p>${esc(it ? it.question : g.line)}</p><small>${esc(f.note || STATUS[it.status].label)}</small></div>
+    </a>`;
+}).join('\n    ');
+if (errors.length) { console.error('✗ ' + errors.join('\n  ')); process.exit(1); }
 
 const groupList = groups.map(g => (g.nav || g.title).toLowerCase());
 const describe = `A field index of ${counts.experiments} experiments by Chris Kluis: ${groupList.slice(0, -1).join(', ')} and ${groupList.at(-1)}. Most built solo in spare hours, all in the open.`;
@@ -195,9 +183,8 @@ const describe = `A field index of ${counts.experiments} experiments by Chris Kl
 const template = fs.readFileSync(path.join(ROOT, 'build', 'index.template.html'), 'utf8');
 const vars = {
   COUNT: counts.experiments, SHIPPED: counts.shipped, GROUPS: counts.groups,
-  DESCRIPTION: esc(describe), NAV: nav, CHIPS: chips, FILTERS: filters,
-  SECTIONS: groups.map(section).join('\n    '), FIRST: groups[0].slug,
-  STATS_DATE: stats.fetched ? fmtDate(stats.fetched) : 'not yet fetched',
+  DESCRIPTION: esc(describe), FEATURED: featured, FILTERS: filters,
+  SECTIONS: groups.map(section).join('\n    '), ARCHIVE: archive,
 };
 const html = template.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 const left = html.match(/\{\{\w+\}\}/g);
