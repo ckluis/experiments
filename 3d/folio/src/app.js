@@ -2,21 +2,23 @@
 //
 // Everything you can do goes through do(action): the buttons under the model,
 // the links further down the page, and the fifteen keys on the model's own deck.
-// Without WebGL the poster image stays and the controls never appear.
+// Without WebGL the poster image stays, a line says why, and the controls never appear.
 (function () {
   'use strict';
   const $ = (id) => document.getElementById(id), stageEl = $('top'), canvas = $('view');
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), ease = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer: coarse)').matches;
+  const flat = () => { document.documentElement.classList.add('flat'); stageEl.classList.remove('live'); $('bar').hidden = true; $('flat').hidden = false; document.querySelectorAll('[data-go],[data-ed],#glb').forEach((b) => { b.disabled = true; }); };
   let renderer, stage;
   try { renderer = FolioStudio.makeRenderer(canvas); stage = FolioStudio.createStage(renderer, { shadow: coarse ? 1024 : 2048 }); }
-  catch (e) { canvas.remove(); document.querySelectorAll('[data-go],[data-ed],#glb').forEach((b) => { b.disabled = true; }); return; }
+  catch (e) { canvas.remove(); flat(); return; }
   const F = stage.folio, SH = F.shared, W = F.DIM.W, K = 1.0625 / W, cam = new THREE.PerspectiveCamera(28, 1, 3, 900);
   $('bar').hidden = false;
 
   // ---- State -------------------------------------------------------------------
   const S = { mode: 'local', deck: 'center', view: 'front', edition: 'compute', light: 0, tilt: 108, t: still ? 1 : 0, typed: '', caps: false, focus: false };
-  const goal = { t: 1, amp: 1, speed: 1, bright: 1, rain: 0 }, cur = { explode: 0, host: 0, dusk: still ? 1 : 0, speed: still ? 0 : 1, ui: 0, tilt: 108, cursor: 0 };
+  // With reduced motion the wave stands still until you give it a speed yourself.
+  const goal = { t: 1, amp: 1, speed: still ? 0 : 1, bright: 1, rain: 0 }, cur = { explode: 0, host: 0, dusk: still ? 1 : 0, speed: still ? 0 : 1, ui: 0, tilt: 108, cursor: 0 };
   const ORDER = { left: ['deck', 'left', 'right'], center: ['left', 'deck', 'right'], right: ['left', 'right', 'deck'] };
   const OWN = { local: [0, 0, 0], host: [1, 1, 1], split: [1, 1, 0] };
   const VIEWS = { front: { az: 0.0, pol: 1.17 }, rear: { az: Math.PI - 0.3, pol: 1.2 }, inside: { az: 0, pol: 0.93 } };
@@ -144,11 +146,21 @@
   }
 
   // ---- Frame -------------------------------------------------------------------------
-  let w = 0, h = 0, ratio = 1, free = { top: 0, bottom: 0 }, dirty = true, slow = 0;
+  let w = 0, h = 0, ratio = 1, drops = 0, times = [], free = { top: 0, bottom: 0 }, dirty = true;
+  const sharp = () => { const full = Math.min(devicePixelRatio || 1, coarse ? 1.75 : 2, 2800 / w); return Math.max(full * ratio, Math.min(full, 1)); };
+  // Ease off on slow GPUs, but only when most of the last second was slow, never
+  // below one pixel per point, and climb back when there is room.
+  function pace(real) {
+    if (document.hidden || real > 0.25) { times = []; return; }
+    times.push(real); if (times.length < 60) return;
+    const mid = times.sort((a, b) => a - b)[30]; times = [];
+    if (mid > 0.03 && sharp() > 1) { ratio = Math.max(0.5, ratio * 0.8); drops++; measure(); }
+    else if (mid < 0.018 && ratio < 1 && drops < 4) { ratio = Math.min(1, ratio / 0.8); measure(); }
+  }
   function measure() {
     w = canvas.clientWidth; h = canvas.clientHeight; const phone = getComputedStyle(stageEl).display === 'flex';
     free.full = $('head').offsetHeight + (phone ? 12 : 6); free.nav = 58; if (!free.top) free.top = free.full; free.bottom = phone ? 14 : $('bar').offsetHeight + 10;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.75 : 2, 2800 / w) * ratio); renderer.setSize(w, h, false); cam.aspect = w / h; dirty = true;
+    renderer.setPixelRatio(sharp()); renderer.setSize(w, h, false); cam.aspect = w / h; dirty = true;
   }
   function camera(dt, snap) {
     const o = ease(0.02, 0.4, S.t), host = ease(0, 1, cur.host), x = ease(0, 1, cur.explode), tall = w / h < 0.9, sw = Math.sin(Math.PI * clamp(F.state.k, 0, 1)) * (S.t > 0.45);
@@ -174,7 +186,7 @@
     F.set({ t: S.t, hinge: cur.tilt, explode: ease(0, 1, cur.explode) });
     let d = ease(0.38, 0.9, S.t); d *= S.view === 'rear' ? 0.12 : S.view === 'inside' ? 0.55 : 1; if (S.light) d = S.t < 0.4 ? 1 : d > 0.5 ? 0.06 : 1; cur.dusk = snap ? d : toward(cur.dusk, d, dt, 3.4);
     for (let i = 0; i < 3; i++) { const u = slotModule(i).own.uOwn, g = OWN[S.mode][i] * (cur.host > 0.72 || S.view !== 'front' ? 1 : 0); u.value = still ? g : u.value + clamp(g - u.value, -dt / 0.7, dt / 0.7); }
-    SH.uAmp.value = toward(SH.uAmp.value, goal.amp, dt, 3); SH.uBright.value = toward(SH.uBright.value, goal.bright, dt, 8); SH.uRain.value = toward(SH.uRain.value, goal.rain, dt, 2.5); cur.speed = toward(cur.speed, still ? 0 : goal.speed, dt, 2.5);
+    SH.uAmp.value = toward(SH.uAmp.value, goal.amp, dt, 3); SH.uBright.value = toward(SH.uBright.value, goal.bright, dt, 8); SH.uRain.value = toward(SH.uRain.value, goal.rain, dt, 2.5); cur.speed = toward(cur.speed, goal.speed, dt, 2.5);
     cur.ui = toward(cur.ui, S.t > 0.98 && st.k >= 1 && S.view !== 'inside' ? 1 : 0, dt, st.k < 1 ? 14 : 4); SH.uUi.value = cur.ui;
     cur.cursor = Math.max(0, cur.cursor - dt); SH.uCur.value.z = toward(SH.uCur.value.z, cur.cursor > 0 ? 1 : 0, dt, 6);
     for (const id in DIALS) { const [n, a, b] = DIALS[id]; F.dials[id].rotation.y = -(clamp((goal[n] - a) / (b - a), 0, 1) - 0.5) * 4.6; }
@@ -184,15 +196,15 @@
   }
   let seen = true, last = 0, raf = 0;
   function frame(now) {
-    raf = 0; if (!seen) return; const real = (now - last) / 1000, dt = Math.min(0.05, last ? real : 0.016); last = now;
+    raf = 0; if (!seen) return; const real = last ? (now - last) / 1000 : 0, dt = Math.min(0.05, real || 0.016); last = now;
     if (canvas.clientWidth !== w || canvas.clientHeight !== h) measure();
     step(dt); camera(dt); renderer.render(stage.scene, cam); placeTags();
-    if (real < 0.25) { slow = slow * 0.96 + real * 0.04; if (slow > 0.03 && ratio > 0.55) { ratio *= 0.82; slow = 0.016; measure(); } }   // ease off on slow GPUs
+    if (real > 0) pace(real);
     raf = requestAnimationFrame(frame);
   }
   const go = () => { if (!raf && seen) { last = 0; raf = requestAnimationFrame(frame); } };
   new IntersectionObserver((e) => { seen = e[0].isIntersecting; go(); }).observe(canvas);
-  addEventListener('resize', measure); canvas.addEventListener('webglcontextlost', () => { seen = false; stageEl.classList.remove('live'); $('bar').hidden = true; });
+  addEventListener('resize', measure); canvas.addEventListener('webglcontextlost', () => { seen = false; flat(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { draw.clock = draw.text = draw.dials = true; measure(); });
   buttons(); measure(); step(0.016, true); camera(0, true); renderer.render(stage.scene, cam); stageEl.classList.add('live'); go();
 
@@ -200,7 +212,11 @@
   function glb() {
     const mats = new Map(), byMat = new Map(), n3 = new THREE.Matrix3(), v = new THREE.Vector3(); F.root.updateMatrixWorld(true);
     F.root.traverseVisible((o) => { if (!o.isMesh) return; if (!byMat.has(o.material)) byMat.set(o.material, { p: [], n: [] }); const q = byMat.get(o.material), g = o.geometry, P = g.attributes.position, N = g.attributes.normal, I = g.index, c = I ? I.count : P.count; n3.getNormalMatrix(o.matrixWorld);
-      for (let i = 0; i < c; i++) { const j = I ? I.getX(i) : i; v.fromBufferAttribute(P, j).applyMatrix4(o.matrixWorld).multiplyScalar(0.01); q.p.push(v.x, v.y, v.z); v.fromBufferAttribute(N, j).applyMatrix3(n3).normalize(); q.n.push(v.x, v.y, v.z); } });
+      for (let i = 0; i < c; i += 3) {
+        const at = [0, 1, 2].map((d) => (I ? I.getX(i + d) : i + d)), [a, b, d] = at.map((j) => new THREE.Vector3().fromBufferAttribute(P, j).applyMatrix4(o.matrixWorld).multiplyScalar(0.01));
+        const face = b.clone().sub(a).cross(d.clone().sub(a)); if (face.length() < 1e-14) continue; face.normalize();   // slivers have no direction: leave them out
+        [a, b, d].forEach((x, e) => { q.p.push(x.x, x.y, x.z); v.fromBufferAttribute(N, at[e]).applyMatrix3(n3); if (v.length() < 1e-6) v.copy(face); v.normalize(); q.n.push(v.x, v.y, v.z); });
+      } });
     const J = { asset: { version: '2.0', generator: 'FOLIO' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0, name: 'FOLIO' }], meshes: [{ primitives: [] }], materials: [], accessors: [], bufferViews: [], buffers: [{ byteLength: 0 }] }, parts = []; let off = 0;
     const push = (a, mm) => { const f = new Float32Array(a); J.bufferViews.push({ buffer: 0, byteOffset: off, byteLength: f.byteLength, target: 34962 }); const acc = { bufferView: J.bufferViews.length - 1, componentType: 5126, count: a.length / 3, type: 'VEC3' }; if (mm) { acc.min = [1e9, 1e9, 1e9]; acc.max = [-1e9, -1e9, -1e9]; for (let i = 0; i < f.length; i++) { acc.min[i % 3] = Math.min(acc.min[i % 3], f[i]); acc.max[i % 3] = Math.max(acc.max[i % 3], f[i]); } } J.accessors.push(acc); parts.push(f); off += f.byteLength; return J.accessors.length - 1; };
     byMat.forEach((q, m) => { const c = m.map ? new THREE.Color(0.02, 0.022, 0.024) : m.color; J.materials.push({ pbrMetallicRoughness: { baseColorFactor: [c.r, c.g, c.b, 1], metallicFactor: m.metalness, roughnessFactor: m.roughness } }); J.meshes[0].primitives.push({ attributes: { POSITION: push(q.p, true), NORMAL: push(q.n) }, material: J.materials.length - 1 }); });
@@ -208,5 +224,5 @@
     const H = new Uint32Array([0x46546C67, 2, 28 + js.length + off, js.length, 0x4E4F534A]), B = new Uint32Array([off, 0x004E4942]); return new Blob([H, js, B, ...parts], { type: 'model/gltf-binary' });
   }
   $('glb').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(glb()); a.download = 'folio.glb'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-  window.folio = { run, state: S, goal, cur, model: F, stage, glb, camera: cam, renderer, step, settle(n) { for (let i = 0; i < (n || 400); i++) { step(0.03); camera(0.03); } renderer.render(stage.scene, cam); placeTags(); } };
+  window.folio = { run, get sharp() { return renderer.getPixelRatio(); }, state: S, goal, cur, model: F, stage, glb, camera: cam, renderer, step, settle(n) { for (let i = 0; i < (n || 400); i++) { step(0.03); camera(0.03); } renderer.render(stage.scene, cam); placeTags(); } };
 })();

@@ -126,3 +126,15 @@ footer button{margin:0}
 }
 @media (max-height:760px) and (min-width:821px){h1{font-size:clamp(38px,4.6vw,64px)}.hint{margin-bottom:8px}.stage header{padding-top:12px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* No live 3D: say so, and take away the buttons that need it. */
+.flatnote{position:absolute;left:0;right:0;bottom:28px;padding:0 20px;text-align:center;font-size:15px;color:var(--fg)}
+.flat .eds button,.flat #glb{display:none}
+.flat .modes button{cursor:default;color:inherit;opacity:1}
+.flat .modes button b{text-decoration:none}
+@media (max-width:820px){
+  .flatnote{position:static;padding:14px 20px 22px}
+  .flat .stage{background:var(--deep)}
+  .flat .stage header{position:static;order:-1}
+  .flat .poster{height:auto;aspect-ratio:5/4;margin-top:20px}
+}
