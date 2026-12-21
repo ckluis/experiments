@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FOLIO: shoot the stills</title>
+<style>html,body{margin:0;background:#111}canvas{display:block;max-width:100%;height:auto!important}</style>
+<script src="../vendor/three.min.js"></script>
+<script src="folioModel.js"></script>
+<script src="studio.js"></script>
+</head>
+<body>
+<script>
+// Shoots the page's stills from the live model. shoot(name) draws one of SHOTS
+// and returns the canvas; save it from the console or any browser automation.
+const SHOTS = {
+  open:    { size: [2000, 1250], fov: 32, from: [0, 38, 100], at: [0, 9, 0] },
+  packed:  { size: [1600, 1100], t: 0, dusk: 0, from: [24, 22, 52], at: [6, 3, 0], fov: 30, cup: [24, 0, -8] },
+  deck:    { size: [2000, 1100], dusk: 0.8, from: [5, 27, 31], at: [0.4, 2.6, 0.2], fov: 36 },
+  split:   { size: [2000, 1000], host: 1, own: [1, 1, 0], from: [-24, 38, 96], at: [1, 16.5, -6], fov: 27 },
+  'inside-dock':    { size: [1400, 760], dusk: 0.12, explode: 1, edition: 'dock', from: [0, 66, 52], at: [0, 1, 0.4], fov: 25, hideTop: true, props: false },
+  'inside-compute': { size: [1400, 760], dusk: 0.12, explode: 1, edition: 'compute', from: [0, 66, 52], at: [0, 1, 0.4], fov: 25, hideTop: true, props: false },
+  'inside-pro':     { size: [1400, 760], dusk: 0.12, explode: 1, edition: 'pro', from: [0, 66, 52], at: [0, 1, 0.4], fov: 25, hideTop: true, props: false },
+  card:    { size: [1440, 1260], from: [-26, 36, 92], at: [1, 9, 0], fov: 36 },
+};
+const R = FolioStudio.makeRenderer(null, { preserveDrawingBuffer: true }), stage = FolioStudio.createStage(R, { shadow: 4096 });
+document.body.appendChild(R.domElement);
+function shoot(name, over) {
+  const o = Object.assign({ t: 1, dusk: 1, host: 0, own: [0, 0, 0], order: ['left', 'deck', 'right'], explode: 0, edition: 'compute', hinge: 108, T: 14, props: true }, SHOTS[name], over), F = stage.folio;
+  F.set({ t: o.t, hinge: o.hinge, explode: o.explode, edition: o.edition, to: o.order, k: 1 });
+  o.order.forEach((n, i) => { F.modules[n].own.uOwn.value = o.own[i]; });
+  F.shared.uT.value = o.T; F.shared.uUi.value = 0; Object.assign(stage.state, { dusk: o.dusk, host: o.host });
+  stage.things.cup.visible = stage.things.book.visible = o.props;
+  stage.things.cup.position.set(...(o.cup || [41.5, 0, -3]));
+  for (const n in F.modules) F.modules[n].top.visible = !o.hideTop;
+  F.tick(0, 0); stage.sync();
+  R.setPixelRatio(1); R.setSize(o.size[0], o.size[1]);
+  const c = new THREE.PerspectiveCamera(o.fov, o.size[0] / o.size[1], 2, 900); c.position.set(...o.from); c.lookAt(...o.at);
+  if (o.shift) c.setViewOffset(o.size[0], o.size[1], o.shift[0], o.shift[1], o.size[0], o.size[1]);
+  R.render(stage.scene, c); return R.domElement;
+}
+window.ready = true;
+</script>
+</body>
+</html>
