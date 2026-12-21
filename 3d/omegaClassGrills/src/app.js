@@ -127,22 +127,6 @@
     els.forEach(function (el) { el.classList.add("rv-pre"); io.observe(el); });
   }
 
-  /* radial studio-floor gradient as a CanvasTexture */
-  function makeGroundTexture() {
-    var c = document.createElement("canvas");
-    c.width = c.height = 512;
-    var ctx = c.getContext("2d");
-    var g = ctx.createRadialGradient(256, 200, 20, 256, 256, 300);
-    g.addColorStop(0, "#2a2622");
-    g.addColorStop(0.35, "#121214");
-    g.addColorStop(1, "#060607");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 512, 512);
-    var tex = new THREE.CanvasTexture(c);
-    if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
-    return tex;
-  }
-
   /* ============================================================
      THE ONE LIVE 3D — build a single renderer/scene/camera bound
      to the configurator's .viz slot. Returns a control object with
@@ -160,69 +144,17 @@
       canvas.setAttribute("aria-hidden", "true");
       vizEl.appendChild(canvas);
 
-      renderer = new THREE.WebGLRenderer({
-        canvas: canvas, antialias: true, alpha: false, failIfMajorPerformanceCaveat: false
-      });
-      renderer.setClearColor(0x0b0b0d, 1);
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.25;
-      renderer.outputEncoding = THREE.sRGBEncoding; /* r128 */
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer = OmegaPatio.makeRenderer(canvas, { failIfMajorPerformanceCaveat: false });
 
-      /* --- scene --- */
+      /* --- scene: the patio at dusk (patio.js) and the station on it --- */
       var scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0b0b0d);
-      scene.fog = new THREE.Fog(0x0b0b0d, 320, 720);
-
-      var camera = new THREE.PerspectiveCamera(34, 1, 1, 4000);
-
-      /* --- cinematic lighting: dramatic key + cool fill + warm rim --- */
-      var key = new THREE.DirectionalLight(0xfff1e0, 2.5);
-      key.position.set(120, 200, 160);
-      key.castShadow = true;
-      key.shadow.mapSize.set(1024, 1024);
-      key.shadow.camera.near = 40; key.shadow.camera.far = 700;
-      key.shadow.camera.left = -180; key.shadow.camera.right = 180;
-      key.shadow.camera.top = 180; key.shadow.camera.bottom = -180;
-      key.shadow.bias = -0.0004;
-      scene.add(key);
-
-      var fill = new THREE.DirectionalLight(0x8fb2ff, 0.55);
-      fill.position.set(-160, 90, 60);
-      scene.add(fill);
-
-      var rim = new THREE.DirectionalLight(0xff9a4d, 1.1);
-      rim.position.set(-60, 120, -200);
-      scene.add(rim);
-
-      scene.add(new THREE.HemisphereLight(0x3a4458, 0x14110e, 0.8));
-
-      /* ember glow light near the fire-core (flickers with `fire`) */
-      var emberLight = new THREE.PointLight(0xff5e1e, 0, 260, 2);
-      emberLight.position.set(0, 26, 24);
-      scene.add(emberLight);
-
-      /* reflective/gradient studio ground */
-      var groundMat = new THREE.MeshStandardMaterial({
-        map: makeGroundTexture(), color: 0x3a3a40, metalness: 0.0, roughness: 0.92
-      });
-      var ground = new THREE.Mesh(new THREE.CircleGeometry(900, 64), groundMat);
-      ground.rotation.x = -Math.PI / 2;
-      ground.receiveShadow = true;
-      scene.add(ground);
-
-      /* --- the grill (consumed contract) --- */
+      OmegaPatio.dress(scene, renderer);
       var model = createOmegaGrill();
       scene.add(model.root);
-      model.root.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
-      /* frame camera via fitRadius */
-      var r = (typeof model.fitRadius === "number" && model.fitRadius > 0) ? model.fitRadius : 140;
-      var fovR = camera.fov * Math.PI / 180;
-      var dist = (r / Math.sin(fovR / 2)) * 0.92;
-      /* a 3/4 view from front-right, matching the page's renders */
-      camera.position.set(dist * 0.42, dist * 0.30, dist * 0.86);
+      var camera = new THREE.PerspectiveCamera(34, 1, 5, 4000);
+      camera.position.setFromSphericalCoords(600, OmegaPatio.VIEW.pol, OmegaPatio.VIEW.az);
+      camera.position.add(new THREE.Vector3().fromArray(OmegaPatio.TARGET));
 
       /* OrbitControls attach to the .viz placeholder (captures pointer) */
       var controls = new THREE.OrbitControls(camera, canvas);
@@ -230,25 +162,18 @@
       controls.dampingFactor = 0.06;
       controls.enablePan = false;
       controls.enableZoom = false; /* never hijack the page's wheel scroll */
-      controls.minDistance = r * 0.9;
-      controls.maxDistance = r * 5;
-      controls.minPolarAngle = 0.15 * Math.PI;
-      controls.maxPolarAngle = 0.52 * Math.PI;
-      controls.target.set(0, 116, 8); /* mid-height of the open station (cm) */
-      controls.autoRotate = false;
-      controls.autoRotateSpeed = 0.9;
+      controls.minPolarAngle = 0.28 * Math.PI;
+      controls.maxPolarAngle = 0.51 * Math.PI;
+      controls.minAzimuthAngle = -1.1; /* the cedar screen stands behind it */
+      controls.maxAzimuthAngle = 1.1;
+      controls.target.fromArray(OmegaPatio.TARGET);
       controls.update();
 
-      /* Fit the open station (~300 cm wide with roof overhang, ~250 cm tall)
-         to whatever aspect the stage has, keeping the current orbit direction. */
+      /* Fit the open station to whatever aspect the stage has, keeping the
+         current orbit direction. */
       function frameCamera() {
-        var vf = fovR / 2;
-        var hf = Math.atan(Math.tan(vf) * camera.aspect);
-        var need = Math.max(150 / Math.tan(vf), 165 / Math.tan(hf)) * 1.26 + 40;
         var dir = camera.position.clone().sub(controls.target).normalize();
-        camera.position.copy(controls.target).addScaledVector(dir, need);
-        /* fog only swallows the far floor, never the cabinet */
-        if (scene.fog) { scene.fog.near = need + 110; scene.fog.far = need + 620; }
+        camera.position.copy(controls.target).addScaledVector(dir, OmegaPatio.distance(camera.fov, camera.aspect));
         controls.update();
       }
 
@@ -285,13 +210,14 @@
 
       /* initial pose — Closed, grate default 0.4 */
       ctrl.set(0, 0, 0, 0.4);
+      model.update(3.1); /* a settled flame, also what reduced motion shows */
 
       /* --- render on demand ---------------------------------------
          Only draw while the stage is on screen and the tab is visible,
          and only when something changed: a control, an orbit drag/damping,
          a resize, or live fire flicker. Off screen it costs nothing. */
       var dirty = true, onScreen = true, tabVisible = !document.hidden, rafId = null;
-      var last = performance.now(), clock = 0, firstFrame = true;
+      var last = performance.now(), clock = 3.1, firstFrame = true;
       function invalidate() { dirty = true; kick(); }
       ctrl.invalidate = invalidate;
       controls.addEventListener("change", function () { dirty = true; });
@@ -301,15 +227,10 @@
         rafId = null;
         if (!onScreen || !tabVisible) return;
         var dt = Math.min(0.05, (now - last) / 1000);
-        last = now; clock += dt;
+        last = now; if (!REDUCED) clock += dt;
         var moving = controls.update(); /* true while damping */
-        var flicker = !REDUCED && ctrl.fire > 0.01;
-        if (flicker) {
-          var noise = 0.75 + 0.25 * Math.sin(clock * 11) * Math.sin(clock * 6.3 + 1.7);
-          emberLight.intensity = ctrl.fire * 3.2 * noise;
-        } else {
-          emberLight.intensity = ctrl.fire * 3.2;
-        }
+        var flicker = !REDUCED && ctrl.fire > 0.01; /* flames, sparks and smoke move */
+        if (flicker) model.update(clock);
         if (dirty || moving || flicker) {
           renderer.render(scene, camera);
           dirty = false;

@@ -37,6 +37,7 @@
   <script src="../vendor/three.min.js"></script>
   <script src="../vendor/OrbitControls.js"></script>
   <script src="./grillModel.js"></script>
+  <script src="./patio.js"></script>
 </head>
 <body>
   <div id="app"></div>
@@ -62,23 +63,18 @@
         (!!window.WebGLRenderingContext);
     });
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = OmegaPatio.makeRenderer();
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(innerWidth, innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    renderer.outputEncoding = THREE.sRGBEncoding;
     document.getElementById('app').appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b0b0d);
+    OmegaPatio.dress(scene, renderer);
 
     const grill = createOmegaGrill();
     scene.add(grill.root);
 
-    const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 1, 3000);
+    const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 5, 4000);
     const R = grill.fitRadius;
     camera.position.set(R * 1.0, R * 0.8, R * 1.5);
 
@@ -88,31 +84,6 @@
     controls.minDistance = R * 0.5;
     controls.maxDistance = R * 4;
     controls.maxPolarAngle = Math.PI * 0.52;
-
-    // lights: cool key + warm ember fill + cool rim + hemi ambient
-    scene.add(new THREE.HemisphereLight(0x9fb4d0, 0x101014, 0.5));
-    const key = new THREE.DirectionalLight(0xffffff, 2.5);
-    key.position.set(120, 230, 140);
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.left = -200; key.shadow.camera.right = 200;
-    key.shadow.camera.top = 300; key.shadow.camera.bottom = -40;
-    key.shadow.camera.near = 1; key.shadow.camera.far = 800;
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(0xff8a3c, 0.7);
-    fill.position.set(50, 60, 120);
-    scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xbcd0ff, 0.8);
-    rim.position.set(-110, 120, -100);
-    scene.add(rim);
-
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(1400, 1400),
-      new THREE.ShadowMaterial({ opacity: 0.34 })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
 
     // HUD wiring — roof / doors / fire / grate
     const rEl = document.getElementById('r'), dEl = document.getElementById('d');
@@ -141,7 +112,6 @@
     }
     apply();
 
-    // subtle ember flicker so the fire reads alive in the harness
     let t0 = performance.now();
     addEventListener('resize', () => {
       camera.aspect = innerWidth / innerHeight;
@@ -149,11 +119,7 @@
       renderer.setSize(innerWidth, innerHeight);
     });
     renderer.setAnimationLoop(() => {
-      const f = parseFloat(fEl.value);
-      if (f > 0.25) {
-        const flick = 1 + Math.sin((performance.now() - t0) * 0.012) * 0.06;
-        grill.parts.emberBed.scale.y = flick;
-      }
+      grill.update((performance.now() - t0) / 1000);
       controls.update();
       renderer.render(scene, camera);
     });

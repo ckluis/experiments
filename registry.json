@@ -1284,7 +1284,7 @@
           "body": "One wide sealed stainless cabinet that opens into a full outdoor fire station in three zones: a prep + sink counter, a brasero-fed Argentine parrilla, and a vertical rack smoker — sheltered by two lift-up roofs. Designed so a master asador and a master pitmaster can both work it at once. Configure it live, then read the full plan.",
           "stack": [
             "Three.js",
-            "Two-axis rig",
+            "Parametric rig",
             "PBR + reflections",
             "No-build"
           ],

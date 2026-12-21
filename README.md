@@ -70,7 +70,7 @@ folder and its metadata — don't edit it by hand.
 | Design studies | **Overlook** — an open letter to Slack | Vanilla JS · 12 live demos · Agent sim · No-build | Concept | [read the letter](overlook/index.html) · [see the graph](overlook/index.html#graph) |
 | Design studies | **wijzer** — an open letter to Apple | SVG · Computed ephemeris · True scale · No-build | Concept | [read the letter](wijzer/index.html) · [try the faces](wijzer/index.html#swipe) |
 | Design studies | **uiExplorer** — the UI Lab | HTML/CSS · Zero-dep · AI-native | Shipped | [live](https://ckluis.github.io/uiExplorer/) · [code](https://github.com/ckluis/uiExplorer) |
-| Design studies | **omegaClass** — an outdoor fire station in one cabinet | Three.js · Two-axis rig · PBR + reflections · No-build | Concept | [open the 3d](3d/omegaClassGrills/index.html) · [read the plan](3d/omegaClassGrills/PLAN.md) |
+| Design studies | **omegaClass** — an outdoor fire station in one cabinet | Three.js · Parametric rig · PBR + reflections · No-build | Concept | [open the 3d](3d/omegaClassGrills/index.html) · [read the plan](3d/omegaClassGrills/PLAN.md) |
 | Design studies | **STOWORK** — a carry-on that becomes a workstation | Three.js · Parametric rig · No-build | Concept | [open the 3d](3d/portable-office/index.html) · [read the plan](3d/portable-office/PLAN.md) |
 <!-- registry:end -->
 
@@ -87,6 +87,9 @@ The index's own social card is generated from `previews/_social-experiments-src.
 npx playwright screenshot --viewport-size=1200,630 --wait-for-timeout=3000 \
   previews/_social-experiments-src.html previews/social-experiments.png
 ```
+
+The two 3D studies' social cards come from `previews/_social-3d-src.html#omegaClassGrills` and `#portable-office`, shot the same
+way at 1200 × 630. They use the stills in each study's own folder.
 
 ## The rewrites page
 

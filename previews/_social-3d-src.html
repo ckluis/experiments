@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<!-- Social cards for the two 3D studies. Open with #omegaClassGrills or #portable-office. -->
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f9f4ea;font-family:"Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.pic{position:absolute;right:0;top:0;width:720px;height:630px;background-size:cover}
+.pad{position:relative;width:480px;height:100%;padding:56px 44px 52px 60px;display:flex;flex-direction:column}
+.top,.url{font-family:"JetBrains Mono",monospace;font-size:14px;color:#6e6455}
+.top{letter-spacing:.14em;text-transform:uppercase}.top b{font-weight:500;color:#1a160f}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center}
+h1{font-family:"Fraunces",Georgia,serif;font-size:66px;font-weight:650;line-height:1;letter-spacing:-.02em;color:#1a160f}
+p{margin-top:22px;font-size:23px;line-height:1.42;color:#4a4236}
+.url{border-top:1px solid #ddd3c1;padding-top:22px;font-size:13px;white-space:nowrap}
+</style></head><body><div class="pic"></div>
+<div class="pad"><div class="top"><b>ckluis</b> / experiments</div><div class="mid"><h1></h1><p></p></div><div class="url"></div></div>
+<script>
+const P={
+ 'omegaClassGrills':['omegaClass','One stainless cabinet that opens into a prep counter, a wood-fired parrilla and a rack smoker, under two lift-up roofs.','omegaClassGrills/assets/asado.webp','49% 50%'],
+ 'portable-office':['STOWORK','A carry-on that unfolds into a three-monitor workstation in under two minutes.','portable-office/renders/hero-ready.webp','50% 50%'],
+}[location.hash.slice(1)];
+document.querySelector('h1').textContent=P[0];document.querySelector('p').textContent=P[1];
+document.querySelector('.url').textContent='ckluis.github.io/experiments/3d/'+location.hash.slice(1);
+const d=document.querySelector('.pic').style;d.backgroundImage=`url(../3d/${P[2]})`;d.backgroundPosition=P[3];
+</script></body></html>
