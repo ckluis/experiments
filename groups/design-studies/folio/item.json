@@ -1,0 +1,25 @@
+{
+  "name": "FOLIO",
+  "order": 60,
+  "status": "concept",
+  "line": "a desk that packs into three 20 cm squares",
+  "question": "Can a three-screen desk pack into a stack narrower than a sheet of paper?",
+  "body": "Three 20 cm modules that stack for travel and open into three screens, a full-size split keyboard and a deck of controls. The live model works: type on it, turn the dials, hand it to a laptop, move the deck, or take it apart to see what each edition holds.",
+  "stack": [
+    "Three.js",
+    "Parametric rig",
+    "GLSL",
+    "No-build"
+  ],
+  "links": [
+    {
+      "label": "Open the 3D",
+      "href": "3d/folio/index.html"
+    },
+    {
+      "label": "Read the plan",
+      "href": "3d/folio/PLAN.md"
+    }
+  ],
+  "alt": "FOLIO: three stacked squares that open into a row of three screens"
+}

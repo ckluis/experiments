@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>FOLIO: model checks</title>
+<style>body{font:15px/1.6 system-ui;margin:40px;max-width:70ch}li.bad{color:#b3261e;font-weight:600}</style>
+<h1>FOLIO model checks</h1><ul id="out"></ul>
+<script src="../vendor/three.min.js"></script><script src="folioModel.js"></script>
+<script>
+const F = createFolio(), D = F.DIM, out = [], ok = (name, pass, note) => { out.push({ name, pass, note }); const li = document.createElement('li'); li.className = pass ? '' : 'bad'; li.textContent = (pass ? 'pass  ' : 'FAIL  ') + name + (note ? ' (' + note + ')' : ''); document.getElementById('out').append(li); };
+const box = (o) => new THREE.Box3().setFromObject(o), mods = Object.values(F.modules), EPS = 0.05;
+const gap = (a, b) => Math.max(a.min.x - b.max.x, b.min.x - a.max.x, a.min.y - b.max.y, b.min.y - a.max.y, a.min.z - b.max.z, b.min.z - a.max.z);
+const lights = []; F.root.traverse((o) => { if (o.isLight) lights.push(o); });
+F.set({ t: 0 }); let s = box(F.root).getSize(new THREE.Vector3());
+ok('packed size is 20.4 x 20.4 x 7.3 cm', Math.abs(s.x - 20.4) < 0.1 && Math.abs(s.z - 20.4) < 0.1 && s.y < 7.3, [s.x, s.z, s.y].map((v) => v.toFixed(2)).join(' x '));
+let worst = 9, when = 0; for (let t = 0; t <= 0.5; t += 0.004) { F.set({ t }); const b = mods.map((m) => box(m.g)); for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) { const g = gap(b[i], b[j]); if (g < worst) { worst = g; when = t; } } }
+ok('modules never pass through each other while unpacking', worst > -EPS, 'closest ' + worst.toFixed(3) + ' cm at t=' + when.toFixed(2));
+for (const [a, b] of [['center', ['left', 'deck', 'right']], ['left', ['deck', 'left', 'right']], ['right', ['left', 'right', 'deck']], ['left again', ['deck', 'left', 'right']], ['center again', ['left', 'deck', 'right']]]) {
+  F.set({ t: 1 }); F.order(b); worst = 9; for (let k = 0; k <= 1.0001; k += 0.01) { F.set({ k: Math.min(1, k) }); const q = mods.map((m) => box(m.g)); for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) worst = Math.min(worst, gap(q[i], q[j])); }
+  ok('deck moves to ' + a + ' without touching the others', worst > -EPS, 'closest ' + worst.toFixed(3) + ' cm');
+}
+F.set({ t: 1, hinge: D.MAX_HINGE }); // the back of the lid against the top front edge of the spine
+const a = D.MAX_HINGE * Math.PI / 180, py = D.H - 0.05 - D.AX_Y - 0.07, pz = D.SPINE_F - D.AX_Z, back = -(pz * Math.sin(a) - py * Math.cos(a)); // distance behind the lid's mid-plane
+ok('lid clears the spine at ' + D.MAX_HINGE + ' degrees', back > 0.35, (back - 0.35).toFixed(3) + ' cm to spare');
+F.set({ t: 0 }); const caps = Math.max(...Object.values(F.keys).map((k) => box(k.mesh).max.y - k.mesh.parent.parent.position.y)); ok('closed lid clears the keys', caps < D.AX_Y - 0.37, 'keys ' + caps.toFixed(2) + ', glass ' + (D.AX_Y - 0.37).toFixed(2));
+ok('69 typing keys and 15 deck keys', Object.keys(F.keys).length === 84, Object.keys(F.keys).length + ' keys');
+window.results = out;
+</script>

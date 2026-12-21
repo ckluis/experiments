@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOLIO: your desk, unfolded</title>
+<meta name="description" content="A 3D concept for a workstation in three 20 cm squares. It packs into one stack, opens into three screens and a split keyboard, and hands itself to your laptop at the press of a key.">
+<link rel="canonical" href="https://ckluis.github.io/experiments/3d/folio/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ckluis / experiments">
+<meta property="og:url" content="https://ckluis.github.io/experiments/3d/folio/">
+<meta property="og:title" content="FOLIO: your desk, unfolded">
+<meta property="og:description" content="Three 20 cm squares that open into three screens, a split keyboard and a control deck. Type on it, turn the dials, take it apart.">
+<meta property="og:image" content="https://ckluis.github.io/experiments/previews/social-folio.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="FOLIO, three open modules in a row on a green desk at dusk, one orange wave running across all three screens">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@ckluis">
+<meta name="twitter:creator" content="@ckluis">
+<meta name="twitter:image" content="https://ckluis.github.io/experiments/previews/social-folio.png">
+<meta name="theme-color" content="#1a2120">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/three.min.js"></script>
+<script defer src="src/folioModel.js"></script>
+<script defer src="src/studio.js"></script>
+<script defer src="src/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#packs">Skip the 3D model</a>
+
+<section class="stage" id="top" aria-label="FOLIO in 3D">
+  <img class="poster" src="renders/open.webp" width="2000" height="1250" alt="FOLIO open on a green desk at dusk: three screens carrying one orange wave, a split keyboard, and a control deck in the middle.">
+  <canvas id="view" tabindex="0" aria-label="Live 3D model of FOLIO. With this focused, your keyboard types on it. Arrow keys turn the view, Escape leaves."></canvas>
+  <div class="tags" id="tags" aria-hidden="true"></div>
+  <header id="head">
+    <nav><a href="../../index.html">&larr; Experiments</a><a href="PLAN.md">Read the plan</a></nav>
+    <div class="title">
+      <h1>Your desk. Unfolded.</h1>
+      <p>FOLIO is a workstation in three 20&nbsp;cm squares. Packed, it is one small stack. Open, it is three screens, a full-size split keyboard and a deck of controls.</p>
+    </div>
+  </header>
+  <div class="bar" id="bar" hidden>
+    <p class="hint" id="hint" aria-live="polite">Click a key and type. Turn a dial. Drag the desk to look around.</p>
+    <div class="controls">
+      <div class="pack"><button type="button" id="play" aria-label="Pack or unfold">Pack</button><label><span>Packed</span><input type="range" id="t" min="0" max="1000" value="1000" aria-label="From packed to open"><span>Open</span></label></div>
+      <fieldset data-group="mode"><legend>Computer</legend><button type="button" data-v="local">Local</button><button type="button" data-v="host">Host</button><button type="button" data-v="split">Split</button></fieldset>
+      <fieldset data-group="edition"><legend>Edition</legend><button type="button" data-v="dock">Dock</button><button type="button" data-v="compute">Compute</button><button type="button" data-v="pro">Pro</button></fieldset>
+      <fieldset data-group="deck"><legend>Deck</legend><button type="button" data-v="left">Left</button><button type="button" data-v="center">Center</button><button type="button" data-v="right">Right</button></fieldset>
+      <fieldset data-group="view"><legend>View</legend><button type="button" data-v="front">Front</button><button type="button" data-v="rear">Rear</button><button type="button" data-v="inside">Inside</button></fieldset>
+      <label class="tilt"><span>Tilt</span><input type="range" id="tilt" min="70" max="115" value="108" aria-label="Screen angle in degrees"><output id="tiltOut">108°</output></label>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="row" id="packs">
+    <figure><img src="renders/packed.webp" width="1600" height="1100" loading="lazy" alt="The three modules closed and stacked on the desk beside a coffee mug, with a thin orange hinge showing along the top one."></figure>
+    <div>
+      <h2>It packs to a square.</h2>
+      <p>Each module closes flat: the lid drops level with the spine behind it, so there is nothing to catch. Stack the three and you have a block narrower than a sheet of A4. Or slide them into a sleeve side by side.</p>
+      <dl>
+        <div><dt>20.4 × 20.4 × 7.3 cm</dt><dd>All three, stacked</dd></div>
+        <div><dt>2.4 cm</dt><dd>One module, closed</dd></div>
+        <div><dt>61 cm</dt><dd>Open, edge to edge</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wide" id="deck">
+    <div class="lead">
+      <h2>Put the controls where your hand is.</h2>
+      <p>Every module joins every other, so the deck goes left, right or between the keyboard halves. The picture stays where it was. Each screen works out where it stands and draws its own part.</p>
+    </div>
+    <figure class="deep"><img src="renders/deck.webp" width="2000" height="1100" loading="lazy" alt="Close view of the control deck: two flat metal dials, fifteen labelled keys between them, and a wide trackpad."></figure>
+    <ul class="three">
+      <li><h3>Fifteen keys that say what they do</h3><p>Switch computers, move the deck, pack it, open it up. They all work on the model above.</p></li>
+      <li><h3>Three flat dials</h3><p>They sit below the surface so the lid can close over them. A dimple gives your finger somewhere to push.</p></li>
+      <li><h3>Keys at full size</h3><p>The pitch is 19&nbsp;mm, the same as a desk keyboard. Splitting it puts your hands at shoulder width.</p></li>
+    </ul>
+  </section>
+
+  <section class="dusk" id="computers">
+    <figure><img src="renders/split.webp" width="2000" height="1000" loading="lazy" alt="FOLIO in split mode with a silver laptop on a stand behind it. The laptop and two FOLIO screens glow blue, the third FOLIO screen glows orange."></figure>
+    <div class="lead">
+      <h2>Two computers. One desk.</h2>
+      <p>Orange is FOLIO’s own computer. Blue is your laptop. The screens and the key legends take the color of whichever one has them, so you can see which machine you are typing into.</p>
+    </div>
+    <ul class="three modes">
+      <li><button type="button" data-go="local"><i class="o"></i><i class="o"></i><i class="o"></i><b>Local</b></button><p>No laptop needed. Everything belongs to FOLIO.</p></li>
+      <li><button type="button" data-go="host"><i></i><i></i><i></i><b>Host</b></button><p>One cable, and the laptop gets all three screens, the keys and the trackpad.</p></li>
+      <li><button type="button" data-go="split"><i></i><i></i><i class="o"></i><b>Split</b></button><p>Edit on the laptop across two screens while FOLIO renders on the third.</p></li>
+    </ul>
+  </section>
+
+  <section class="wide" id="editions">
+    <div class="lead">
+      <h2>Same outside. Pick the inside.</h2>
+      <p>The three editions share every visible part. What changes is under the keys.</p>
+    </div>
+    <div class="eds">
+      <article><img src="renders/inside-dock.webp" width="1400" height="760" loading="lazy" alt="Dock, opened: small display boards along the spine and otherwise empty trays."><h3>Dock</h3><p>Boards for the screens and a hub, and that is all. The lightest one. It needs your laptop to run.</p><button type="button" data-ed="dock">Open up Dock</button></article>
+      <article><img src="renders/inside-compute.webp" width="1400" height="760" loading="lazy" alt="Compute, opened: a processor board with copper heat pipes and a fan on the left, three battery cells on the right."><h3>Compute</h3><p>A computer in the left module, a battery in the right, and a hardware switch between FOLIO and your laptop.</p><button type="button" data-ed="compute">Open up Compute</button></article>
+      <article><img src="renders/inside-pro.webp" width="1400" height="760" loading="lazy" alt="Pro, opened: a processor board on the left, a graphics board with its own fan on the right, and a smaller battery in the middle."><h3>Pro</h3><p>Graphics take the battery’s place on the right. A smaller battery moves under the trackpad, so Pro mostly lives on wall power.</p><button type="button" data-ed="pro">Open up Pro</button></article>
+    </div>
+  </section>
+
+  <section class="honest" id="proof">
+    <h2>What still has to be proved</h2>
+    <p class="note">FOLIO is a design study. The shape, the hinge and the folding are modelled to scale. None of the electronics exist.</p>
+    <dl>
+      <div><dt>The edge contacts</dt><dd>Video, data and power all cross the magnetic joint between modules. That is a lot to ask of contacts that see pocket lint. The fallback is two short cables at the rear.</dd></div>
+      <div><dt>One cable for three screens</dt><dd>5760 × 1440 at 60 Hz needs about 12.6 Gb/s. Two DisplayPort 1.4 lanes over USB-C carry 12.96. It fits with almost nothing to spare.</dd></div>
+      <div><dt>Heat in 2.4 cm</dt><dd>The spine is the only part tall enough for a fan. Nobody has measured how many watts it can clear.</dd></div>
+      <div><dt>Sharing the Pro graphics</dt><dd>Lending the GPU to a laptop needs a PCIe link and drivers that accept a card leaving mid-session. Macs with Apple silicon cannot do it.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <p>A concept by Chris Kluis. It began as <a href="https://folio-03-studio-series.ckluis.chatgpt.site">FOLIO / 03</a>; this is the second pass.</p>
+  <p><button type="button" id="glb">Download the model (GLB, 11 MB)</button><a href="PLAN.md">Read the plan</a><a href="../../index.html">All experiments</a></p>
+</footer>
+</body>
+</html>
