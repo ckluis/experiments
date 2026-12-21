@@ -22,7 +22,7 @@
     { t: 0.45, sec: 40,  label: 'Monitors up',   caption: 'The gas-strut lift raises the screens ~12 cm and tilts them upright.' },
     { t: 0.70, sec: 62,  label: 'Triptych',      caption: 'Two wings fan out ~35° into a curved three-screen array.' },
     { t: 0.85, sec: 78,  label: 'AV boom',       caption: 'Mic tips toward you; the 4K camera lands at eye level.' },
-    { t: 1.00, sec: 105, label: 'Ready to work', caption: 'Keyboard forward, trackpad flat, power on. Under two minutes.' }
+    { t: 1.00, sec: 105, label: 'Ready to work', caption: 'Front down, keyboard forward, power on. Under two minutes.' }
   ];
   const PLAY_MS_PER_SEC = 72;   // 105 s of real deploy → ~7.5 s on screen
   const HOLD_MS = 380;          // a beat at every stage stop
@@ -85,11 +85,10 @@
     const S = StoworkStudio;
     const renderer = S.makeRenderer(canvas);
     const scene = new THREE.Scene();
-    S.addLights(scene, { shadowSize: coarse ? 1024 : 2048 });
+    S.dress(scene, renderer, 'hotel', { shadowSize: coarse ? 1024 : 2048 });
     const model = createPortableOffice();
     scene.add(model.root);
-    model.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    const camera = new THREE.PerspectiveCamera(35, 1, 1, 4000);
+    const camera = new THREE.PerspectiveCamera(30, 1, 2, 2000);
 
     let t = 0, visible = false, dirty = true, live = false, raf = 0, lost = false;
     let aspect = 1.6;

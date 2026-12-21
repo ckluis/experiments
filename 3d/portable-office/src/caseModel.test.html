@@ -35,6 +35,7 @@
   <script src="../vendor/three.min.js"></script>
   <script src="../vendor/OrbitControls.js"></script>
   <script src="./caseModel.js"></script>
+  <script src="./studio.js"></script>
 </head>
 <body>
   <div id="app"></div>
@@ -58,12 +59,9 @@
     });
 
     // --- renderer / scene / camera ------------------------------------------
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = StoworkStudio.makeRenderer(null);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(innerWidth, innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
     document.getElementById('app').appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -72,7 +70,7 @@
     const office = createPortableOffice();
     scene.add(office.root);
 
-    const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 1, 2000);
+    const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 2, 2000);
     const R = office.fitRadius;
     camera.position.set(R * 1.1, R * 0.85, R * 1.6);
     camera.lookAt(0, R * 0.35, 0);
@@ -84,27 +82,8 @@
     controls.maxDistance = R * 4;
     controls.maxPolarAngle = Math.PI * 0.52; // don't dive under the table
 
-    // --- lights: one key, one fill, ambient, ground shadow plane ------------
-    scene.add(new THREE.HemisphereLight(0x9fb4d0, 0x141414, 0.55));
-    const key = new THREE.DirectionalLight(0xffffff, 2.4);
-    key.position.set(60, 90, 70);
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.left = -120; key.shadow.camera.right = 120;
-    key.shadow.camera.top = 120; key.shadow.camera.bottom = -120;
-    key.shadow.camera.near = 1; key.shadow.camera.far = 400;
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(0xbcd0ff, 0.8);
-    fill.position.set(-70, 40, 30);
-    scene.add(fill);
-
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(600, 600),
-      new THREE.ShadowMaterial({ opacity: 0.32 })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
+    // --- room and lights, shared with the page -------------------------------
+    StoworkStudio.dress(scene, renderer, 'hotel');
 
     // --- HUD wiring ----------------------------------------------------------
     const slider = document.getElementById('slider');
