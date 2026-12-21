@@ -92,7 +92,7 @@ Outdoor living has become permanent household infrastructure rather than a seaso
 
 - **Body:** a wide marine-grade 304/316 stainless cabinet — **240 cm (W) × 68 cm (D) × 205 cm (H)** — on **adjustable leveling feet** (optionally concealed casters). Polished + brushed finish; two roof lids and the smoker's dual doors seal against perimeter gaskets, so closed it is a **weatherproof, lockable monolith**.
 - **Structure:** a wide stainless carcass with internal **zone dividers** and a stainless **back wall**, organized into three left-to-right bays (prep+sink · parrilla+brasero · vertical smoker) beneath a two-lid top. Closed, the silhouette is a clean, long planted stainless box — a considered object, not a row of carts.
-- **The top:** two large **lift-up roof lids** (corrugated stainless undersides), each **hinged at the top-back edge** with a handle and visible gas struts. Closed, they cover and seal the whole top. Independent lids are the product's signature move.
+- **The top:** two large **lift-up roof lids** (corrugated stainless undersides), each **hinged along the top edge** with a handle and visible gas struts. Closed, they are the upper front of the cabinet and seal everything behind them. Independent lids are the product's signature move.
 
 ### 3.2 Zone A — prep + sink (LEFT, ~60 cm, shared)
 
@@ -116,7 +116,7 @@ The smoke zone, laid out the way a pitmaster actually works — a vertical/cabin
 
 ### 3.5 Overhead — two independent lift-up roof lids
 
-- **Lid L** shelters the prep + parrilla half; **Lid R** shelters the smoker half. Each is a stainless panel (corrugated underside), **hinged at the top-back**, lifting **up and forward ~100° on visible gas struts** into a high overhead roof whose front edge rises to ~**230 cm**, cantilevering forward over the cook. Because they hinge at the **top-back** and lift up and away, they clear the front entirely — head-on access at the counter, never a low forward gate. Each carries an underside **task light** that comes on as its lid completes travel. Raise only the zone you're using; closed, both lids seal the top.
+- **Lid L** shelters the prep + parrilla half; **Lid R** shelters the smoker half. Each is a stainless panel (corrugated underside), **hinged along the top edge**, lifting **up and forward ~100° on visible gas struts** into a high overhead roof whose front edge rises to ~**230 cm**, cantilevering forward over the cook. Because they hinge at the **top** and lift up and away, they clear the front entirely — head-on access at the counter, never a low forward gate. Each carries an underside **task light** that comes on as its lid completes travel. Raise only the zone you're using; closed, both lids seal the upper front.
 
 ### 3.6 The four postures
 
@@ -141,7 +141,7 @@ Everything below is design intent at concept stage; load and efficiency figures 
 
 The two roof lids are the primary moving elements and the defining engineering challenge: two large panels must each lift overhead easily, lock hard, seal weatherproof when down, and survive wind when up. The two lid panels, their hinges, handles, and struts total ~50 kg (§4.9).
 
-- **Hinges:** each lid pivots on a **heavy stainless top-back hinge line** carried by the cabinet's top rail and its zone dividers, rotating up and forward ~100° from a flat sealing top to an overhead, forward-angled roof. Two separate hinge lines let the lids raise independently.
+- **Hinges:** each lid pivots on a **heavy stainless top hinge line** carried by the cabinet's top rail and its zone dividers, rotating up and forward ~100° from a sealed upright front to an overhead, forward-angled roof. Two separate hinge lines let the lids raise independently.
 - **Gas-strut lift:** a **pair of visible gas struts per lid** counterbalances each panel across its full arc, so a single operator raises either one-handed and it holds at any angle. Struts are sized to each panel's center of mass and ~100° travel; **positive mechanical detents/locks** take the load at the fully-raised position rather than trusting the struts alone.
 - **Sealing (down):** closed, each lid compresses a **perimeter high-temperature/weather gasket** against a stepped stainless frame; latches (with locks) pull them home, closing the box weatherproof.
 - **Wind & anti-tip with lids raised:** two ~130 × 110 cm overhead panels are sails, so this is a designed load case, not an afterthought. Panels are vented/edge-detailed to shed uplift; hinge lines, struts, and their anchorage into the top rail and dividers are sized for a **stated design-gust overturning moment**, verified by test. Critically, the ~300 kg cabinet mass sits **low** in the wide carcass while the lids are light panels high up, so raised lids add height without moving the center of gravity much beyond the deep, planted 240 × 68 cm footprint. Operating guidance is to **lower the lids in high wind** — the same rule any awning follows. Because the lids are independent, only the zone in use need be exposed.
@@ -189,7 +189,7 @@ The smoker chamber is a **double-wall envelope**: an inner stainless liner, an o
 - **Cast or heavy stainless V-grate** for thermal mass and durability; a stainless **baffle/heat-shield plate** in the smoker.
 - **Warm hardwood** (oil-finished, food-safe) butcher-block accent on the counter and handles — the "kitchen" warmth against the steel.
 - **High-temperature glass** for optional smoker-door windows; **cool-touch tubular handles**; ceramic-fiber insulation; gasket seals rated for the temperature range; **perimeter weather gaskets** for the two roof lids.
-- **Roof mechanism:** two heavy stainless top-back hinges, two pairs of **gas struts**, and mechanical locks; stainless-framed lid panels with corrugated undersides and underside task lights.
+- **Roof mechanism:** two heavy stainless top hinges, two pairs of **gas struts**, and mechanical locks; stainless-framed lid panels with corrugated undersides and underside task lights.
 - **Sink:** stainless bowl, gooseneck faucet, drain and simple supply plumbing.
 - **Molten-accent controls** (Ω badge, intake/flue/firebox dampers, crank knob, task lights) for the premium tactile signature.
 
@@ -216,7 +216,7 @@ Concept-stage mass estimate per subsystem. **Total = 300 kg** by construction �
 | 3 | Base frame + 4 adjustable leveling feet | 14 |
 | 4 | Roof lid L panel (corrugated underside) + handle | 18 |
 | 5 | Roof lid R panel (corrugated underside) + handle | 18 |
-| 6 | Two gas-strut pairs + two top-back hinge assemblies | 14 |
+| 6 | Two gas-strut pairs + two top hinge assemblies | 14 |
 | 7 | Prep counter (stainless + butcher-block accent) + cutting board | 12 |
 | 8 | Sink bowl + gooseneck faucet + drain / supply plumbing | 8 |
 | 9 | Lower cabinets + drawers + bottom shelf + tool hooks | 14 |
@@ -245,7 +245,7 @@ No competing object combines all five of these in one product:
 
 1. **A whole two-master fire station that seals into one cabinet.** Closed, omegaClass is a weatherproof, lockable stainless monolith; open, it is a full zoned station — parrilla, brasero, vertical smoker, sink, counter, storage, shelter. No other product both *is* a complete outdoor fire station and *closes up* into a single protected box.
 2. **Zoned for two disciplines at once.** A brasero-fed crank parrilla and a vertical rack smoker sit side by side with a shared prep/sink counter between them, so a master asador and a master pitmaster each work their own fire without fighting for space — validated against how each actually cooks (brasero + rake-coals + landing counter; sealed insulated racks + fire-below + fire tending + wrap counter).
-3. **Two independent lift-up roofs.** Each large top-hinged panel is a weatherproof top skin when down and, lifted on gas struts, a high overhead roof (front edge ~230 cm) sheltering its half of the station — one part doing two jobs, per zone, raised only where you're working.
+3. **Two independent lift-up roofs.** Each large top-hinged panel is a weatherproof upper front when down and, lifted on gas struts, a high overhead roof (front edge ~230 cm) sheltering its half of the station — one part doing two jobs, per zone, raised only where you're working.
 4. **Two fully-realized fires, not one compromised core.** A live-fire Argentine parrilla fed by a dedicated brasero *and* a vertical fire-below smoker with three insulated racks, each done properly rather than half-done, in one stainless cabinet.
 5. **A real kitchen at the fire.** A stainless sink and gooseneck faucet, a prep counter, lower cabinets and drawers — genuine cooking ergonomics at a ~92 cm work height under task light — so the object is a two-cook workplace, not just a fire.
 

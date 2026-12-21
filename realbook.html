@@ -359,7 +359,7 @@
     <h2>Introspect. Derive. Serve. Admit.</h2>
     <p>
       Four verbs, one binary. Realbook is written in G# — David Obando's modern .NET
-      language, real and public at v0.3 with a compiler, an MSBuild SDK, and VS Code
+      language, real and public at v0.6 with a compiler, an MSBuild SDK, and VS Code
       tooling — and compiles to ordinary CLR assemblies, which means every BCL
       type and NuGet package is already inside the tent. The framework ships no scaffolds
       and generates no code you own. It derives, continuously.
@@ -484,7 +484,8 @@
 <span class="k">import</span> Stripe
 
 @<span class="ty">Plugin</span>(<span class="s">"stripe-payments"</span>,
-  Capabilities: [<span class="s">"charges.write"</span>, <span class="s">"orders.read"</span>])
+  Capabilities: []<span class="ty">string</span>{
+    <span class="s">"charges.write"</span>, <span class="s">"orders.read"</span>})
 <span class="k">class</span> <span class="ty">StripePayments</span> {
   <span class="k">let</span> charges <span class="ty">Granted</span>[<span class="ty">Charges</span>]  <span class="c">// injected by the gate</span>
 
@@ -607,9 +608,9 @@ verdict      <span class="ok">clean audition</span> <span class="dim">· transcr
         prototype trap: wonderful for the first month, resented by the twelfth.</p>
       </div>
       <div class="edge">
-        <h3>Zero training corpus, v0.3 language.</h3>
+        <h3>Zero training corpus, v0.6 language.</h3>
         <p>Models write C# fluently and G# barely. The language is further along than a
-        sketch — a full written spec, a compiler, dozens of releases — but it is v0.3 from
+        sketch — a full written spec, a compiler, dozens of releases — but it is v0.6 from
         one primary maintainer, and no model has trained on it. Plugins can be C#, and the
         G# surface a plugin author touches is thin — but the loss is real and stated, not
         waved away with "the models will catch up."</p>
@@ -641,7 +642,7 @@ verdict      <span class="ok">clean audition</span> <span class="dim">· transcr
     </div>
     <p>
       Realbook — a concept study in the G# ecosystem, cousin to the samen · eigen · kern ·
-      streng · taal · regel family. Code samples are faithful to the shipped G# tour (v0.3).
+      streng · taal · regel family. Code samples are faithful to the shipped G# tour (v0.6).
       The schema is the score, the binary is the book, and the plugins audition before they
       play.
     </p>

@@ -57,7 +57,7 @@ folder and its metadata — don't edit it by hand.
 | Agent tools | **senkani** — token compression for coding agents | Swift · macOS · MCP | Archived | [live](https://ckluis.github.io/senkani) · [code](https://github.com/ckluis/senkani) |
 | Agent tools | **workflowForge** — paste a workflow, get a page you can send | Single-file HTML · SVG renderer · Bring your own model · No server | Shipped | [live](https://ckluis.github.io/workflowForge/) · [code](https://github.com/ckluis/workflowForge) |
 | Products | **Kolom** — every Mac window in a column of one scrolling strip | Swift · AppKit · SwiftUI · Accessibility API · Foundation Models · MCP | Shipped | [live demo](https://ckluis.github.io/kolom/) · [code](https://github.com/ckluis/kolom) |
-| Products | **aiCRO** — a full growth engagement from one URL | Node.js · Claude · Self-contained HTML | Shipped | [live](https://ckluis.github.io/aiCRO/) · [code](https://github.com/ckluis/aiCRO) |
+| Products | **aiCRO** — find the right customer before you fix the website | Claude Code plugin · Node.js · Self-contained HTML | Shipped | [live](https://ckluis.github.io/aiCRO/) · [example brief](https://ckluis.github.io/aiCRO/demo/brief/brief.html) · [code](https://github.com/ckluis/aiCRO) |
 | Products | **terminalHelper** — a searchable terminal command reference | Go · Bubble Tea · SQLite | Shipped | [read the spec](terminalHelper.html) · [code](https://github.com/ckluis/terminalHelper) |
 | Products | **nonprofitEventPlanner** — run a whole youth trip from your phone | Rails 8 · Hotwire · Postgres | Local | [read the spec](nonprofitEventPlanner.html) |
 | Products | **customCMS** — one brain, many book storefronts | Go · SQLite · Claude Code | Local | [read the spec](customCMS.html) |
@@ -70,7 +70,7 @@ folder and its metadata — don't edit it by hand.
 | Design studies | **Overlook** — an open letter to Slack | Vanilla JS · 12 live demos · Agent sim · No-build | Concept | [read the letter](overlook/index.html) · [see the graph](overlook/index.html#graph) |
 | Design studies | **wijzer** — an open letter to Apple | SVG · Computed ephemeris · True scale · No-build | Concept | [read the letter](wijzer/index.html) · [try the faces](wijzer/index.html#swipe) |
 | Design studies | **uiExplorer** — the UI Lab | HTML/CSS · Zero-dep · AI-native | Shipped | [live](https://ckluis.github.io/uiExplorer/) · [code](https://github.com/ckluis/uiExplorer) |
-| Design studies | **omegaClass** — an outdoor fire station in one cabinet | Three.js · Two-axis rig · PBR + reflections · No-build | Concept | [open the 3d](3d/omegaClassGrills/index.html) · [read the plan](3d/omegaClassGrills/PLAN.md) |
+| Design studies | **omegaClass** — an outdoor fire station in one cabinet | Three.js · Parametric rig · PBR + reflections · No-build | Concept | [open the 3d](3d/omegaClassGrills/index.html) · [read the plan](3d/omegaClassGrills/PLAN.md) |
 | Design studies | **STOWORK** — a carry-on that becomes a workstation | Three.js · Parametric rig · No-build | Concept | [open the 3d](3d/portable-office/index.html) · [read the plan](3d/portable-office/PLAN.md) |
 <!-- registry:end -->
 
@@ -87,6 +87,9 @@ The index's own social card is generated from `previews/_social-experiments-src.
 npx playwright screenshot --viewport-size=1200,630 --wait-for-timeout=3000 \
   previews/_social-experiments-src.html previews/social-experiments.png
 ```
+
+The two 3D studies' social cards come from `previews/_social-3d-src.html#omegaClassGrills` and `#portable-office`, shot the same
+way at 1200 × 630. They use the stills in each study's own folder.
 
 ## The rewrites page
 

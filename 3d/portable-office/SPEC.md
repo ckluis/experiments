@@ -54,7 +54,8 @@ stowed nest. Combined resolution target: 3× 2560×1600.
   the base. TKL + trackpad inline = 36 + 16 = 52 cm, fits the 53 cm interior width exactly.
   (Full-size keyboard offered as a variant on a fold-out right wing that carries the trackpad.)
 - **Trackpad:** 16 × 11 cm glass haptic pad, right of the keyboard.
-- Keyboard sits on a **slide-out tray** that advances ~6 cm toward the user for wrist comfort.
+- The case's **front panel drops flat** onto the desk and becomes the deck. The keyboard sits on a
+  **slide-out tray** that advances ~6 cm toward the user, out onto that deck.
 
 ### Pro AV (the things you lose on the road)
 - **Microphone:** cardioid condenser capsule on a short **telescoping boom** that rises from
@@ -63,7 +64,7 @@ stowed nest. Combined resolution target: 3× 2560×1600.
   into it naturally instead of down at a laptop.
 - **Headphones:** over-ear studio headphones stowed in a molded EVA cradle in the lid, charging
   on pogo pins. (Housed, not kinematically deployed — but modeled as a visible stowed object.)
-- **Speakers:** stereo drivers in the base front edge.
+- **Speakers:** stereo drivers in the bulkhead behind the keyboard, facing the user.
 
 ### Lift / ergonomics
 - The triptych rides a **rear 4-bar lift linkage** (gas-strut assisted) that raises it ~12 cm
@@ -117,7 +118,7 @@ Target: **≤ 110 seconds**, mostly gas-strut/motor-assisted single motions.
 | 2 | Raise monitor lift; bridge tilts flat→vertical | 12–40 s | `liftMast`, `monitorBridge` |
 | 3 | Fan the two wing monitors open | 40–62 s | `wingLeft`, `wingRight` |
 | 4 | Extend mic/camera boom | 62–78 s | `boom` |
-| 5 | Slide keyboard tray out, flip trackpad, power on | 78–105 s | `keyboardTray`, `trackpad`, `powerLED` |
+| 5 | Drop the front panel, slide the keyboard tray out onto it, power on | 78–105 s | `flap`, `keyboardTray`, `powerLED` |
 
 This maps to a single normalized **deploy parameter `t ∈ [0,1]`**.
 
@@ -147,6 +148,13 @@ emissive #2f6d8f at low intensity), accent trim in a warm brand color **#e6a15c*
 studio lighting: one key, one fill, soft ground shadow. No textures required (procedural only).
 
 ### Part hierarchy (Three.js `Group`s) and hinge behavior
+
+> **Revised in the December 2026 rebuild.** `src/caseModel.js` is the reference where it differs from
+> the list below: the rear of the base holds three bays (compute left, lift centre, battery right), so
+> the display is centred on the case; the lift is a solved four-bar with screens stowed facing up; the
+> front panel (`flap`) drops over t∈[0.85,0.915] and the tray slides over t∈[0.905,0.97]; the casters
+> are on the left end and the pull handle on the right; the trackpad no longer flips; the model takes
+> its reflections from `scene.environment`, supplied by `src/studio.js`.
 
 All rotations are eased over the given `t` sub-range; **clamp** outside the range (a part holds its
 end state before/after its window). Suggested easing: smoothstep.

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>omegaClass — shoot the stills</title>
+<style>html,body{margin:0;background:#111}canvas{display:block}</style>
+<script src="../vendor/three.min.js"></script>
+<script src="grillModel.js"></script>
+<script src="patio.js"></script>
+</head>
+<body>
+<script>
+// Shoots the page's stills from the live model: shoot(name) draws one of SHOTS
+// and returns its canvas. The clock is fixed, so a re-shoot matches.
+const P = OmegaPatio, S = [1500, 950];
+const SHOTS = {
+  'hero':            { size: [2000, 1250], roof: 1, fire: 1, fov: 30, from: [-150, 118, 590], at: [-68, 138, 0], t: 3.1 },
+  'closed':          { size: S, fov: 30, from: [150, 128, 600], at: [2, 116, 0] },
+  'open-station':    { size: S, roof: 1, fov: 30, from: [120, 122, 600], at: [2, 114, 10] },
+  'asado':           { size: S, roof: 1, fire: 1, fov: 30, from: [-150, 116, 610], at: [6, 134, 10], t: 5.3 },
+  'smoker':          { size: S, roof: 1, fire: 1, doors: 1, fov: 30, from: [70, 128, 600], at: [2, 114, 10], t: 7.7 },
+  'detail-prep':     { size: S, roof: 1, fov: 28, from: [-42, 158, 214], at: [-86, 116, -6] },
+  'detail-parrilla': { size: S, roof: 1, fire: 1, fov: 28, from: [-34, 160, 196], at: [-14, 112, -6], t: 2.2 },
+  'detail-smoker':   { size: S, roof: 1, fire: 1, doors: 1, fov: 30, from: [70, 128, 330], at: [74, 112, 0], t: 4.1 },
+};
+const renderer = P.makeRenderer(null, { preserveDrawingBuffer: true }); document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), model = createOmegaGrill(); P.dress(scene, renderer, { shadowSize: 4096 }); scene.add(model.root);
+function shoot(name, over) {
+  const o = Object.assign({}, SHOTS[name], over), k = o.scale || 1;
+  model.setRoof(o.roof || 0); model.setDoors(o.doors || 0); model.setFire(o.fire || 0); model.setGrate(0.4); model.update(o.t || 0);
+  renderer.setPixelRatio(1); renderer.setSize(o.size[0] * k, o.size[1] * k);
+  const c = new THREE.PerspectiveCamera(o.fov, o.size[0] / o.size[1], 5, 4000); c.position.set(...o.from); c.lookAt(...o.at);
+  renderer.render(scene, c); return renderer.domElement;
+}
+window.ready = true;
+</script>
+</body>
+</html>

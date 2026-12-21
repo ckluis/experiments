@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>STOWORK — shoot the stills</title>
+<style>html,body{margin:0;background:#111;color:#ddd;font:14px system-ui}canvas{display:block}</style>
+<script src="../vendor/three.min.js"></script>
+<script src="caseModel.js"></script>
+<script src="studio.js"></script>
+</head>
+<body>
+<script>
+// Shoots the page's stills from the live model: shoot(name) draws one of SHOTS
+// and returns its canvas. Drive it from any browser automation, or call
+// shoot('stage-5') in the console and save the canvas.
+const S = StoworkStudio, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const SHOTS = {
+  'hero-stowed': { size: [1000, 1250], set: 'terminal', upright: true, handle: 1, fov: 26, from: [118, 62, 262], at: [0, 48, 0] },
+  'hero-ready':  { size: [1600, 1250], t: 1, fov: 30, from: [62, 66, 176], at: [0, 23, 2] },
+  'detail-triptych': { size: [1500, 1000], t: 0.565, fov: 30, from: [64, 66, 122], at: [0, 27, 2] },
+  'detail-lift':     { size: [1500, 1000], t: 0.30, hide: 'cup', fov: 26, from: [128, 34, 34], at: [0, 20, -4] },
+  'detail-av':       { size: [1500, 1000], t: 1, fov: 24, from: [30, 58, 92], at: [1, 47, 0] },
+  'detail-input':    { size: [1500, 1000], t: 1, fov: 30, from: [34, 48, 84], at: [1, 8, 12] },
+  'detail-bay':      { size: [1500, 1000], t: 0.45, fov: 28, from: [-30, 74, 62], at: [-9, 9, -4] },
+};
+for (const [i, t] of [0, 0.15, 0.45, 0.7, 0.85, 1].entries()) SHOTS['stage-' + i] = { size: [1600, 800], t, stage: true };
+const renderer = S.makeRenderer(null, { preserveDrawingBuffer: true });
+document.body.appendChild(renderer.domElement);
+const sets = {};
+function setOf(kind) {
+  if (!sets[kind]) { const scene = new THREE.Scene(), model = createPortableOffice(); S.dress(scene, renderer, kind, { shadowSize: 4096 }); scene.add(model.root); sets[kind] = { scene, model }; }
+  return sets[kind];
+}
+function shoot(name, over) {
+  const o = Object.assign({}, SHOTS[name], over), { scene, model } = setOf(o.set || 'hotel'), k = o.scale || 1;
+  model.setDeploy(o.t || 0); model.setHandle(o.handle || 0);
+  if (o.upright) {                      // stand it on its wheels, lid toward us
+    const stand = scene.getObjectByName('stand') || new THREE.Group(); stand.name = 'stand'; scene.add(stand); stand.add(model.root);
+    model.root.rotation.set(0, 0, Math.PI / 2); model.root.position.set(11.5, 27.62, 0); stand.rotation.y = Math.PI / 2;
+    if (!stand.getObjectByName('mirror')) {   // reflection in the polished floor
+      const m = createPortableOffice(); m.setHandle(1); const h = new THREE.Group(); h.name = 'mirror'; h.scale.y = -1;
+      m.root.rotation.copy(model.root.rotation); m.root.position.copy(model.root.position); m.root.traverse((x) => { x.castShadow = false; }); h.add(m.root); stand.add(h);
+      scene.add(S.contact(30, 20, 0, 0, 0, 0.6));
+    }
+  }
+  const cup = scene.getObjectByName('cup'); if (cup) cup.visible = o.hide !== 'cup';
+  renderer.setPixelRatio(1); renderer.setSize(o.size[0] * k, o.size[1] * k);
+  const cam = new THREE.PerspectiveCamera(o.fov || 30, o.size[0] / o.size[1], 2, 2000);
+  if (o.stage) { cam.fov = 30; cam.updateProjectionMatrix(); S.placeCamera(cam, o.t, o.size[0] / o.size[1]); }
+  else { cam.position.set(...o.from); cam.lookAt(...o.at); }
+  renderer.render(scene, cam);
+  return renderer.domElement;
+}
+window.ready = true;
+</script>
+</body>
+</html>

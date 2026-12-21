@@ -62,16 +62,16 @@ technique, and their landing space.
 
 ### Overhead — two independent lift-up roof lids
 - **`lidL`** shelters the prep + parrilla half; **`lidR`** shelters the cookbox half. Each is a stainless panel
-  (corrugated underside), **hinged at the top-back**, lifting **up and forward ~100°** on visible gas struts
-  into a **high overhead roof** (front edge ~**230 cm**). Each carries an underside task light. Raise
-  independently. Closed, they seal the top.
+  (corrugated underside), 111 cm tall, that is the upper front of the cabinet when closed. It is **hinged along
+  the top edge** and lifts **up and forward ~100°** on visible gas struts into a **high overhead roof** (front
+  edge ~**230 cm**). Each carries an underside task light. Raise independently.
 
 ### Materials / feel
 Brushed + polished marine stainless, warm wood/butcher-block counter, matte-black firebox interiors, corrugated
 roof undersides, glass cookbox-door windows, glowing embers, curling smoke, visible gas struts, leveling feet.
 
 ### Footprint / weight
-Closed ~240×68×205 cm. Open: lids cantilever forward ~130 cm as roofs; full front access to all three zones.
+Closed ~240×68×205 cm. Open: lids cantilever forward ~110 cm as roofs; full front access to all three zones.
 Weight target ~**300 kg** (a large all-stainless station).
 
 ### Why it's distinctive (design originality — NO patent language)
@@ -116,7 +116,7 @@ POSTURES = [
 center; ground `y = 0`. Zone centers along X: **prep** ~x=−90, **parrilla+brasero** ~x=−15 (brasero ~x=−45,
 grate ~x=+5), **cookbox** ~x=+80.
 
-**Art direction (flawless bar):** marine stainless `MeshPhysicalMaterial` (metalness high, roughness ~0.25–0.4,
+**Art direction (superseded by §11):** marine stainless `MeshPhysicalMaterial` (metalness high, roughness ~0.25–0.4,
 **clearcoat**) + a **procedural equirectangular studio env map** (`DataTexture`, `EquirectangularReflectionMapping`)
 on ALL metals/glass. Warm **wood** counter; **corrugated** roof undersides. Rounded/beveled edges (`roundedBoxGeo`).
 Embers: instanced coals + hot ember-bed emissiveMap (brasero, parrilla, cookbox firebox); smoke: soft translucent
@@ -134,14 +134,14 @@ Textures ≤1024, procedural only.
       (`fireboxBody`, `fireboxDoor`, `fireboxLogs`, `fireboxEmbers` glow with `f`, `fireboxDamper`), `cookFlue`
       (+ `flueDamper`, `flueCap`) + `smokePlume` (opacity ∝ f×(1−d)), `cookTaskLight`.
   - `roof` (Group):
-    - `lidL` — over prep+parrilla, hinged top-back, lifts up-forward with `r`; `lidPanelL` (corrugated), `strutL1`/`strutL2`, `lightL`.
-    - `lidR` — over cookbox, hinged top-back, lifts up-forward with `r`; `lidPanelR` (corrugated), `strutR1`/`strutR2`, `lightR`.
+    - `lidL` — over prep+parrilla, hinged along the top edge, lifts up-forward with `r`; `lidPanelL` (corrugated), `strutL1`/`strutL2`, `lightL`.
+    - `lidR` — over cookbox, hinged along the top edge, lifts up-forward with `r`; `lidPanelR` (corrugated), `strutR1`/`strutR2`, `lightR`.
 
 **Kinematics** per §2. `roof`, `doors`, `fire`, `grate` INDEPENDENT and composable. Setters clamped/idempotent.
 Sanity: (r0,d0,f0)=sealed wide cabinet ~240×205×68; (r1,·,·)=both lids up into HIGH overhead roofs (front edges
 ~230 cm, front clear), the three zones revealed; (·,d1,·)=cookbox doors swung to the sides, 3 racks visible;
 (·,·,f1)=brasero+parrilla flames + cookbox firebox-below glowing + smoke from the cookbox flue when doors closed.
-Cookbox doors hinge at OUTER edges (open to the sides); roof lids hinge at TOP-BACK and lift UP/forward (never
+Cookbox doors hinge at OUTER edges (open to the sides); roof lids hinge along the TOP edge and lift UP/forward (never
 low forward gates); the smoker firebox is BELOW the rack chamber (vertical smoker).
 
 ---
@@ -149,7 +149,7 @@ low forward gates); the smoker firebox is BELOW the rack chamber (vertical smoke
 ## 4. JS MODULE API — hard contract (classic script, NOT a module)
 
 ### `src/grillModel.js` (Model Builder owns)
-**Classic script. `THREE` GLOBAL (r128). GLOBAL `function createOmegaGrill()`. NO import/export/IIFE/CDN.**
+**Classic script, IIFE-wrapped. `THREE` GLOBAL (r128). One global, `createOmegaGrill()`. NO import/export/CDN.**
 
 ```js
 function createOmegaGrill() {
@@ -159,6 +159,7 @@ function createOmegaGrill() {
     setDoors(d),          // 0..1 — open/close the vertical smoker's dual cabinet doors
     setFire(f),           // 0..1 — light brasero + parrilla + cookbox firebox; flames + smoke
     setGrate(g),          // 0..1 — parrilla grate height (default 0.4)
+    update(seconds),      // moves flames, embers, sparks and smoke
     getState(),           // -> {roof,doors,fire,grate}
     postures,             // exact POSTURES array from §2 (id,label,roof,doors,fire,caption)
     parts,                // { cabinet, roof, lidL, lidR, brasero, parrilla, grate, cookboxBody, cookboxDoorL, cookboxDoorR, racks, fireboxBelow, sink, counter, ... }
@@ -171,8 +172,8 @@ roof 0, doors 0, fire 0, grate 0.4. Write `src/grillModel.test.html` (classic sc
 sliders + posture buttons; file://).
 
 ### `src/app.js` (Page Builder owns) — KEEP the shared-renderer engine
-- KEEP the ONE shared `WebGLRenderer` + scissor-per-`.viz`-slot engine (exactly ONE `new THREE.WebGLRenderer(`,
-  IIFE-wrapped, fallback/self-diagnostic). Classic script, `outputEncoding=sRGBEncoding`.
+- ONE renderer, from `OmegaPatio.makeRenderer()`, for the one live stage. IIFE-wrapped, with a
+  fallback/self-diagnostic. Classic script, `outputEncoding=sRGBEncoding`.
 - Configurator now has **THREE** scrubbers: **"Open the roof"** → `setRoof`, **"Open the smoker"** → `setDoors`,
   **"Light the fires"** → `setFire`, + minor grate. The 4 posture presets `closed/station/asado/smoker` (roof+
   doors+fire) with animated tweens + §2 captions. Drive from `getState()` → {roof,doors,fire,grate}.
@@ -252,7 +253,7 @@ Rendered the model (Chrome+SwiftShader) and found real quality gaps. Fix ALL of 
 Keep the API/axes/postures/part-names from §2–4 (extend `parts` with new pieces: lowerDoors, hangRack, hooks,
 woodStore, logs, cuttingBoard, baffle, etc.). Keep classic-script/global/one-renderer/no-patent conventions.
 
-## 10. v6.2 LID + STRUT REVISION (from render review)
+## 10. v6.2 LID + STRUT REVISION (from render review; replaced by §11)
 - **Full-height lids for a clean closed face.** Each lift-up lid must cover its zone's FULL front height (top
   down to just above the toe-kick), so `roof=0` reads as ONE clean flush stainless front (two full-height lid
   panels + a center seam) — NOT an upper-lid band over a separate lower-cabinet band. The lower cabinet fronts
@@ -262,3 +263,22 @@ woodStore, logs, cuttingBoard, baffle, etc.). Keep classic-script/global/one-ren
   per lid**, mounted DIAGONALLY (bottom end low on the cabinet body/front, top end on the lid underside partway
   out) so they read as real gas struts at ~40–55°, not a row of vertical posts. Keep the solid top-back hinge
   barrels. Tune roof cantilever/pitch by rendering until it looks like a well-engineered awning (Rumi-photo feel).
+
+## 11. v7 MODEL — what is built now
+
+`src/grillModel.js` was rewritten; the API, axes, postures and main part names above are unchanged.
+
+- **Lids.** §10 asked for full-height lids. A 189 cm panel cannot reach the ~230 cm front edge and ~100° lift the
+  page and plan describe, so each lid is now the upper front only (counter to top, 111 cm). It hinges along the top
+  edge, lifts 104°, and its front edge ends at ~231 cm. The lower front is a flush run of doors and drawers that is
+  always in view, with the wood store open so the logs can dry.
+- **Zones** match the to-scale elevation on the page: prep x −120…−60, parrilla −60…30, smoker 30…120.
+- **Hearth.** One firebrick floor. Logs burn in an iron basket, coals are raked right, and the V-channel grate hangs
+  on four cables from a shaft turned by the crank wheel (100…115 cm).
+- **Steel** is brushed by a drawn normal map and lit by reflections of the patio, not by a flat color.
+- **Fire, sparks and smoke** are shaders on one clock, `update(seconds)`. The fires also light the station.
+  Smoke falls to about a third when the smoker doors open.
+- **`src/patio.js`** (`OmegaPatio`) is the setting: stone patio at dusk, cedar screen, string lights, planters, the
+  lights, and the camera framing. The live stage and the stills share it.
+- **`src/render.html`** shoots `assets/*.webp`: `shoot(name, { scale: 2 })`, then halve and encode as WebP.
+- No image files are used by the model. Every texture is drawn in code.

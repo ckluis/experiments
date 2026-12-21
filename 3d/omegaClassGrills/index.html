@@ -26,11 +26,10 @@
 <script defer src="vendor/three.min.js"></script>
 <script defer src="vendor/OrbitControls.js"></script>
 <script defer src="src/grillModel.js"></script>
+<script defer src="src/patio.js"></script>
 <script defer src="src/app.js"></script>
 </head>
 <body>
-
-<a href="../../index.html" class="xa-back" aria-label="Back to all experiments"><span class="xa-arrow">←</span> Experiments</a>
 
 <!-- ============================ NAV ============================ -->
 <header class="nav" id="top">
@@ -38,6 +37,7 @@
     <span class="omega" aria-hidden="true">Ω</span>
     <span class="nav__word">omegaClass</span>
   </a>
+  <a href="../../index.html" class="xa-back" aria-label="Back to all experiments"><span class="xa-arrow" aria-hidden="true">←</span> <span class="xa-word">Experiments</span></a>
   <nav class="nav__links" aria-label="Primary">
     <a href="#idea">The idea</a>
     <a href="#zones">Three zones</a>
@@ -51,7 +51,7 @@
 <!-- ============================ HERO ============================ -->
 <section class="hero" id="hero">
   <div class="hero__media" aria-hidden="true">
-    <img class="hero__bg" src="assets/hero.png" alt="" fetchpriority="high">
+    <img class="hero__bg" src="assets/hero.webp" alt="" fetchpriority="high">
   </div>
   <div class="hero__scrim" aria-hidden="true"></div>
   <div class="hero__inner">
@@ -78,15 +78,15 @@
 
   <div class="duo">
     <figure class="frame duo__a reveal">
-      <div class="frame__img"><img src="assets/closed.png" alt="omegaClass closed: one sealed stainless cabinet with a flue on top, on leveling feet" loading="lazy" width="1500" height="950"></div>
-      <figcaption class="frame__cap"><span class="frame__k">Closed</span> A sealed, lockable stainless monolith on leveling feet. Every fire, sink and drawer is inside.</figcaption>
+      <div class="frame__img"><img src="assets/closed.webp" alt="omegaClass closed: one sealed stainless cabinet with a flue on top, on leveling feet" loading="lazy" width="1500" height="950"></div>
+      <figcaption class="frame__cap"><span class="frame__k">Closed</span> A sealed, lockable stainless monolith on leveling feet. The fires, the sink and the counter are all inside.</figcaption>
     </figure>
     <div class="duo__arrow" aria-hidden="true">
       <span class="duo__arrow-line"></span>
       <span class="duo__arrow-label">lift two roofs</span>
     </div>
     <figure class="frame duo__b reveal">
-      <div class="frame__img"><img src="assets/open-station.png" alt="omegaClass open: both roofs raised over prep and sink, brasero and parrilla, and the vertical smoker" loading="lazy" width="1500" height="950"></div>
+      <div class="frame__img"><img src="assets/open-station.webp" alt="omegaClass open: both roofs raised over prep and sink, brasero and parrilla, and the vertical smoker" loading="lazy" width="1500" height="950"></div>
       <figcaption class="frame__cap"><span class="frame__k">Open</span> Two roofs rise overhead and three working zones appear at a ~92&nbsp;cm counter.</figcaption>
     </figure>
   </div>
@@ -212,7 +212,7 @@
   <!-- Zone cards, in physical order A → B → C -->
   <div class="zcards">
     <article class="zc zc--a reveal">
-      <div class="frame__img"><img src="assets/detail-prep.png" alt="Prep zone close-up: stainless sink with gooseneck faucet, wood cutting board, counter and lower storage" loading="lazy" width="1500" height="950"></div>
+      <div class="frame__img"><img src="assets/detail-prep.webp" alt="Prep zone close-up: stainless sink with gooseneck faucet, wood cutting board, counter and lower storage" loading="lazy" width="1500" height="950"></div>
       <div class="zc__body">
         <p class="zc__k"><span class="zc__letter">A</span> Shared · ~60 cm</p>
         <h3 class="zc__t">Prep, sink &amp; storage</h3>
@@ -227,7 +227,7 @@
     </article>
 
     <article class="zc zc--b reveal">
-      <div class="frame__img"><img src="assets/detail-parrilla.png" alt="Parrilla zone close-up: brasero embers, crank-lift grate with flames, overhead hanging rack and a wood store below" loading="lazy" width="1500" height="950"></div>
+      <div class="frame__img"><img src="assets/detail-parrilla.webp" alt="Parrilla zone close-up: brasero embers, crank-lift grate with flames, overhead hanging rack and a wood store below" loading="lazy" width="1500" height="950"></div>
       <div class="zc__body">
         <p class="zc__k"><span class="zc__letter">B</span> The asador · ~90 cm</p>
         <h3 class="zc__t">Brasero &amp; crank parrilla</h3>
@@ -241,7 +241,7 @@
     </article>
 
     <article class="zc zc--c reveal">
-      <div class="frame__img"><img src="assets/detail-smoker.png" alt="Smoker close-up: dual cabinet doors open on three stacked racks over a firebox below" loading="lazy" width="1500" height="950"></div>
+      <div class="frame__img"><img src="assets/detail-smoker.webp" alt="Smoker close-up: dual cabinet doors open on three stacked racks over a firebox below" loading="lazy" width="1500" height="950"></div>
       <div class="zc__body">
         <p class="zc__k"><span class="zc__letter">C</span> The pitmaster · ~90 cm</p>
         <h3 class="zc__t">Vertical rack smoker</h3>
@@ -258,12 +258,12 @@
   <!-- Overhead -->
   <div class="roofs reveal">
     <figure class="frame roofs__img">
-      <div class="frame__img"><img src="assets/asado.png" alt="omegaClass in asado posture: both roofs raised, flames over the parrilla, smoker sealed" loading="lazy" width="1500" height="950"></div>
+      <div class="frame__img"><img src="assets/asado.webp" alt="omegaClass in asado posture: both roofs raised, flames over the parrilla, smoker sealed" loading="lazy" width="1500" height="950"></div>
     </figure>
     <div class="roofs__copy">
       <p class="kicker">Overhead</p>
       <h3 class="roofs__t">Two roofs. Raise only the one you’re using.</h3>
-      <p class="roofs__p">The top of the cabinet is two independent lids. Each one hinges at the top-back and lifts up and forward about 100° on visible gas struts. Raised, it becomes a roof over the cook, front edge at ~230&nbsp;cm, with a task light underneath. Lowered, it seals the top against a weather gasket.</p>
+      <p class="roofs__p">The upper front of the cabinet is two independent lids. Each one hinges along the top edge and lifts up and forward about 100° on visible gas struts. Raised, it becomes a roof over the cook, front edge at ~230&nbsp;cm, with a task light underneath. Lowered, it is the upper front of the cabinet, sealed against a weather gasket.</p>
       <dl class="mini">
         <div><dt>Lid L</dt><dd>Covers prep + parrilla</dd></div>
         <div><dt>Lid R</dt><dd>Covers the smoker</dd></div>
@@ -286,7 +286,7 @@
     <div class="stage">
       <div class="stage__view">
         <div class="viz" data-viz="config">
-          <img class="viz__poster" src="assets/open-station.png" alt="omegaClass open station render, shown when the live 3D model is not running" width="1500" height="950">
+          <img class="viz__poster" src="assets/open-station.webp" alt="omegaClass open station render, shown when the live 3D model is not running" width="1500" height="950">
           <p class="viz__nojs">Static render · live 3D needs JavaScript</p>
           <div class="viz__fallback" hidden>
             <div class="fallback__omega">Ω</div>
@@ -306,19 +306,19 @@
         <p class="panel__k">Postures</p>
         <div class="presets" role="group" aria-label="Posture presets">
           <button class="preset" data-posture="closed" type="button">
-            <img src="assets/closed.png" alt="" loading="lazy" width="1500" height="950">
+            <img src="assets/closed.webp" alt="" loading="lazy" width="1500" height="950">
             <span class="preset__l"><span class="preset__n">01</span>Closed</span>
           </button>
           <button class="preset is-active" data-posture="station" type="button">
-            <img src="assets/open-station.png" alt="" loading="lazy" width="1500" height="950">
+            <img src="assets/open-station.webp" alt="" loading="lazy" width="1500" height="950">
             <span class="preset__l"><span class="preset__n">02</span>Open Station</span>
           </button>
           <button class="preset" data-posture="asado" type="button">
-            <img src="assets/asado.png" alt="" loading="lazy" width="1500" height="950">
+            <img src="assets/asado.webp" alt="" loading="lazy" width="1500" height="950">
             <span class="preset__l"><span class="preset__n">03</span>Asado</span>
           </button>
           <button class="preset" data-posture="smoker" type="button">
-            <img src="assets/smoker.png" alt="" loading="lazy" width="1500" height="950">
+            <img src="assets/smoker.webp" alt="" loading="lazy" width="1500" height="950">
             <span class="preset__l"><span class="preset__n">04</span>Load the Smoker</span>
           </button>
         </div>
