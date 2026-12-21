@@ -1,7 +1,7 @@
 {
   "name": "Binnenkern ERP",
   "order": 13,
-  "status": "shipped",
+  "status": "preview",
   "repo": "ckluis/binnenkern-erp",
   "line": "from won deal to paid invoice, built to push Binnenkern",
   "question": "What does a framework still lack when you build a whole ERP on it?",
@@ -10,12 +10,6 @@
     "Go",
     "Binnenkern",
     "PostgreSQL"
-  ],
-  "facts": [
-    [
-      "Preview",
-      "fictional data only"
-    ]
   ],
   "links": [
     {

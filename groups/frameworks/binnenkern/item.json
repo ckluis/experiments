@@ -1,7 +1,7 @@
 {
   "name": "Binnenkern",
   "order": 12,
-  "status": "shipped",
+  "status": "preview",
   "repo": "ckluis/binnenkern",
   "line": "define an action once, get the button, API, Help and agent tool",
   "question": "What if you defined how a deal closes once, and the screen, the API, the Help page and the agent all followed that rule?",
@@ -11,12 +11,6 @@
     "PostgreSQL",
     "HTML components",
     "MCP"
-  ],
-  "facts": [
-    [
-      "Preview",
-      "fictional data only"
-    ]
   ],
   "links": [
     {

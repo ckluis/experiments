@@ -191,7 +191,7 @@
           "folder": "groups/frameworks/binnenkern",
           "number": "02.02",
           "name": "Binnenkern",
-          "status": "shipped",
+          "status": "preview",
           "repo": "ckluis/binnenkern",
           "github": {
             "stars": 0,
@@ -206,12 +206,6 @@
             "PostgreSQL",
             "HTML components",
             "MCP"
-          ],
-          "facts": [
-            [
-              "Preview",
-              "fictional data only"
-            ]
           ],
           "links": [
             {
@@ -231,7 +225,7 @@
           "folder": "groups/frameworks/binnenkern-erp",
           "number": "02.03",
           "name": "Binnenkern ERP",
-          "status": "shipped",
+          "status": "preview",
           "repo": "ckluis/binnenkern-erp",
           "github": {
             "stars": 0,
@@ -245,12 +239,6 @@
             "Go",
             "Binnenkern",
             "PostgreSQL"
-          ],
-          "facts": [
-            [
-              "Preview",
-              "fictional data only"
-            ]
           ],
           "links": [
             {
