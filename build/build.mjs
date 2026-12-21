@@ -4,7 +4,7 @@
 //   groups/<group>/group.json          one per project type: title, question line, accent, order
 //   groups/<group>/<item>/item.json    one per experiment: name, status, repo, copy, stack, links
 //   groups/<group>/<item>/preview.*    the drawing beside each entry (preview.svg preferred), or "preview": "/repo/path"
-//   build/featured.json                the large projects at the top: an item or a group with a page, and a screenshot
+//   build/worlds.mjs                   the setting each group is drawn in; styles and behaviour are in site/
 //
 // Writes registry.json, index.html, the README table and the social-card counts.
 //   node build/build.mjs           write
@@ -16,6 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { makeWorlds } from './worlds.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GROUPS = path.join(ROOT, 'groups');
@@ -132,48 +133,9 @@ const filters = FILTERS.map(([k, label], i) => {
   const n = all.filter(it => STATUS[it.status].filter === k).length;
   return `<button type="button" id="f-${k}" data-filter="${k}" aria-pressed="${i === 0}">${label}${k === 'all' ? '' : ` ${n}`}</button>`;
 }).join('');
-
-function row(it) {
-  const more = it.links.slice(1).map(l => `<a${linkAttrs(l.href)} aria-label="${esc(it.name)}: ${esc(l.label)}">${esc(l.label)}</a>`).join('');
-  return `<li class="row" id="${it.slug}" data-status="${STATUS[it.status].filter}" style="--g:${it.group.accent}">
-        <img src="${esc(it.previewPath)}" alt="" loading="lazy" decoding="async" width="640" height="400">
-        <div>
-          <h4><a${linkAttrs(it.primary.href)}>${esc(it.name)}</a></h4>
-          <p>${esc(it.line)}</p>
-          <div class="meta"><span class="s-${it.status}">${STATUS[it.status].label}${it.version ? ` ${esc(it.version)}` : ''}</span>${more}</div>
-        </div>
-      </li>`;
-}
-
-function section(g) {
-  const live = g.items.filter(it => it.status !== 'archived');
-  const aliases = g.aliases.map(a => `<span id="${esc(a)}" class="alias" aria-hidden="true"></span>`).join('');
-  return `<section class="g" id="${g.slug}" style="--g:${g.accent}">${aliases}
-      <header><h3>${esc(g.title)}</h3><p>${esc(g.line)}</p>${g.page ? `<a${linkAttrs(g.page.href)}>${esc(g.page.label)}</a>` : ''}</header>
-      <ul>
-      ${live.map(row).join('\n      ')}
-      </ul>
-    </section>`;
-}
-
-const archived = all.filter(it => it.status === 'archived');
-const archive = `<details id="archive"${archived.length ? '' : ' hidden'}><summary>Archived (${archived.length})</summary><div class="g"><ul>
-      ${archived.map(row).join('\n      ')}
-      </ul></div></details>`;
-
-const featured = (readJSON(path.join(ROOT, 'build', 'featured.json')) || []).map(f => {
-  const it = f.item && all.find(i => i.slug === f.item);
-  const g = f.group && groups.find(x => x.slug === f.group);
-  if (!it && !(g && g.page)) errors.push(`build/featured.json: "${f.item || f.group}" is not an item, or not a group with a page`);
-  if (!f.image || !fs.existsSync(path.join(ROOT, f.image))) errors.push(`build/featured.json: image ${f.image} does not exist`);
-  if (errors.length) return '';
-  const name = f.name || (it ? it.name : g.title);
-  return `<a class="f${f.size ? ` ${f.size}` : ''}"${linkAttrs(it ? it.primary.href : g.page.href)}>
-      <img src="${esc(f.image)}" alt="${esc(name)}, a screenshot of its page" decoding="async" width="1200" height="750">
-      <div><h3>${esc(name)}</h3><p>${esc(it ? it.question : g.line)}</p><small>${esc(f.note || STATUS[it.status].label)}</small></div>
-    </a>`;
-}).join('\n    ');
-if (errors.length) { console.error('✗ ' + errors.join('\n  ')); process.exit(1); }
+const { doors, sections } = makeWorlds({ esc, linkAttrs, STATUS, groups });
+const finder = groups.map(g => `<div><h3>${esc(g.nav || g.title)}</h3><ul>${g.items.map(it => `<li data-status="${STATUS[it.status].filter}"><a href="#${it.slug}">${esc(it.name)}</a> <span>${STATUS[it.status].label}</span></li>`).join('')}</ul></div>`).join('\n    ');
+const rail = groups.map(g => `<a href="#${g.slug}" aria-label="${esc(g.nav || g.title)}"><span>${esc(g.nav || g.title)}</span></a>`).join('');
 
 const groupList = groups.map(g => (g.nav || g.title).toLowerCase());
 const describe = `A field index of ${counts.experiments} experiments by Chris Kluis: ${groupList.slice(0, -1).join(', ')} and ${groupList.at(-1)}. Most built solo in spare hours, all in the open.`;
@@ -183,8 +145,7 @@ const describe = `A field index of ${counts.experiments} experiments by Chris Kl
 const template = fs.readFileSync(path.join(ROOT, 'build', 'index.template.html'), 'utf8');
 const vars = {
   COUNT: counts.experiments, SHIPPED: counts.shipped, GROUPS: counts.groups,
-  DESCRIPTION: esc(describe), FEATURED: featured, FILTERS: filters,
-  SECTIONS: groups.map(section).join('\n    '), ARCHIVE: archive,
+  DESCRIPTION: esc(describe), DOORS: doors, SECTIONS: sections, FILTERS: filters, FINDER: finder, RAIL: rail,
 };
 const html = template.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 const left = html.match(/\{\{\w+\}\}/g);

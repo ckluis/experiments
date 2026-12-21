@@ -23,75 +23,27 @@
 <meta name="twitter:description" content="{{DESCRIPTION}}">
 <meta name="twitter:image" content="https://ckluis.github.io/experiments/previews/social-experiments.png">
 <script>document.documentElement.classList.add('js')</script>
-<meta name="color-scheme" content="light dark">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#f9f4ea,#14110c);--deep:light-dark(#f2ebde,#1c1812);--ink:light-dark(#1a160f,#efe6d6);--mut:light-dark(#6e6455,#b3a893);--line:light-dark(#ddd3c1,#3a3327);--acc:light-dark(#5540a3,#b3a2f0);--d:"Fraunces",Georgia,serif}
-*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}img{display:block;max-width:100%;height:auto}h1,h2,h3,h4,p,ul{margin:0;padding:0}ul{list-style:none}
-:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
-.w{max-width:1240px;margin:auto;padding-inline:max(16px,min(4vw,48px))}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:18px;font-weight:500}
-.top nav{display:flex;gap:22px;color:var(--mut);font-weight:400}.top nav a{padding-block:10px}.top nav a:hover{color:var(--ink)}
-.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 56px;align-items:end;padding-block:clamp(20px,3.4vw,48px) clamp(24px,3vw,40px)}
-h1{font:600 clamp(36px,5.2vw,68px)/1 var(--d);letter-spacing:-.03em;text-wrap:balance}h1 em{font-weight:500;color:var(--acc)}
-.hero p{color:var(--mut);font-size:17px}
-.fs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
-.f{grid-column:span 3;background:#14110c;color:#efe6d6;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.f img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;transition:transform .5s cubic-bezier(.2,.7,.2,1)}.f:hover img{transform:scale(1.02)}
-.f>div{position:relative;background:#14110c;padding:20px 24px 24px;flex:1;display:flex;flex-direction:column}
-.f h3{font:600 28px/1.1 var(--d);letter-spacing:-.02em}.f p{margin:8px 0 16px;color:#cfc5b2;max-width:56ch}.f small{margin-top:auto;font-size:14px;color:#a99f8c}
-.big,.wide{grid-column:span 6;flex-direction:row}.big img{width:64%;aspect-ratio:auto;min-height:440px}.wide img{width:50%;aspect-ratio:16/9}
-.big>div,.wide>div{padding:32px;justify-content:flex-end}.big small,.wide small{margin-top:0}.big h3{font-size:clamp(34px,4vw,52px)}.big p{font-size:18px}
-.all{padding-block:clamp(48px,6vw,84px)}.bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
-h2{font:600 clamp(30px,3.4vw,42px)/1.05 var(--d);letter-spacing:-.025em}
-.fl{display:flex;flex-wrap:wrap;gap:8px}.fl button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--mut);cursor:pointer}
-.fl button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.g{margin-top:44px}.g[hidden]{display:none}.g header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding-bottom:14px}.g h3{font:600 24px/1.15 var(--d);color:color-mix(in srgb,var(--g) 72%,var(--ink))}.g header p{color:var(--mut);flex:1 1 260px}.g header a{text-decoration:underline;text-underline-offset:3px}
-.g ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:0 28px}
-.row[hidden]{display:none}.row{position:relative;display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:start;padding-block:14px;border-top:1px solid var(--line);scroll-margin-top:20px}
-.row img{border-radius:8px;width:128px;transition:transform .2s}.row:hover img{transform:scale(1.05)}
-.row h4{font:600 19px/1.2 var(--d);overflow-wrap:anywhere}.row h4 a::after{content:"";position:absolute;inset:0}.row:hover h4{color:color-mix(in srgb,var(--g) 72%,var(--ink))}
-.row p{color:var(--mut);font-size:15px;line-height:1.4;margin-top:3px}
-.meta{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:4px;font-size:13px;color:var(--mut)}.meta a{position:relative;z-index:1;padding-block:4px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}.meta a:hover{color:var(--ink)}.meta span{padding-block:4px}
-.alias{display:block;height:0}html:not(.js) .fl{display:none}
-.s-shipped,.s-preview{color:light-dark(#2f6b45,#8fd0a8)}
-details{margin-top:48px;border-top:1px solid var(--line)}summary{cursor:pointer;padding-block:18px;font:600 24px/1.2 var(--d)}details .g{margin-top:0}
-.who{background:var(--deep)}.who .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px 56px;padding-block:clamp(44px,5vw,72px)}.who p+p{margin-top:14px}
-footer{background:#14110c;color:#efe6d6}footer .w{padding-block:48px;display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between;align-items:end}footer h2{max-width:16ch}footer nav{display:flex;flex-wrap:wrap;gap:4px 22px}footer nav a{padding-block:10px;color:#cfc5b2}footer nav a:hover{color:#fff}
-@media(max-width:820px){.hero,.who .w{grid-template-columns:minmax(0,1fr)}.big,.wide{flex-direction:column}.big img,.wide img{width:100%;min-height:0;aspect-ratio:16/10}.big>div,.wide>div{padding:20px 24px 24px}}
-@media(max-width:600px){.f{grid-column:span 6}.fs{gap:16px}.row{grid-template-columns:96px minmax(0,1fr)}.row img{width:96px}.top nav{gap:16px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body>
-<div class="w top"><a href="#">ckluis / experiments</a><nav><a href="#index">All {{COUNT}}</a><a href="#who">About</a></nav></div>
-<header class="w hero"><h1>Experiments used to be expensive. <em>Now they cost a weekend.</em></h1><p>So I run a lot of them. Everything here is an idea I gave a night or two, most built solo in spare hours.</p></header>
-<main><div class="w fs">{{FEATURED}}</div>
-<div class="w all" id="index"><div class="bar"><h2>All {{COUNT}} experiments</h2><div class="fl" role="group" aria-label="Filter by status">{{FILTERS}}</div></div>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Anybody:wdth,wght@50..150,400..900&family=Archivo:wdth,wght@62..125,400..900&family=Bagel+Fat+One&family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Overpass:wght@500..800&family=Pixelify+Sans:wght@400..700&family=Rubik+Mono+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/index.css">
+<script defer src="site/index.js"></script>
+</head><body>
+<header class="hero">
+  <div class="top"><a href="#">ckluis / experiments</a><nav><a href="#index">Find one of {{COUNT}}</a><a href="#who">About</a></nav></div>
+  <h1>Experiments used to be expensive. Now they cost a weekend.</h1>
+  <nav class="doors" aria-label="Kinds of work">
+    {{DOORS}}
+  </nav>
+</header>
+<nav class="rail" aria-label="Sections">{{RAIL}}</nav>
+<main>
 {{SECTIONS}}
-{{ARCHIVE}}</div></main>
+</main>
+<section class="find" id="index"><div class="w"><header><h2>Find one of {{COUNT}}</h2><div class="fl" role="group" aria-label="Filter by status">{{FILTERS}}</div></header>
+  <div class="cols">
+    {{FINDER}}
+  </div></div></section>
 <section class="who" id="who"><div class="w"><h2>I build software that questions its own foundation.</h2><div><p>I'm <b>Chris Kluis</b>. For nearly two decades I've worked the seam where product, marketing, and go-to-market meet in B2B SaaS. I took an enterprise software company from on-prem to SaaS to acquisition, and co-founded SaaSRock. Back then I was the idea guy; a developer built everything.</p><p>The tooling changed that. Everything here is me building the ideas I used to have to give away, and an open invitation for every other idea person to start experimenting too.</p></div></div></section>
 <footer><div class="w"><h2>What do you dream of?</h2><nav><a href="https://github.com/ckluis">GitHub</a><a href="https://ckluis.com">ckluis.com</a><a href="https://kilofeet.com">kilofeet</a><a href="https://www.linkedin.com/in/ckluis">LinkedIn</a><a href="https://medium.com/@ckluis">Medium</a><a href="https://x.com/ckluis">X</a></nav></div></footer>
-<script>
-(() => {
-  const buttons = [...document.querySelectorAll('.fl button')];
-  const archive = document.getElementById('archive');
-  buttons.forEach(b => b.addEventListener('click', () => {
-    const f = b.dataset.filter;
-    buttons.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    document.querySelectorAll('section.g').forEach(g => {
-      g.querySelectorAll('.row').forEach(r => { r.hidden = f !== 'all' && r.dataset.status !== f; });
-      g.hidden = !g.querySelector('.row:not([hidden])');
-    });
-    archive.hidden = f !== 'all';
-  }));
-  /* an old link such as #cauldron opens the archive it now sits in */
-  const reveal = () => {
-    const t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (t && archive.contains(t)) { archive.open = true; t.scrollIntoView(); }
-  };
-  addEventListener('hashchange', reveal); reveal();
-})();
-</script>
 </body>
 </html>
