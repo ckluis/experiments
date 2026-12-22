@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Chord — a concept study: the omakase, convention-over-configuration full-stack for G#. Rails' covenant on Kestrel's engine; one CLI, one binary, one Postgres.">
+<meta name="description" content="Forty decisions stand between you and a web app in .NET. Press one key and get the app instead, then click around in it. A design for a framework that decides for you.">
 <title>Chord — the omakase full-stack for G#</title>
 <link rel="canonical" href="https://ckluis.github.io/experiments/chord.html">
 <meta property="og:type" content="article">
@@ -14,740 +14,376 @@
 <meta property="og:image" content="https://ckluis.github.io/experiments/previews/social-chord.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="chord — Spec, 02 — Frameworks. The omakase full-stack for G# — every decision made for you, batteries included,">
+<meta property="og:image:alt" content="A grey control panel. On the left a small working app with a list of deals, on the right forty knobs, many glowing orange. Title: Forty decisions, one key.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@ckluis">
 <meta name="twitter:creator" content="@ckluis">
 <meta name="twitter:title" content="Chord — the omakase full-stack for G#">
 <meta name="twitter:description" content="The omakase full-stack for G# — every decision made for you, batteries included, one blessed way to do each thing.">
 <meta name="twitter:image" content="https://ckluis.github.io/experiments/previews/social-chord.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-  :root{
-    --paper:#f8f3ea;
-    --paper-deep:#f1eadd;
-    --ink:#1c1811;
-    --muted:#6e6455;
-    --line:#d9cfbd;
-    --orange:#b3403a;
-    --orange-ink:#8f322d;
-    --code-bg:#171321;
-    --code-ink:#e2dcf0;
-    --code-dim:#7d7494;
-    --code-key:#f0a8a0;
-    --code-str:#c9b458;
-    --code-typ:#9fc0a8;
-    --code-com:#6a6180;
-    --display:"Fraunces","Charter","Iowan Old Style",Georgia,serif;
-    --body:"Inter","Helvetica Neue",system-ui,-apple-system,sans-serif;
-    --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){
-    html{scroll-behavior:auto}
-    *,*::before,*::after{animation:none!important;transition:none!important}
-  }
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--body);
-    font-size:17px;
-    line-height:1.65;
-    -webkit-font-smoothing:antialiased;
-  }
-  ::selection{background:var(--orange);color:#fff}
-  a{color:var(--orange-ink);text-decoration:none;border-bottom:1px solid var(--line)}
-  a:hover{border-bottom-color:var(--orange-ink)}
-  a:focus-visible,button:focus-visible{outline:2px solid var(--orange-ink);outline-offset:3px;border-radius:2px}
-
-  .wrap{max-width:980px;margin:0 auto;padding:0 28px}
-
-  .topbar{
-    border-bottom:1px solid var(--line);
-    background:var(--paper);
-    position:sticky;top:0;z-index:20;
-  }
-  .topbar .wrap{
-    display:flex;align-items:baseline;justify-content:space-between;
-    padding-top:14px;padding-bottom:14px;
-  }
-  .wordmark{font-family:var(--display);font-weight:600;font-size:1.15rem;letter-spacing:-.01em;border:none}
-  .wordmark .dot{color:var(--orange)}
-  .topnav{display:flex;gap:22px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
-  .topnav a{color:var(--muted);border:none}
-  .topnav a:hover{color:var(--orange-ink)}
-  @media(max-width:720px){.topnav{display:none}}
-
-  .hero{padding:84px 0 60px;border-bottom:1px solid var(--line)}
-  .eyebrow{
-    font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--orange-ink);margin-bottom:26px;display:flex;align-items:center;gap:12px;
-  }
-  .eyebrow::before{content:"";display:inline-block;width:34px;height:2px;background:var(--orange)}
-  h1{
-    font-family:var(--display);font-weight:560;font-variation-settings:"opsz" 72;
-    font-size:clamp(2.5rem,6.4vw,4.4rem);line-height:1.04;letter-spacing:-.022em;
-    max-width:17ch;
-  }
-  h1 em{font-style:italic;color:var(--orange-ink)}
-  .hero p.dek{
-    margin-top:28px;max-width:58ch;font-size:1.12rem;color:var(--muted);line-height:1.7;
-  }
-  .hero p.dek strong{color:var(--ink);font-weight:600}
-
-  .pipeline{
-    margin-top:56px;display:flex;align-items:stretch;gap:0;
-    font-family:var(--mono);font-size:.8rem;flex-wrap:nowrap;max-width:900px;
-  }
-  .pipe-node{
-    border:1px solid var(--line);background:var(--paper-deep);
-    padding:14px 18px;display:flex;flex-direction:column;gap:4px;
-    flex:1 1 0;min-width:0;justify-content:center;
-  }
-  .pipe-node.hot{flex:1.25 1 0}
-  .pipe-node .t{font-weight:700;color:var(--ink)}
-  .pipe-node .s{color:var(--muted);font-size:.68rem;line-height:1.5}
-  .pipe-node.hot{background:var(--orange);border-color:var(--orange)}
-  .pipe-node.hot .t{color:#fff}
-  .pipe-node.hot .s{color:#f5d3ce}
-  .pipe-arrow{
-    display:flex;align-items:center;padding:0 12px;color:var(--orange-ink);
-    font-size:1rem;user-select:none;
-  }
-  @media(max-width:720px){
-    .pipeline{flex-direction:column}
-    .pipe-node,.pipe-node.hot{flex:none}
-    .pipe-arrow{padding:6px 0 6px 20px;transform:rotate(90deg);transform-origin:20px center;width:20px}
-  }
-
-  section{padding:72px 0;border-bottom:1px solid var(--line)}
-  .kicker{
-    font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--orange-ink);margin-bottom:14px;
-  }
-  h2{
-    font-family:var(--display);font-weight:560;font-size:clamp(1.7rem,3.4vw,2.4rem);
-    letter-spacing:-.015em;line-height:1.15;max-width:26ch;margin-bottom:22px;
-  }
-  section p{max-width:66ch;margin-bottom:18px}
-  section p:last-child{margin-bottom:0}
-  .lede{font-size:1.08rem}
-  .note{
-    border-left:3px solid var(--orange);background:var(--paper-deep);
-    padding:16px 20px;max-width:66ch;margin:26px 0;font-size:.95rem;color:var(--muted);
-  }
-  .note strong{color:var(--ink)}
-
-  pre{
-    background:var(--code-bg);color:var(--code-ink);
-    font-family:var(--mono);font-size:.82rem;line-height:1.62;
-    padding:22px 24px;overflow-x:auto;border-radius:0;
-    margin:0;
-  }
-  .codeblock{margin:30px 0;max-width:860px}
-  .codelabel{
-    display:flex;justify-content:space-between;align-items:center;
-    font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
-    background:var(--ink);color:#cbbfa8;padding:8px 16px;
-  }
-  .codelabel .lang{color:var(--code-key)}
-  .k{color:var(--code-key)}
-  .s{color:var(--code-str)}
-  .ty{color:var(--code-typ)}
-  .c{color:var(--code-com);font-style:italic}
-  .dim{color:var(--code-dim)}
-  .err{color:#e88070}
-  .ok{color:#8fc98f}
-
-  .duo{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:34px 0;position:relative}
-  .duo .codeblock{margin:0}
-  .duo .seam{
-    position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--orange);
-    transform:translateX(-1px);z-index:2;
-  }
-  .duo .seamlabel{
-    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;
-    background:var(--orange);color:#fff;font-family:var(--mono);font-size:.66rem;
-    letter-spacing:.1em;padding:5px 10px;text-transform:uppercase;white-space:nowrap;
-  }
-  @media(max-width:860px){
-    .duo{grid-template-columns:1fr}
-    .duo .seam{display:none}
-    .duo .seamlabel{position:static;transform:none;display:inline-block;margin:0}
-    .duo .seamwrap{display:flex;justify-content:center;padding:10px 0}
-  }
-  @media(min-width:861px){.duo .seamwrap{display:contents}}
-
-  .stack{margin:40px 0 10px;max-width:860px}
-  .layer{
-    border:1px solid var(--line);border-bottom:none;background:var(--paper);
-    display:grid;grid-template-columns:170px 1fr;gap:0;
-  }
-  .layer:last-child{border-bottom:1px solid var(--line)}
-  .layer .name{
-    padding:20px 22px;border-right:1px solid var(--line);
-    font-family:var(--display);font-weight:600;font-size:1.25rem;letter-spacing:-.01em;
-    display:flex;flex-direction:column;gap:4px;justify-content:center;
-  }
-  .layer .name .nl{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;
-    text-transform:uppercase;color:var(--orange-ink);font-weight:500}
-  .layer .body{padding:20px 24px;font-size:.94rem;color:var(--muted)}
-  .layer .body strong{color:var(--ink)}
-  .layer .body .analog{
-    font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--orange-ink);display:block;margin-bottom:6px;
-  }
-  .layer.substrate{background:var(--paper-deep)}
-  .layer.regel-layer{background:var(--ink);color:var(--paper)}
-  .layer.regel-layer .name{color:var(--paper);border-right-color:#3a3226}
-  .layer.regel-layer .body{color:#b8ac95}
-  .layer.regel-layer .body strong{color:var(--paper)}
-  .layer.regel-layer .name .nl,.layer.regel-layer .body .analog{color:#eba59f}
-  @media(max-width:680px){
-    .layer{grid-template-columns:1fr}
-    .layer .name{border-right:none;border-bottom:1px solid var(--line);flex-direction:row;align-items:baseline;gap:12px}
-    .layer.regel-layer .name{border-bottom-color:#3a3226}
-  }
-
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
-    border:1px solid var(--line);margin:34px 0;max-width:860px}
-  .cell{background:var(--paper);padding:24px 26px}
-  .cell h3{font-family:var(--display);font-weight:600;font-size:1.06rem;margin-bottom:8px;letter-spacing:-.01em}
-  .cell p{font-size:.9rem;color:var(--muted);max-width:none;margin:0}
-  .cell .conf{
-    font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--orange-ink);display:block;margin-bottom:8px;
-  }
-  @media(max-width:680px){.grid2{grid-template-columns:1fr}}
-
-  .ledger{margin:34px 0;max-width:860px;border:1px solid var(--line);background:var(--paper)}
-  .drow{display:grid;grid-template-columns:58px 1fr 1.15fr;border-top:1px solid var(--line)}
-  .drow:first-child{border-top:none}
-  .drow.head{background:var(--paper-deep);font-family:var(--mono);font-size:.66rem;
-    letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  .drow.head>div{padding:10px 18px}
-  .drow .dn{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;color:var(--orange-ink);
-    padding:16px 0 16px 18px}
-  .drow .dq{padding:15px 18px;font-size:.92rem;font-weight:600;letter-spacing:-.005em}
-  .drow .da{padding:15px 18px;font-size:.9rem;color:var(--muted);border-left:1px solid var(--line)}
-  .drow .da strong{color:var(--ink)}
-  .ledger-tail{border-top:1px solid var(--line);background:var(--paper-deep);
-    padding:13px 18px;font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;color:var(--muted)}
-  .ledger-tail .n{color:var(--orange-ink);font-weight:700}
-  @media(max-width:680px){
-    .drow{grid-template-columns:44px 1fr}
-    .drow.head .da{display:none}
-    .drow .da{grid-column:1/-1;border-left:none;border-top:1px dashed var(--line);padding-top:12px}
-  }
-
-  .edges{margin:30px 0;max-width:860px}
-  .edge{border-top:1px solid var(--line);padding:18px 0}
-  .edge:last-child{border-bottom:1px solid var(--line)}
-  .edge h3{font-family:var(--display);font-weight:600;font-size:1.02rem;letter-spacing:-.01em;margin-bottom:6px}
-  .edge p{font-size:.92rem;color:var(--muted);max-width:72ch;margin:0}
-
-  footer{padding:56px 0 72px}
-  .family{
-    font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:lowercase;
-    color:var(--muted);display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;
-  }
-  .family .this{color:var(--orange-ink);font-weight:700}
-  footer p{margin-top:22px;font-size:.85rem;color:var(--muted);max-width:60ch}
+:root{--room:#b9bebc;--case:#e9ebe9;--edge:#c9cdcb;--ink:#191b1b;--soft:#555b59;--key:#ec4b12;--pad:max(16px,3.4vw);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--room);color:var(--ink);font:400 18px/1.5 "Familjen Grotesk","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #0b63c5;outline-offset:3px}
+.top{display:flex;justify-content:space-between;gap:16px;padding:6px var(--pad);font-weight:600;font-size:17px}
+.top a{text-decoration:none;padding:9px 0}.top a:hover{text-decoration:underline}
+h1,h2{font-weight:600;letter-spacing:-.045em;line-height:.94;text-wrap:balance}
+/* the panel */
+.set{margin:0 calc(var(--pad)*.55) 0;background:linear-gradient(#f1f3f1,var(--case) 30%,#dfe2e0);border-radius:30px;box-shadow:inset 0 2px 1px #fff,inset 0 -3px 5px #b8bdba,0 28px 46px -22px #4f585488,0 3px 5px #6d757255;padding:clamp(18px,2.6vh,30px) calc(var(--pad)*.8) clamp(20px,2.6vh,30px)}
+.name{display:grid;grid-template-columns:auto minmax(240px,1fr);gap:12px 3vw;align-items:end;margin-bottom:clamp(14px,2.6vh,30px)}
+h1{font-size:clamp(46px,5.5vw,104px)}
+.name p{font-size:clamp(17px,1.25vw,20px);line-height:1.35}
+.knobs{list-style:none;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(8px,1.5vh,18px) 8px}
+.knobs button{display:grid;justify-items:center;width:100%;grid-template-rows:auto auto minmax(2.3em,auto);gap:5px;font-size:15px;line-height:1.15;border-radius:10px;padding:2px 0}
+.q{font-weight:600}.v{color:var(--soft)}
+.dial{position:relative;width:clamp(48px,min(5.2vw,8.2vh),92px);aspect-ratio:1}
+.dial::before{content:"";position:absolute;inset:-3px;background:radial-gradient(circle,var(--ink) 0 2px,transparent 2.6px) 50% 0/6px 6px no-repeat,radial-gradient(circle,#8b928f 0 1.7px,transparent 2.3px) 6% 26%/6px 6px no-repeat,radial-gradient(circle,#8b928f 0 1.7px,transparent 2.3px) 94% 26%/6px 6px no-repeat}
+.cap{position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#3a3d3d 0 52%,#1c1e1e 54% 66%,#2c2f2f 68%);box-shadow:0 5px 8px -2px #3339,0 1px 1px #0008,inset 0 1px 1px #777;transform:rotate(var(--r,0deg));transition:transform .5s cubic-bezier(.3,1.5,.5,1) var(--d,0ms)}
+.cap::after{content:"";position:absolute;left:50%;top:5%;width:3px;height:40%;margin-left:-1.5px;border-radius:2px;background:#fff}
+.set.struck .cap{transition:transform 1.1s cubic-bezier(.2,1.25,.35,1) var(--d,0ms)}
+.knobs button:hover .cap{filter:brightness(1.35)}
+.up .v{color:var(--ink)}
+.base{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px 18px;align-items:center;margin-top:clamp(12px,2.2vh,24px)}
+.read{font-size:clamp(21px,1.9vw,30px);line-height:1.15;letter-spacing:-.025em;font-weight:500;min-height:2.3em;display:flex;align-items:center}
+.key{background:linear-gradient(#ff6a2f,var(--key) 45%,#c93a07);color:#fff;font-weight:600;font-size:21px;border-radius:14px;padding:20px 34px;min-height:70px;box-shadow:inset 0 2px 1px #ffb08d,0 7px 0 #8f2904,0 13px 14px -4px #3a1a0c88;transition:transform .07s,box-shadow .07s;text-shadow:0 1px 1px #7a2100}
+.key:hover{filter:brightness(1.06)}.key:active{transform:translateY(6px);box-shadow:inset 0 2px 1px #ffb08d,0 1px 0 #8f2904,0 3px 4px #3a1a0c88}
+.quiet{min-height:46px;padding:10px 16px;border-radius:10px;font-weight:600;box-shadow:inset 0 0 0 1.5px #868d8a}.quiet:hover{background:var(--ink);color:#fff}
+html:not(.js) :is(.base,.maker){display:none}
+/* the app it makes */
+.made-by,.reason{display:none}
+.made .name{grid-template-columns:auto;margin-bottom:12px}.made .name p{display:none}.made h1{font-size:clamp(34px,3vw,54px)}
+.made{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:0 34px;grid-template-rows:auto minmax(0,1fr) auto auto}
+.made .name{grid-column:1/-1}.made .made-by{display:block;grid-column:1;grid-row:2/4;min-width:0}.made .knobs{grid-column:2;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px;align-content:start}.made .reason{display:block;grid-column:2;font-size:17px;line-height:1.35;padding-top:12px;border-top:1.5px solid #9da4a1;margin-top:10px}.made .base{grid-column:1/-1;margin-top:4px}.made .reason{min-height:6.2em}
+.reason b{display:block;font-size:20px}.reason span{color:var(--soft)}
+.made .knobs button{grid-template-rows:auto auto;gap:4px;font-size:14px}.made .v{display:none}.made .dial{width:clamp(32px,2.7vw,44px)}.made .dial::before{display:none}.made .cap{inset:0}.made .cap::after{width:2px;margin-left:-1px}
+.made .q{color:var(--soft)}.made .lit .q{color:var(--ink)}.made .lit .cap{background:radial-gradient(circle at 50% 50%,#ff8a4f 0 52%,#c93a07 54% 66%,#ec4b12 68%);box-shadow:0 0 16px 1px #ff6a2f99,0 3px 5px #3338,inset 0 1px 1px #ffd2bd}
+.made .knobs [aria-pressed=true]{background:#fff}
+.made-by .cmd{border-color:var(--ink);font-size:clamp(16px,1.35vw,21px)}.made-by .cmd label{color:var(--soft)}#note2{color:#a53003;font-size:16px}#note2:empty{display:none}
+.desk2{display:grid;grid-template-columns:minmax(0,1fr) 186px;gap:20px;margin-top:14px;align-items:end}
+.win{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 16px 30px -14px #3f454388,0 1px 3px #0004;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:clamp(390px,51vh,520px)}
+#where{display:flex;align-items:center;font:15px var(--mono);background:var(--ink);color:#fff;padding:0 8px 0 16px}#where label{color:#a9b0ad}#addr{flex:1;min-width:0;border:0;background:none;padding:12px 0}#where select{border:0;color:#fff;background:#343838;border-radius:7px;padding:6px 8px;font:500 15px "Familjen Grotesk",sans-serif}
+#screen{overflow:auto}.page{padding:20px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;font-size:17px;line-height:1.4}.page h3{font-size:30px;letter-spacing:-.03em;line-height:1.1;font-weight:600;overflow-wrap:anywhere}.hd,.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.hd{justify-content:space-between}
+.do,.alt{font-weight:600;border-radius:8px;padding:8px 16px;min-height:42px;display:inline-flex;align-items:center;cursor:pointer}.do{background:#0b63c5;color:#fff}.do:hover{background:#084a95}.alt{box-shadow:inset 0 0 0 1.5px #868d8a}.alt:hover{background:#eceeed}.alt input{position:absolute;opacity:0;width:1px;height:1px}.alt:focus-within{outline:3px solid #0b63c5}
+.page input:not([type]),.page input[type=date],.page input[type=search],.page textarea{width:100%;border:1.5px solid #868d8a;border-radius:8px;padding:9px 12px;background:#fff;font-size:16px}.page label:not(.alt){display:grid;gap:4px;font-weight:600;justify-items:start}.page input[type=checkbox]{width:22px;height:22px}.page em{font-style:normal;color:#b3170d;font-weight:500}
+.page table{border-collapse:collapse;width:100%}.page th,.page td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid #d3d7d5;overflow-wrap:anywhere}.page th{font-weight:500;color:var(--soft);font-size:15px}.page :is(.money,.int){text-align:right;padding-right:22px;font-variant-numeric:tabular-nums}
+.page :is(.money,.int):last-child{padding-right:0}.page pre{font:14px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.page dl div{display:flex;gap:14px}.page dt{color:var(--soft);min-width:6em}.page img{max-width:220px;max-height:150px;border-radius:8px}.by{color:var(--soft)}#nope{color:#b3170d}#nope:empty{display:none}
+.fresh{animation:fresh 2.4s}@keyframes fresh{0%,40%{background:#ffd9c7}}
+#log{background:var(--ink);color:#cfd4d2;font:14px/1.3 var(--mono);padding:6px 8px}#log button{display:block;width:100%;text-align:left;padding:4px 8px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#log button:hover{background:#343838}#log b{color:#7fe0a0;font-weight:400}#log .no{color:#ffab91}#log ol{padding:4px 8px 6px 30px;color:#fff;font:15px/1.4 "Familjen Grotesk",sans-serif}
+.phone{background:var(--ink);border-radius:26px;padding:12px 10px 16px;color:#fff;box-shadow:0 14px 24px -10px #3f4543aa}.phone>p{font-size:15px;text-align:center;padding-bottom:9px;color:#c4cac7}#jo{background:#fff;color:var(--ink);border-radius:14px;padding:14px 12px;height:290px;overflow:hidden}#jo h4{font-size:21px;font-weight:600;letter-spacing:-.03em}#jo ul{list-style:none}#jo li{padding:8px 4px;border-bottom:1px solid #d3d7d5;font-size:15px;line-height:1.2;overflow-wrap:anywhere}#jo small{display:block;color:var(--soft);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}.tools p{flex:1 1 15em;font-size:17px;line-height:1.3;padding-left:8px}#told{list-style:none;display:flex;flex-wrap:wrap;gap:2px 20px;font-size:16px;margin-top:8px}#told .no{color:#b3170d}
+/* what it means */
+.why{padding:clamp(60px,10vh,120px) var(--pad);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px 24px}
+.why h2,.maker h2,.fine h2{font-size:clamp(38px,5vw,88px)}
+.why h2{grid-column:1/8}.why div{grid-column:8/13;display:grid;gap:15px;align-content:start}.why p{max-width:34em}
+/* the generator */
+.maker{background:var(--ink);color:#eef0ee;padding:clamp(56px,9vh,110px) var(--pad)}
+.maker :focus-visible{outline-color:#7fb8ff}
+.maker .say{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 5vw;align-items:end;margin-bottom:34px}
+.cmd{display:flex;align-items:center;gap:.5em;border-bottom:2px solid #eef0ee;font:500 clamp(17px,2vw,31px)/1.3 var(--mono);padding-bottom:8px;letter-spacing:-.03em}
+.cmd label{white-space:nowrap;color:#9fa6a3}.cmd input{flex:1;min-width:0;border:0;background:none;padding:8px 0}.cmd input:focus{outline:0}.cmd:focus-within{border-color:#ff8a5a}
+.cmdnote{min-height:1.6em;color:#b6bdba;margin:10px 0 22px;font-size:17px}.cmdnote.bad{color:#ffb199}
+.desk{display:grid;grid-template-columns:300px minmax(0,1fr) 270px;gap:0;background:#262929;border-radius:16px;overflow:hidden}
+.tree{list-style:none;padding:16px 0;font:15px/1.4 var(--mono)}
+.tree button{width:100%;text-align:left;padding:10px 20px;min-height:44px;overflow-wrap:anywhere}.tree button:hover{background:#343838}.tree [aria-pressed=true]{background:#eef0ee;color:var(--ink)}
+.tree small{font:14px/1.3 "Familjen Grotesk",sans-serif;display:block;color:#ff9c74}.tree [aria-pressed=true] small{color:#a53003}
+.file{position:relative;background:#eef0ee;color:var(--ink);min-height:400px;font:15px/1.65 var(--mono)}
+.file pre,.file textarea{position:absolute;inset:0;padding:20px 22px;white-space:pre;overflow:auto;font:inherit;border:0;width:100%;height:100%;tab-size:4;margin:0}
+.file pre{pointer-events:none;color:transparent;overflow:hidden}.file mark{background:#ffc6a8;color:transparent;border-radius:3px;box-shadow:0 0 0 2px #ffc6a8}
+.file textarea{background:none;resize:none}
+.names{padding:20px;font-size:16px}.names h3{font-weight:600;font-size:17px;margin-bottom:10px}.names dl{display:grid;gap:10px}.names dt{font:14px/1.4 var(--mono);color:#fff}.names dd{color:#a9b0ad;font-size:15px;line-height:1.3}
+.evolve{margin-top:18px;max-width:46em;color:#cbd1ce}
+/* fine print */
+.fine{background:var(--case);padding:clamp(56px,9vh,110px) var(--pad)}
+.fine dl{columns:2;column-gap:5vw;margin-top:36px}.fine dl div{break-inside:avoid;padding-bottom:26px}
+.fine dt{font-weight:600;font-size:23px;letter-spacing:-.025em;line-height:1.15;margin-bottom:4px}.fine dd{max-width:36em}
+.end{background:var(--case);border-top:1.5px solid #9da4a1;padding:22px var(--pad) 42px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+@media(max-width:1100px){.desk{grid-template-columns:250px minmax(0,1fr)}.names{grid-column:1/-1}.names dl{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}}
+@media(max-width:1100px){.made{grid-template-columns:minmax(0,1fr)}.made .made-by,.made .knobs,.made .reason{grid-column:1;grid-row:auto}.made .name{order:0}.made .made-by{order:1}.made .knobs{order:2}.made .reason{order:3}.made .base{order:4}.made .knobs{margin-top:20px;grid-template-columns:repeat(8,minmax(0,1fr))!important}}
+@media(max-width:860px){.made .knobs{grid-template-columns:repeat(4,minmax(0,1fr))!important}.desk2{grid-template-columns:minmax(0,1fr)}.phone{border-radius:18px}#jo{height:auto;max-height:190px}.win{height:460px}.name,.maker .say{grid-template-columns:1fr}.knobs{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 6px}.dial{width:58px}.why>*{grid-column:1/-1!important}.fine dl{columns:1}.base{grid-template-columns:1fr auto;position:sticky;bottom:0;background:var(--case);padding:12px 0 14px;z-index:3}.read{grid-column:1/-1;min-height:0;font-size:19px}}
+@media(max-width:560px){body{font-size:17px}.set{border-radius:22px;margin-inline:8px;padding-inline:12px}.knobs{grid-template-columns:repeat(4,minmax(0,1fr))}.knobs button{font-size:13.5px;grid-template-rows:2.3em auto 2.3em}.q{align-self:end}.dial{width:54px}.key{padding:16px 24px;min-height:60px;font-size:19px}
+.desk{grid-template-columns:1fr;border-radius:0;margin-inline:calc(var(--pad)*-1)}.cmd{flex-wrap:wrap}.cmd input{flex-basis:100%}.tree{display:flex;overflow-x:auto;padding:0}.tree button{white-space:nowrap;width:auto;padding:12px 14px}.file{min-height:430px;font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<!-- xa-back: back-to-index affordance (injected by the experiments hub; safe to re-run) -->
-<style>
-  .xa-back{position:fixed;left:18px;bottom:18px;z-index:99999;display:inline-flex;align-items:center;gap:7px;
-    font-family:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:.02em;
-    color:#1c1811;background:#fbf7ee;border:1px solid #d9cfbd;border-radius:100px;padding:8px 15px;text-decoration:none;
-    box-shadow:0 6px 20px -8px rgba(28,24,17,.4);transition:transform .18s ease,box-shadow .18s ease;}
-  .xa-back:hover{transform:translateY(-2px);box-shadow:0 10px 26px -8px rgba(28,24,17,.55);}
-  .xa-back .xa-arrow{transition:transform .18s ease;}
-  .xa-back:hover .xa-arrow{transform:translateX(-2px);}
-  @media (prefers-reduced-motion: reduce){.xa-back,.xa-back .xa-arrow{transition:none}}
-</style>
-<a href="index.html" class="xa-back" aria-label="Back to all experiments"><span class="xa-arrow">←</span> Experiments</a>
-
-
-<nav class="topbar" aria-label="Page">
-  <div class="wrap">
-    <a class="wordmark" href="#top">chord<span class="dot">.</span></a>
-    <div class="topnav">
-      <a href="#tension">Tension</a>
-      <a href="#runs">How it runs</a>
-      <a href="#decisions">Decisions</a>
-      <a href="#stack">The stack</a>
-      <a href="#loop">The loop</a>
-      <a href="#agents">Agents</a>
-      <a href="#honest">Honest</a>
+<nav class="top" aria-label="Site"><a href="index.html">← All experiments</a><a href="#spec">Chord, the spec</a></nav>
+<main>
+<section class="set" id="decisions">
+  <div class="name"><h1>Forty decisions. One key.</h1>
+  <p>Before you can say hello world in .NET, somebody has to settle all of these. Every team argues them out again. Turn the knobs yourself, or press the key and get the app instead.</p></div>
+  <ol class="knobs" id="knobs"><li><button type="button" data-i="0" class="up"><span class="q">Web server</span><span class="dial"><span class="cap"></span></span><span class="v">Kestrel</span></button></li><li><button type="button" data-i="1" class="up"><span class="q">Folders</span><span class="dial"><span class="cap"></span></span><span class="v">One fixed tree</span></button></li><li><button type="button" data-i="2" class="up"><span class="q">Database</span><span class="dial"><span class="cap"></span></span><span class="v">Postgres</span></button></li><li><button type="button" data-i="3" class="up"><span class="q">Data access</span><span class="dial"><span class="cap"></span></span><span class="v">EF Core</span></button></li><li><button type="button" data-i="4" class="up"><span class="q">Pages</span><span class="dial"><span class="cap"></span></span><span class="v">HTML from the server</span></button></li><li><button type="button" data-i="5" class="up"><span class="q">Live updates</span><span class="dial"><span class="cap"></span></span><span class="v">SignalR</span></button></li><li><button type="button" data-i="6" class="up"><span class="q">Sign-in</span><span class="dial"><span class="cap"></span></span><span class="v">Passkeys, built in</span></button></li><li><button type="button" data-i="7" class="up"><span class="q">Sessions</span><span class="dial"><span class="cap"></span></span><span class="v">In Postgres</span></button></li><li><button type="button" data-i="8" class="up"><span class="q">Jobs</span><span class="dial"><span class="cap"></span></span><span class="v">Hangfire</span></button></li><li><button type="button" data-i="9" class="up"><span class="q">Queue</span><span class="dial"><span class="cap"></span></span><span class="v">Postgres</span></button></li><li><button type="button" data-i="10" class="up"><span class="q">Cache</span><span class="dial"><span class="cap"></span></span><span class="v">Postgres</span></button></li><li><button type="button" data-i="11" class="up"><span class="q">Mail</span><span class="dial"><span class="cap"></span></span><span class="v">MailKit</span></button></li><li><button type="button" data-i="12" class="up"><span class="q">Tests</span><span class="dial"><span class="cap"></span></span><span class="v">Made with each page</span></button></li><li><button type="button" data-i="13" class="up"><span class="q">Browser tests</span><span class="dial"><span class="cap"></span></span><span class="v">Built in</span></button></li><li><button type="button" data-i="14" class="up"><span class="q">Settings</span><span class="dial"><span class="cap"></span></span><span class="v">One readable file</span></button></li><li><button type="button" data-i="15" class="up"><span class="q">Wiring</span><span class="dial"><span class="cap"></span></span><span class="v">Out of sight</span></button></li><li><button type="button" data-i="16" class="up"><span class="q">Mediator</span><span class="dial"><span class="cap"></span></span><span class="v">None</span></button></li><li><button type="button" data-i="17" class="up"><span class="q">Validation</span><span class="dial"><span class="cap"></span></span><span class="v">On the form’s type</span></button></li><li><button type="button" data-i="18" class="up"><span class="q">Mapping</span><span class="dial"><span class="cap"></span></span><span class="v">None</span></button></li><li><button type="button" data-i="19" class="up"><span class="q">Logs</span><span class="dial"><span class="cap"></span></span><span class="v">One line a request</span></button></li><li><button type="button" data-i="20" class="up"><span class="q">Tracing</span><span class="dial"><span class="cap"></span></span><span class="v">OpenTelemetry</span></button></li><li><button type="button" data-i="21" class="up"><span class="q">Errors</span><span class="dial"><span class="cap"></span></span><span class="v">One error page</span></button></li><li><button type="button" data-i="22" class="up"><span class="q">Routes</span><span class="dial"><span class="cap"></span></span><span class="v">From the names</span></button></li><li><button type="button" data-i="23" class="up"><span class="q">API</span><span class="dial"><span class="cap"></span></span><span class="v">Same handlers</span></button></li><li><button type="button" data-i="24" class="up"><span class="q">API docs</span><span class="dial"><span class="cap"></span></span><span class="v">From the code</span></button></li><li><button type="button" data-i="25" class="up"><span class="q">Dates</span><span class="dial"><span class="cap"></span></span><span class="v">Stored in UTC</span></button></li><li><button type="button" data-i="26" class="up"><span class="q">Money</span><span class="dial"><span class="cap"></span></span><span class="v">A money type</span></button></li><li><button type="button" data-i="27" class="up"><span class="q">IDs</span><span class="dial"><span class="cap"></span></span><span class="v">Ordered UUIDs</span></button></li><li><button type="button" data-i="28" class="up"><span class="q">Migrations</span><span class="dial"><span class="cap"></span></span><span class="v">With the deploy</span></button></li><li><button type="button" data-i="29" class="up"><span class="q">Styles</span><span class="dial"><span class="cap"></span></span><span class="v">Plain CSS</span></button></li><li><button type="button" data-i="30" class="up"><span class="q">Bundler</span><span class="dial"><span class="cap"></span></span><span class="v">None</span></button></li><li><button type="button" data-i="31" class="up"><span class="q">Uploads</span><span class="dial"><span class="cap"></span></span><span class="v">Disk or S3</span></button></li><li><button type="button" data-i="32" class="up"><span class="q">Search</span><span class="dial"><span class="cap"></span></span><span class="v">Postgres</span></button></li><li><button type="button" data-i="33" class="up"><span class="q">Rate limits</span><span class="dial"><span class="cap"></span></span><span class="v">On</span></button></li><li><button type="button" data-i="34" class="up"><span class="q">Secrets</span><span class="dial"><span class="cap"></span></span><span class="v">Environment</span></button></li><li><button type="button" data-i="35" class="up"><span class="q">Languages</span><span class="dial"><span class="cap"></span></span><span class="v">Built in</span></button></li><li><button type="button" data-i="36" class="up"><span class="q">Permissions</span><span class="dial"><span class="cap"></span></span><span class="v">One policy file</span></button></li><li><button type="button" data-i="37" class="up"><span class="q">Output</span><span class="dial"><span class="cap"></span></span><span class="v">One file</span></button></li><li><button type="button" data-i="38" class="up"><span class="q">Deploy</span><span class="dial"><span class="cap"></span></span><span class="v">chord deploy</span></button></li><li><button type="button" data-i="39" class="up"><span class="q">Formatting</span><span class="dial"><span class="cap"></span></span><span class="v">Fixed</span></button></li></ol>
+  <div class="made-by" id="made">
+    <div class="cmd small"><label for="cmd2">chord g scaffold</label><input id="cmd2" value="deal title:string amount:money" spellcheck="false" autocapitalize="off" autocomplete="off"></div><p id="note2" role="status"></p>
+    <div class="desk2">
+      <div class="win"><form id="where"><label for="addr">localhost:5000</label><input id="addr" spellcheck="false" autocapitalize="off" autocomplete="off"><select id="lang" aria-label="Language"><option value="en">English</option><option value="nl">Nederlands</option><option value="es">Español</option></select></form><div id="screen"></div><div id="log"></div></div>
+      <div class="side"><div class="phone" aria-label="Jo’s phone" role="group"><p>Jo’s phone</p><div id="jo"></div></div></div>
     </div>
+    <div class="tools" id="tools"><button type="button" class="quiet" data-t="test">Run the tests</button><button type="button" class="quiet" data-t="ship">Deploy it</button><button type="button" class="quiet" data-t="out">Sign out</button><p id="toast" role="status"></p></div>
+    <ul id="told"></ul>
   </div>
-</nav>
+  <p class="reason" id="reason" aria-live="polite"></p>
+  <div class="base"><p class="read" id="read" aria-live="polite"></p><button type="button" class="quiet" id="mute" aria-pressed="false">Mute</button><button type="button" class="key" id="key">Strike the chord</button></div>
+</section>
 
-<header class="hero" id="top">
-  <div class="wrap">
-    <div class="eyebrow">chord · notes sounded together · the omakase full-stack for G#</div>
-    <h1>Twenty years of parts.<br>Finally a <em>whole</em>.</h1>
-    <p class="dek">
-      .NET has every world-class ingredient — Kestrel, among the fastest web servers alive;
-      EF Core; SignalR; Hangfire; Native AOT — and in twenty years it never produced a Rails:
-      an omakase, convention-over-configuration framework that decides for you. Chord is that
-      framework, written in and for <strong>G#</strong> — Go, Kotlin, and Swift ergonomics on
-      the CLR, real and public at v0.6, young enough to be unburdened by history or by
-      anyone's expectations. One CLI. One
-      binary. One Postgres. <strong>The best ingredients in the industry, finally sounded
-      together — and every decision you didn't have to make is the product.</strong>
-    </p>
-
-    <div class="pipeline" aria-label="The chord loop">
-      <div class="pipe-node">
-        <span class="t">chord new</span>
-        <span class="s">a decided app in one command</span>
-      </div>
-      <div class="pipe-arrow" aria-hidden="true">→</div>
-      <div class="pipe-node hot">
-        <span class="t">conventions</span>
-        <span class="s">routing, models, views — derived from names</span>
-      </div>
-      <div class="pipe-arrow" aria-hidden="true">→</div>
-      <div class="pipe-node">
-        <span class="t">one binary</span>
-        <span class="s">native aot · a few MB</span>
-      </div>
-      <div class="pipe-arrow" aria-hidden="true">→</div>
-      <div class="pipe-node">
-        <span class="t">postgres://</span>
-        <span class="s">the only other thing</span>
-      </div>
-    </div>
-  </div>
-</header>
-
-<section id="tension">
-  <div class="wrap">
-    <div class="kicker">The tension nobody resolved</div>
-    <h2>The Rails-shaped hole is twenty years old</h2>
-    <p class="lede">
-      .NET's problem was never engineering. It was culture. Enterprise C# demands explicit
-      dependency injection, configuration ceremony, Clean Architecture rituals — every team
-      re-decides forty questions before hello-world, and calls the re-deciding rigor.
-      Meanwhile Rails and Laravel proved, for two decades and across two ecosystems, that
-      omakase wins for product teams. <strong>The stack was never the obstacle. Permission
-      was:</strong>
-    </p>
-
-    <div class="grid2">
-      <div class="cell">
-        <span class="conf">asp.net core says</span>
-        <h3>“Here are forty decisions; make them all before hello world.”</h3>
-        <p>DI container shape, project layout, ORM posture, auth story, front-end strategy,
-        mediator-or-not, test topology. Every one is documented, none is decided. The
-        framework is world-class at everything except having an opinion.</p>
-      </div>
-      <div class="cell">
-        <span class="conf">the c# community says</span>
-        <h3>Omakase gets rejected as magic.</h3>
-        <p>Convention-driven frameworks have been tried in .NET and culturally vetoed —
-        “too much magic,” “not enterprise-ready,” “where's the interface?” The culture
-        forbids exactly what Rails proved. The parts stayed parts because nobody was
-        allowed to plate them.</p>
-      </div>
-      <div class="cell">
-        <span class="conf">laravel proved</span>
-        <h3>You don't build the infrastructure. You build the opinion.</h3>
-        <p>Laravel is taste layered over Symfony components — the engineering was already
-        done; the product was the deciding. Chord makes the same move over a far stronger
-        substrate: Kestrel, EF Core, SignalR, Hangfire are the Symfony beneath it.</p>
-      </div>
-      <div class="cell">
-        <span class="conf">g# changes</span>
-        <h3>A new language is a cultural reset.</h3>
-        <p>Nobody has expectations of G# yet. No style guide, no architecture priesthood,
-        no “that's not how we do it here.” The language is real — a compiler, a spec, a
-        tour — but its culture hasn't formed. A G# framework gets to decide for you on day
-        one, and day one is still in progress: the conventions can land before the culture
-        that would veto them exists.</p>
-      </div>
-    </div>
-
-    <div class="note">
-      <strong>The one-sentence mind-blow:</strong> the best web infrastructure on earth has
-      been waiting twenty years for someone culturally permitted to have opinions about it.
-    </div>
+<section class="why" id="spec">
+  <h2>Start on Monday with the app, not the argument</h2>
+  <div>
+    <p>.NET has always had good parts: a fast web server, a strong database library, live updates, background jobs. What it never had is a Rails. Somebody has to choose the parts, join them up and defend the choices, and that somebody is you.</p>
+    <p>Chord does it once, for everyone. One command gives you what you just clicked around in: pages, sign-in, search, an API, mail, live updates, tests and a way to ship it. Then you write the part that is yours.</p>
+    <p>Every choice is written down with its reason and with what would change it. You can disagree. You just don’t have to before lunch.</p>
+    <p>It would be written in <a href="https://davidobando.github.io/gsharp/docs/tour">G#</a>, a young language on .NET. It is a spec, not software: the app above is a model of one that runs only in your browser. Nothing here deploys.</p>
   </div>
 </section>
 
-<section id="runs">
-  <div class="wrap">
-    <div class="kicker">How it runs</div>
-    <h2>Convention over configuration, on the fastest mainstream runtime</h2>
-    <p>
-      Chord's covenant is Rails': names carry meaning, structure is derived, and the
-      framework fills every silence with a default. The difference is what's underneath —
-      not MRI, but the CLR with Native AOT; not WEBrick's descendants, but Kestrel. The
-      slow-framework tax that omakase always paid is simply not owed here.
-    </p>
-    <div class="grid2">
-      <div class="cell">
-        <h3>generate — code you can read, not macros you can't</h3>
-        <p><code style="font-family:var(--mono);font-size:.88em">chord g scaffold deal
-        title:string amount:money</code> emits the model, the migration, the handlers, the
-        views, and the tests — as plain G# in your tree. Chord has no
-        <em>method_missing</em>; its magic is legible, diffable, and yours to edit.</p>
-      </div>
-      <div class="cell">
-        <h3>route — files and func names are the routes</h3>
-        <p>A file at <code style="font-family:var(--mono);font-size:.88em">app/handlers/deals.gs</code>
-        with a <code style="font-family:var(--mono);font-size:.88em">func create</code> is
-        POST /deals. Handlers take a data class as their params object — one typed shape for
-        the request — and <code style="font-family:var(--mono);font-size:.88em">if let</code> /
-        <code style="font-family:var(--mono);font-size:.88em">guard let</code> guard the
-        null-heavy edge where web input actually lives.</p>
-      </div>
-      <div class="cell">
-        <h3>render — HTML over the wire, zero WASM</h3>
-        <p>Server-driven UI over SignalR, Hotwire-shaped: the server renders HTML, the wire
-        carries HTML, a small client morphs the DOM. No client build step, no hydration, no
-        multi-megabyte payload. Explicitly not Blazor — the browser gets documents, not a
-        runtime.</p>
-      </div>
-      <div class="cell">
-        <h3>ship — the deploy story Rails never had</h3>
-        <p><code style="font-family:var(--mono);font-size:.88em">chord deploy</code>:
-        Native AOT compile, one static binary a few megabytes large, sub-100ms cold start,
-        Postgres the only thing standing next to it. Rails DX at write time; a Go-shaped
-        artifact at ship time.</p>
-      </div>
-    </div>
+<section class="maker" id="loop">
+  <div class="say"><h2>And the code is yours</h2><p>No hidden machinery. These are the files behind that app, and names do the work: call something a deal and the table, the page, the address and the test all follow. Try recipe.</p></div>
+  <div class="cmd"><label for="cmd">chord g scaffold</label><input id="cmd" value="deal title:string amount:money" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="cmdnote"></div>
+  <p class="cmdnote" id="cmdnote" role="status"></p>
+  <div class="desk">
+    <ul class="tree" id="tree"></ul>
+    <div class="file"><pre id="shade" aria-hidden="true"></pre><textarea id="src" spellcheck="false" aria-label="The file Chord wrote. You can edit it."></textarea></div>
+    <div class="names"><h3>Addresses, from the names</h3><dl id="routes"></dl></div>
   </div>
+  <p class="evolve" id="evolve">These files are yours. Edit one, then add a field to the command above. Chord writes the file again around your changes and keeps every line you touched.</p>
 </section>
 
-<section id="decisions">
-  <div class="wrap">
-    <div class="kicker">The decision register</div>
-    <h2>Forty questions, answered before you arrive</h2>
-    <p class="lede">
-      “Convention over configuration” hides what a convention actually is: a decision, made
-      once, by someone else, so ten thousand teams don't each pay to make it again. Chord
-      keeps its decisions in a public register — numbered, argued, and amendable by RFC.
-      Each entry records what was chosen, what was rejected, and what evidence would reopen
-      it. Here are the first twelve.
-    </p>
-
-    <div class="ledger">
-      <div class="drow head"><div class="dn">№</div><div class="dq">The question you'd have re-decided</div><div class="da">Chord's answer</div></div>
-      <div class="drow"><div class="dn">01</div><div class="dq">Web server</div>
-        <div class="da"><strong>Kestrel.</strong> Never asked, never configured, never the bottleneck.</div></div>
-      <div class="drow"><div class="dn">02</div><div class="dq">Project layout</div>
-        <div class="da"><strong>The tree is the framework's.</strong> app/handlers, app/models, app/views, db/migrate, tests. Names are routes; structure is meaning.</div></div>
-      <div class="drow"><div class="dn">03</div><div class="dq">ORM</div>
-        <div class="da"><strong>EF Core beneath an ActiveRecord-flavored surface.</strong> Deal.where(...) reads like Rails, compiles like LINQ.</div></div>
-      <div class="drow"><div class="dn">04</div><div class="dq">Database</div>
-        <div class="da"><strong>Postgres — wearing four hats.</strong> Data, job queue, cache, and pub/sub. One dependency; outgrow a hat before you add a service.</div></div>
-      <div class="drow"><div class="dn">05</div><div class="dq">Front-end</div>
-        <div class="da"><strong>HTML over the wire.</strong> SignalR carries server-rendered partials; a fixed few-KB client morphs the DOM. No bundler, no hydration.</div></div>
-      <div class="drow"><div class="dn">06</div><div class="dq">Auth</div>
-        <div class="da"><strong>Sessions and passkeys, in the box, database-backed.</strong> chord g auth when you want the files in your tree to edit.</div></div>
-      <div class="drow"><div class="dn">07</div><div class="dq">Background jobs</div>
-        <div class="da"><strong>Hangfire, queued through Postgres,</strong> retries and schedules included, visible in the dev dashboard.</div></div>
-      <div class="drow"><div class="dn">08</div><div class="dq">Mail</div>
-        <div class="da"><strong>MailKit, pre-wired.</strong> Every outbound message previewable at /dev/mail before you've sent one.</div></div>
-      <div class="drow"><div class="dn">09</div><div class="dq">Cache</div>
-        <div class="da"><strong>Postgres unlogged tables.</strong> When you outgrow it you'll know, and what to swap in will be obvious.</div></div>
-      <div class="drow"><div class="dn">10</div><div class="dq">Testing</div>
-        <div class="da"><strong>Generated with every scaffold.</strong> One runner — chord test — and system tests that drive a real headless browser.</div></div>
-      <div class="drow"><div class="dn">11</div><div class="dq">Configuration</div>
-        <div class="da"><strong>Conventions first, environment second, no config trees.</strong> If a knob matters, it's a readable file; if it doesn't, it doesn't exist.</div></div>
-      <div class="drow"><div class="dn">12</div><div class="dq">Dependency injection</div>
-        <div class="da"><strong>The framework's business, not yours.</strong> Handlers take a params object; the container is invisible from G#.</div></div>
-      <div class="ledger-tail"><span class="n">13–40</span> are in the docs. You don't have to read them — that's the product.</div>
-    </div>
-
-    <div class="note">
-      <strong>A register, not a scripture.</strong> Rails earned its conventions by extracting
-      them from Basecamp; chord's are hypotheses until real applications grind them down. The
-      register is how omakase shows its work: every decision names the evidence that would
-      overturn it, so “decided for you” never hardens into “undiscussable.”
-    </div>
-  </div>
+<section class="fine" id="honest">
+  <h2>What deciding costs</h2>
+  <dl>
+    <div><dt>Decided for you means wrong for some</dt><dd>One Postgres, pages made on the server, jobs in the box: each choice shuts someone out. A team with Cosmos DB, React and Kafka should use plain ASP.NET Core, and Chord’s docs would say so first.</dd></div>
+    <div><dt>These are guesses so far</dt><dd>Rails took its habits from a real product, Basecamp. Chord’s come from no product yet. That is why each one can be reopened, with the evidence that would do it written beside it.</dd></div>
+    <div><dt>Files you own can fall behind</dt><dd>Chord writes ordinary code where Rails uses magic. You can read it, and you can also drift away from it. <code>chord evolve</code> is the answer: the merge you can try above.</dd></div>
+    <div><dt>The language is young</dt><dd>G# is at version 0.6, the personal project of one Microsoft engineer. The parts underneath are ordinary .NET, so if the language stalls, the framework limps along instead of dying.</dd></div>
+    <div><dt>No AI model has learned it</dt><dd>The bet is that one way of doing each thing is quicker to explain than a sprawling ecosystem is to remember. <code>chord ctx</code> would print the language, the forty decisions and one worked example to paste into any model.</dd></div>
+    <div><dt>Someone will ask about Blazor</dt><dd>Forever. Chord sends finished pages and small updates instead of a runtime. Some apps want Blazor, and Chord isn’t for them.</dd></div>
+  </dl>
 </section>
+</main>
+<footer class="end"><span>Chord is one of three G# studies, with <a href="fugue.html">Fugue</a> and <a href="realbook.html">Realbook</a>.</span><a href="index.html">All experiments</a></footer>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-<section id="stack">
-  <div class="wrap">
-    <div class="kicker">The stack</div>
-    <h2>Laravel is to Symfony as chord is to .NET</h2>
+/* ---------- Forty decisions: the question, Chord's answer, and two others people argue for ---------- */
+const D = `Web server|Kestrel|IIS|HTTP.sys|It ships with .NET and is one of the fastest there is.|Nothing likely.
+Folders|One fixed tree|By feature|Clean Architecture|You can open any Chord app and know where things are.|Three real apps that all outgrew it the same way.
+Database|Postgres|SQL Server|Cosmos DB|It does the data, the queue, the cache and the search. One thing to run and back up.|A team that has to use SQL Server.
+Data access|EF Core|Dapper|Raw SQL|It turns the table into your type and back, and tracks changes to the table.|A page it can’t load quickly enough.
+Pages|HTML from the server|React|Blazor|The server sends finished pages. There is no second app to build.|An app that has to work offline.
+Live updates|SignalR|Polling|Event streams|It keeps everyone’s screen current and is already part of .NET.|Browsers doing this alone.
+Sign-in|Passkeys, built in|An outside service|Written by us|No password to steal, and no monthly bill per user.|Customers who bring their own company sign-in.
+Sessions|In Postgres|In a token|In Redis|You can sign someone out everywhere by deleting a row.|More visitors than Postgres can look up.
+Jobs|Hangfire|Quartz|Cloud functions|It has done this in .NET for over ten years.|A job library built into .NET.
+Queue|Postgres|RabbitMQ|Kafka|A job is saved together with your data, so neither goes missing.|Tens of thousands of jobs a second.
+Cache|Postgres|Redis|In memory|One less server. Fast enough for most apps.|Measured, not feared, slowness.
+Mail|MailKit|A paid service|Raw SMTP|Plain mail through any provider, so you can switch.|Nothing likely.
+Tests|Made with each page|xUnit, later|“Soon”|A test arrives with every page, so there is no first one to put off.|Nothing.
+Browser tests|Built in|Selenium|None|Some bugs only show in a browser. The setup is done for you.|Nothing likely.
+Settings|One readable file|Four JSON files|A config server|You can read every setting in one minute.|An app with a hundred of them.
+Wiring|Out of sight|Autofac|By hand|You ask for a thing by its type and get it. You never edit a list.|Someone lost an hour to it.
+Mediator|None|MediatR|Home-made|A handler is a function. Call it.|Nothing.
+Validation|On the form’s type|FluentValidation|Attributes|What a form accepts is written once, next to its fields.|Rules that need another system’s answer.
+Mapping|None|AutoMapper|By hand|The names match, so there is nothing to translate.|Nothing.
+Logs|One line a request|Serilog|NLog|One request, one line, everything in it.|Nothing likely.
+Tracing|OpenTelemetry|App Insights|None|Every tool can read it, so you can change your mind later.|The standard changing.
+Errors|One error page|Exceptions|Result types|Visitors see something kind. You see the line that broke.|Nothing likely.
+Routes|From the names|Attributes|A route table|Call it deals and it lives at /deals.|Old addresses you have to keep.
+API|Same handlers|Controllers|A second app|Add .json to any page. It can’t drift from the page.|An API with its own customers.
+API docs|From the code|By hand|None|They are made from the code, so they are never out of date.|Nothing.
+Dates|Stored in UTC|Local time|With offsets|Kept in one time zone, shown in yours.|Shops that open at nine wherever they are.
+Money|A money type|decimal|double|Never a fraction that rounds wrong.|Nothing.
+IDs|Ordered UUIDs|Integers|Random GUIDs|They sort by time, and nobody can guess the next one.|People who must read them aloud.
+Migrations|With the deploy|By hand|Ask the DBA|The table changes when the code does.|Tables too big to change while running.
+Styles|Plain CSS|Tailwind|Sass|Browsers got good at it.|A design team with its own system.
+Bundler|None|Vite|Webpack|There is no big script to bundle.|A page that truly needs one.
+Uploads|Disk or S3|Azure blobs|In the database|A disk on day one, S3 when you grow, and the same code.|Nothing likely.
+Search|Postgres|Elasticsearch|LIKE '%…%'|It comes with the database.|People searching millions of long documents.
+Rate limits|On|At the proxy|After the outage|On from the first day, before anyone needs it.|Never off, only higher.
+Secrets|Environment|A vault|In the repo|Every host can do it, and it stays out of the code.|A company with a vault already.
+Languages|Built in|Resource files|English only|Adding the second language later is miserable.|Nothing.
+Permissions|One policy file|Roles|If statements|Who may do what, on one page you can read out loud.|Rules that customers write themselves.
+Output|One file|A container|Forty DLLs|Copy one file to a server and start it.|A host that only takes containers.
+Deploy|chord deploy|Kubernetes|Copy and hope|One command. The new one starts before the old one stops.|A company with its own way to ship.
+Formatting|Fixed|A config file|Per person|Nobody wins that argument, so nobody has it.|Nothing.`.split('\n').map(l => { const [q, a, b, c, why, till] = l.split('|'); return { q, a: [a, b, c], why, till }; });
+const TURN = [0, -52, 52], set = $('.set'), list = $('#knobs');
+let at = D.map((_, i) => 1 + (i * 7 + (i >> 2)) % 2), struck = false, lit = new Set(), hands = false;
+if (!list.children.length) list.innerHTML = D.map((d, i) => `<li><button type="button" data-i="${i}"><span class="q">${esc(d.q)}</span><span class="dial"><span class="cap"></span></span><span class="v"></span></button></li>`).join('');
+const btn = [...list.querySelectorAll('button')];
+function knob(i) { const b = btn[i], d = D[i]; b.style.setProperty('--r', TURN[at[i]] + 'deg'); b.classList.toggle('up', !at[i]); b.querySelector('.v').textContent = d.a[at[i]]; b.setAttribute('aria-label', `${d.q}: ${d.a[at[i]]}. ${struck ? 'Why?' : 'Turn'}`); b.classList.toggle('lit', struck && lit.has(d.q)); }
+const TOTAL = (3n ** 40n).toLocaleString('en-US');
+function tell() {
+  const n = at.filter(x => x).length;
+  $('#read').textContent = !n ? struck ? `${lit.size} of the forty have done something for you so far.` : 'You agreed with Chord on all forty, the slow way.'
+    : !hands ? `There are ${TOTAL} ways to set these.` : `${n} still pointing somewhere else. There are ${TOTAL} ways to set these.`;
+  $('#key').textContent = struck ? 'Argue again' : 'Strike the chord';
+}
+D.forEach((_, i) => knob(i)); tell();
 
-    <div class="stack">
-      <div class="layer regel-layer">
-        <div class="name">Chord <span class="nl">the framework's own</span></div>
-        <div class="body">
-          <span class="analog">laravel : symfony :: chord : asp.net core</span>
-          <strong>The opinion layer.</strong> Conventions, generators, the CLI, and the
-          omakase defaults — the forty decisions, pre-made and coherent. Everything below
-          this line already existed and was already excellent; chord's contribution is that
-          you never have to choose it.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Surface <span class="nl">g#</span></div>
-        <div class="body">
-          <span class="analog">what a developer actually touches</span>
-          <code style="font-family:var(--mono);font-size:.88em">func</code> handlers, data
-          classes for params and models, <code style="font-family:var(--mono);font-size:.88em">if let</code>
-          over nullable input, <code style="font-family:var(--mono);font-size:.88em">scope</code>
-          blocks for request-scoped structured concurrency. Go's directness, Swift's nullable
-          discipline, the whole BCL a dot away.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Wire <span class="nl">hotwire-shaped</span></div>
-        <div class="body">
-          <span class="analog">html over signalr · morph, don't hydrate</span>
-          Server-rendered partials stream over SignalR channels; the client is a fixed few
-          kilobytes that patches the DOM. Real-time is the default posture, not an add-on —
-          a live table is a template plus a subscription.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Data <span class="nl">ef core beneath</span></div>
-        <div class="body">
-          <span class="analog">activerecord-flavored surface, ef core engine</span>
-          Conventions name the tables, columns, and foreign keys;
-          <code style="font-family:var(--mono);font-size:.88em">Deal.where(...)</code> reads
-          like ActiveRecord and compiles like LINQ. Migrations are first-class CLI citizens —
-          generated with the scaffold, run with the deploy.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Jobs &amp; Mail <span class="nl">pre-decided</span></div>
-        <div class="body">
-          <span class="analog">hangfire + mailkit, pre-wired</span>
-          Background jobs, schedules, and retries via Hangfire; transactional mail via
-          MailKit — configured, queued through Postgres, and visible in the dev dashboard
-          before you've written a line. The Sidekiq-and-ActionMailer question, answered in
-          the box.
-        </div>
-      </div>
-      <div class="layer substrate">
-        <div class="name">Substrate <span class="nl">the runtime</span></div>
-        <div class="body">
-          <span class="analog">the only dependencies you never chose</span>
-          ASP.NET Core and Kestrel underneath every request; Native AOT for the artifact;
-          one Postgres for data, jobs, and cache. The fastest mainstream web runtime in the
-          industry, doing what it always did — finally wearing one opinion.
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+/* ---------- Sound: every knob is a voice. Off-centre is out of tune. ---------- */
+let ac, muted = false, bus; const CHORD = [65.41, 98, 130.81, 164.81, 196, 246.94, 293.66, 329.63, 392, 493.88];
+const freq = i => CHORD[i % 10] * (i < 10 ? 1 : i < 20 ? 2 : i < 30 ? 1 : 2) * (i % 10 > 7 && i > 19 ? .5 : 1);
+const sour = i => 2 ** ((at[i] ? (at[i] === 1 ? -1 : 1) * (150 + i * 37 % 260) : 0) / 1200);
+function audio() { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createDynamicsCompressor(); bus.connect(ac.destination); } ac.resume(); return !muted; }
+function click(i) { if (!audio()) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = freq(i) * 2 * sour(i); g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.0005, t + .45); o.connect(g); g.connect(bus); o.start(t); o.stop(t + .5); }
+let voices = [];
+function swell(from) {
+  if (!audio()) return; hush(.05); const t = ac.currentTime, g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, t); lp.frequency.exponentialRampToValueAtTime(3200, t + 1.5); lp.frequency.exponentialRampToValueAtTime(400, t + 5.5);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.55, t + .25); g.gain.setValueAtTime(.55, t + 2.6); g.gain.exponentialRampToValueAtTime(.001, t + 5.6); lp.connect(g); g.connect(bus);
+  from.forEach((bend, i) => { const o = ac.createOscillator(), v = ac.createGain(), p = ac.createStereoPanner(); o.type = i % 3 ? 'triangle' : 'sawtooth'; const f = freq(i); o.frequency.setValueAtTime(f * bend, t); o.frequency.setValueAtTime(f * bend, t + .18 + (i % 10) * .03); o.frequency.exponentialRampToValueAtTime(f * (1 + (i % 5 - 2) * .0012), t + 1.05 + (i % 10) * .04); v.gain.value = i % 3 ? .05 : .022; p.pan.value = (i % 10 - 4.5) / 5.5; o.connect(v); v.connect(p); p.connect(lp); o.start(t); o.stop(t + 5.7); });
+  voices = [g];
+}
+function hush(s = .1) { voices.forEach(g => { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, s); }); voices = []; }
 
-<section id="loop">
-  <div class="wrap">
-    <div class="kicker">The loop</div>
-    <h2>One command. A decided application.</h2>
-    <p>
-      The canonical exchange: you describe a resource once, on the command line, and the
-      framework answers with an application. Everything on the left is plain G# — the
-      shipped tour's G#: Go-style parameters, <code style="font-family:var(--mono);font-size:.88em">guard let</code>
-      from ADR-0071, a primary-constructor data class — nothing invented but the framework's
-      own types; everything on the right is the whole distance from name to production.
-    </p>
+list.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (struck) return why(+b.dataset.i); hands = true; b.style.setProperty('--d', '0ms'); const i = +b.dataset.i; at[i] = (at[i] + 1) % 3; knob(i); click(i); tell(); });
+$('#key').addEventListener('click', () => {
+  hands = true; const undo = struck, from = at.map((_, i) => sour(i)), cols = getComputedStyle(list).gridTemplateColumns.split(' ').length; struck = !undo;
+  btn.forEach((b, i) => { const x = cols - 1 - i % cols, y = Math.floor(i / cols); b.style.setProperty('--d', undo || still ? '0ms' : Math.round(Math.hypot(x, 3 - Math.min(y, 3)) * 48) + 'ms'); });
+  if (undo) { clearTimeout(opening); if (ac) hush(); lit.clear(); slide(() => set.classList.remove('struck', 'made')); at = at.map((_, i) => 1 + (i * 5 + Math.floor(Math.random() * 2)) % 2); }
+  else { at = at.map(() => 0); set.classList.add('struck'); swell(from); opening = setTimeout(() => { slide(() => set.classList.add('made')); app.boot(); }, still ? 0 : 1250); }
+  D.forEach((_, i) => knob(i)); tell(); if (struck) $('#read').textContent = 'Decided. Now it builds something with them.';
+});
+let opening = 0;
+function slide(change) { // move all forty knobs to their new places in one go
+  const was = btn.map(b => b.querySelector('.dial').getBoundingClientRect()); change(); if (still) return; const top = set.getBoundingClientRect().top; if (top < -200) scrollTo({ top: 0, behavior: 'instant' });
+  btn.forEach((b, i) => { const d = b.querySelector('.dial'), n = d.getBoundingClientRect(), w = was[i]; d.animate([{ transform: `translate(${w.left - n.left + (w.width - n.width) / 2}px,${w.top - n.top + (w.width - n.width) / 2}px) scale(${w.width / n.width})` }, { transform: 'none' }], { duration: 760, delay: i % 10 * 18, easing: 'cubic-bezier(.3,1.2,.4,1)', fill: 'backwards' }); });
+}
+function use(...names) { let fresh = 0; for (const q of names) { const i = D.findIndex(d => d.q === q); if (i < 0) continue; if (!lit.has(q)) fresh++; lit.add(q); btn[i].classList.add('lit'); if (!still) btn[i].querySelector('.dial').animate([{ filter: 'brightness(2.6)' }, { filter: 'none' }], 900); } tell(); return fresh; }
+function why(i) { const d = D[i]; btn.forEach((b, j) => b.setAttribute('aria-pressed', j === i)); $('#reason').innerHTML = `<b>${esc(d.q)}: ${esc(d.a[0])}</b> ${esc(d.why)} <span>What would change its mind: ${esc(d.till[0].toLowerCase() + d.till.slice(1))}</span>`; }
+$('#mute').addEventListener('click', e => { muted = !muted; if (muted && ac) hush(.02); e.target.textContent = muted ? 'Unmute' : 'Mute'; e.target.setAttribute('aria-pressed', muted); });
+// Until someone steps in, the argument carries on by itself for a while.
+if (!still) { let n = 0; const t = setInterval(() => { if (hands || ++n > 26) return clearInterval(t); if (document.hidden) return; const i = Math.floor(Math.random() * 40); at[i] = at[i] === 1 ? 2 : 1; knob(i); }, 750); }
 
-    <div class="duo">
-      <div class="codeblock">
-        <div class="codelabel"><span>deals.gs · what you write</span><span class="lang">g#</span></div>
-        <pre><span class="k">package</span> App.Handlers
-
-<span class="k">import</span> Chord.Web
-
-<span class="k">data class</span> <span class="ty">DealForm</span>(title <span class="ty">string</span>?, amount <span class="ty">money</span>?)
-
-<span class="k">func</span> create(form <span class="ty">DealForm</span>) <span class="ty">Response</span> {
-    <span class="k">guard let</span> title = form.title <span class="k">else</span> {
-        <span class="k">return</span> web.invalid(<span class="s">"title is required"</span>)
-    }
-    <span class="k">let</span> deal = <span class="ty">Deal</span>.insert(title, form.amount ?? <span class="s">0</span>)
-    <span class="k">return</span> turbo.stream(deal)  <span class="c">// html over the wire</span>
-}</pre>
-      </div>
-      <div class="seamwrap"><div class="seam" aria-hidden="true"></div><div class="seamlabel">chord g</div></div>
-      <div class="codeblock">
-        <div class="codelabel"><span>chord g scaffold deal · then deploy</span><span class="lang">terminal</span></div>
-        <pre>$ chord g scaffold deal title:string amount:money
-
-  create  app/models/deal.gs           <span class="ok">✓</span>
-  create  db/migrate/0042_deals.gs     <span class="ok">✓</span>
-  create  app/handlers/deals.gs        <span class="ok">✓</span>
-  create  app/views/deals/index.gs     <span class="ok">✓</span>
-  create  app/views/deals/form.gs      <span class="ok">✓</span>
-  create  tests/deals_test.gs          <span class="ok">✓</span>
-
-$ chord deploy
-  gsc     <span class="ok">✓</span> <span class="dim">0 errors · 640 ms</span>
-  aot     <span class="ok">✓</span> <span class="dim">one static binary · 18 MB</span>
-  migrate <span class="ok">✓</span> <span class="dim">0042_deals · 12 ms</span>
-  boot    <span class="ok">✓</span> <span class="dim">40 ms cold start</span>
-<span class="ok">→ live</span> <span class="dim">one binary, one postgres, nothing else</span></pre>
-      </div>
-    </div>
-
-    <p>
-      The generators emit G# you own. Chord is not magic — it is defaults: eject any file,
-      rewrite any handler, replace any view, and the framework keeps working, because the
-      framework was only ever the thing that wrote the first draft. <strong>Convention is
-      where you start, never where you're trapped.</strong>
-    </p>
-  </div>
-</section>
-
-<section id="agents">
-  <div class="wrap">
-    <div class="kicker">The agent bet</div>
-    <h2>A framework agents sight-read, not rehearse</h2>
-    <p class="lede">
-      No model on earth has trained on G#, and chord's answer is not to wait for the
-      crawlers. It is to notice what omakase actually is: <strong>convention over
-      configuration is context compression.</strong> A framework with one blessed way to do
-      each thing is the most agent-legible framework possible — there is nothing to infer,
-      no forty-architecture guessing game about which shape this particular repo chose.
-      Rails' conventions were designed for human onboarding. Chord's are designed for a
-      context window.
-    </p>
-
-    <div class="grid2">
-      <div class="cell">
-        <span class="conf">one way to do it</span>
-        <h3>Nothing to infer.</h3>
-        <p>In an ASP.NET Core repo, an agent's first job is archaeology — which DI shape,
-        which mediator, whose Clean Architecture. In a chord app the answer is always the
-        register's answer, so the model spends its intelligence on your product instead of
-        your wiring.</p>
-      </div>
-      <div class="cell">
-        <span class="conf">deterministic generators</span>
-        <h3>Scaffolds are few-shot examples.</h3>
-        <p><code style="font-family:var(--mono);font-size:.88em">chord g</code> emits the
-        same shape every time, so one worked scaffold teaches the pattern for every
-        resource that follows. An agent predicts the generator's output, diffs its
-        expectation against reality, and learns the framework from the delta.</p>
-      </div>
-      <div class="cell">
-        <span class="conf">the register</span>
-        <h3>Forty decisions it never has to guess.</h3>
-        <p>The decision register doubles as the model's briefing: what was chosen, what was
-        rejected, and what evidence would reopen it — the exact document an agent needs to
-        stop proposing alternatives that were already ruled out on purpose.</p>
-      </div>
-      <div class="cell">
-        <span class="conf">chord ctx</span>
-        <h3>The whole framework in one paste.</h3>
-        <p>The tour, the conventions, the register, one worked scaffold — emitted as a
-        single model-ready bundle. Fluency arrives in-context, in seconds, for whatever
-        model shows up next quarter. No training run required, no waiting for a corpus to
-        accrete.</p>
-      </div>
-    </div>
-
-    <div class="codeblock">
-      <div class="codelabel"><span>chord ctx · the corpus, on demand</span><span class="lang">terminal</span></div>
-      <pre>$ chord ctx
-  tour         <span class="ok">✓</span> <span class="dim">g# v0.6 · the shipped language tour</span>
-  register     <span class="ok">✓</span> <span class="dim">forty decisions · choices and rejections</span>
-  scaffold     <span class="ok">✓</span> <span class="dim">one worked example · deal, end to end</span>
-  conventions  <span class="ok">✓</span> <span class="dim">names, routes, trees · the covenant</span>
-
-<span class="ok">→ chord.ctx.md</span> <span class="dim">· 41k tokens · paste into any model</span></pre>
-    </div>
-
-    <div class="note">
-      <strong>The inversion:</strong> zero training corpus is chord's weakest edge, and this
-      is the bet that it doesn't matter — that a small regular language plus one decided
-      framework is learned in-context faster than a sprawling ecosystem is remembered from
-      training. The first framework designed to be sight-read.
-    </div>
-  </div>
-</section>
-
-<section id="honest">
-  <div class="wrap">
-    <div class="kicker">What we won't pretend</div>
-    <h2>What omakase costs</h2>
-    <div class="edges">
-      <div class="edge">
-        <h3>No macros, no method_missing.</h3>
-        <p>Rails runs on Ruby metaprogramming; G# gives chord attributes, reflection, and
-        source generation. The answer is generated-code-you-can-read — which is also
-        generated code you can drift from. When conventions evolve, your ejected files
-        don't. Regeneration discipline is the tax, and chord pays it with a named tool,
-        not with hope: <code style="font-family:var(--mono);font-size:.88em">chord evolve</code>
-        re-scaffolds against your edits three-way-merge style, shows the diff, and never
-        overwrites a line you changed without asking.</p>
-      </div>
-      <div class="edge">
-        <h3>A framework bet on a v0.6 language with one maintainer.</h3>
-        <p>G# is real and shipping — a compiler (gsc), an MSBuild SDK, a VS Code extension,
-        a language server, a full written spec, dozens of releases. It is also one Microsoft
-        engineer's personal project at v0.6: not an official product, not a committee, not
-        a guarantee. Doubled risk, stated plainly. The mitigation: chord's guts are ordinary
-        C# assemblies on the ordinary CLR; only the surface a developer touches is G#. If
-        the language stalls, the framework limps; it doesn't die.</p>
-      </div>
-      <div class="edge">
-        <h3>Zero training corpus.</h3>
-        <p>Every model on earth writes C# and Rails fluently; none has ever seen G#.
-        cs2gs, tour-faithful syntax, and a thin, conventional surface shrink what a model
-        must learn — but day-one agent fluency is streng's argument, and chord loses it.
-        We are betting that a small, regular language is quickly learned. Betting, not
-        knowing — the sight-reading section above is that bet, made specific.</p>
-      </div>
-      <div class="edge">
-        <h3>Blazor gravity.</h3>
-        <p>The .NET community will ask “why not Blazor” forever, and it deserves an answer
-        every time. HTML-over-the-wire is a philosophical stance — documents over runtimes,
-        server truth over client state — defended, not assumed. Some apps genuinely want
-        Blazor. Chord is not for them, and says so.</p>
-      </div>
-      <div class="edge">
-        <h3>Omakase must be earned.</h3>
-        <p>Rails' conventions weren't invented; they were extracted from Basecamp. Chord's
-        conventions, today, are extracted from nothing — they are hypotheses with good
-        posture. Until real applications grind them down, they're guesses wearing
-        confidence — which is exactly why the decision register exists, and why every
-        entry in it is amendable by RFC rather than carved in the framework.</p>
-      </div>
-      <div class="edge">
-        <h3>Decided-for-you means wrong-for-some.</h3>
-        <p>One Postgres, HTML over the wire, jobs in the box — every default excludes
-        someone. The team with Cosmos DB, a React fleet, and a Kafka spine should use
-        ASP.NET Core straight, and chord's docs say so on page one. An omakase that claims
-        to suit everyone is a menu.</p>
-      </div>
-    </div>
-
-    <p>
-      The pitch, in one sentence: <strong>chord is the forty decisions .NET never made,
-      made — Rails' covenant on Kestrel's engine, written in a language young enough to
-      say yes, shipping as one readable codebase, one static binary, and one Postgres.</strong>
-    </p>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div class="family">
-      <span class="this">chord</span><span>·</span>
-      <span>fugue</span><span>·</span>
-      <span>realbook</span>
-    </div>
-    <p>
-      Chord — a concept study in the G# ecosystem: the omakase full-stack that .NET's
-      culture never permitted, built now that a new language has made permission
-      unnecessary. Code samples are faithful to the shipped G# tour (v0.6).
-      Cousins to the samen · eigen · kern · streng · taal · regel family.
-    </p>
-  </div>
-</footer>
-
+/* ---------- The generator ---------- */
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const plural = s => /[^aeiou]y$/.test(s) ? s.slice(0, -1) + 'ies' : /(s|x|z|ch|sh)$/.test(s) ? s + 'es' : s + 's';
+const TYPES = { string: 'string', text: 'string', money: 'money', int: 'int', bool: 'bool', date: 'date' }, SQL = { string: 'text', text: 'text', money: 'numeric(12,2)', int: 'integer', bool: 'boolean', date: 'date' }, EG = { string: '"Example"', text: '"Example"', money: '10', int: '1', bool: 'true', date: 'date.today()' };
+function parse(line) {
+  const [name, ...rest] = line.trim().split(/\s+/); if (!name) return { err: 'Name something: deal, recipe, invoice.' }; if (!/^[a-z][a-z0-9]*$/.test(name)) return { err: `“${name}” needs to be one lower-case word, like deal.` };
+  const fields = []; for (const r of rest) { const m = r.match(/^([a-z][a-z0-9]*):([a-z]+)$/); if (!m) return { err: `Fields look like title:string. “${r}” doesn’t yet.` }; if (!TYPES[m[2]]) return { err: `Chord doesn’t know the type “${m[2]}”. It has string, text, money, int, bool and date.` }; if (fields.some(f => f.n === m[1])) return { err: `There are two fields called ${m[1]}.` }; fields.push({ n: m[1], t: m[2] }); }
+  return { name, fields: fields.length ? fields : [{ n: 'title', t: 'string' }] };
+}
+function write({ name, fields }) {
+  const N = cap(name), ps = plural(name), first = fields[0];
+  return {
+    [`app/models/${name}.gs`]: `package App.Models\n\ndata class ${N}(\n${fields.map(f => `    ${f.n} ${TYPES[f.t]}`).join(',\n')})\n`,
+    [`app/handlers/${ps}.gs`]: `package App.Handlers\n\nimport Chord.Web\n\ndata class ${N}Form(\n${fields.map(f => `    ${f.n} ${TYPES[f.t]}?`).join(',\n')})\n\nfunc index() Response {\n    return web.page(${N}.all())\n}\n\nfunc create(form ${N}Form) Response {\n${fields.map(f => `    guard let ${f.n} = form.${f.n} else {\n        return web.invalid("${f.n} is required")\n    }`).join('\n')}\n    let ${name} = ${N}.insert(\n${fields.map(f => `        ${f.n}`).join(',\n')})\n    return turbo.stream(${name})\n}\n`,
+    [`app/views/${ps}/index.gs`]: `package App.Views\n\nfunc index(${ps} List[${N}]) Html {\n    return html.table(${ps},\n${fields.map(f => `        "${f.n}"`).join(',\n')})\n}\n`,
+    [`app/views/${ps}/form.gs`]: `package App.Views\n\nfunc form(${name} ${N}?) Html {\n    return html.form("/${ps}",\n${fields.map(f => `        html.field("${f.n}", ${name}?.${f.n})`).join(',\n')})\n}\n`,
+    [`db/migrate/0042_${ps}.sql`]: `create table ${ps} (\n    id uuid primary key,\n${fields.map(f => `    ${f.n} ${SQL[f.t]} not null,`).join('\n')}\n    created_at timestamptz not null\n);\n`,
+    [`tests/${ps}_test.gs`]: `package App.Tests\n\nimport App.Handlers\n\n@Test\nfunc creates${N}() {\n    let form = ${N}Form(\n${fields.map(f => `        ${EG[f.t]}`).join(',\n')})\n    assert.ok(${ps}.create(form))\n}\n`
+  };
+}
+// Three-way merge by line: what Chord wrote before, what you made of it, what it would write now.
+function match(a, b) { const n = a.length, m = b.length, L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1)); for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]); const r = new Array(n).fill(-1); for (let i = 0, j = 0; i < n && j < m;) a[i] === b[j] ? r[i++] = j++ : L[i + 1][j] >= L[i][j + 1] ? i++ : j++; return r; }
+function merge(base, mine, next) {
+  const B = base.split('\n'), M = mine.split('\n'), N = next.split('\n'), bm = match(B, M), bn = match(B, N), out = []; let i = 0, j = 0, k = 0, clash = 0;
+  while (i <= B.length) {
+    let e = i; while (e < B.length && (bm[e] < 0 || bn[e] < 0)) e++;
+    const je = e < B.length ? bm[e] : M.length, ke = e < B.length ? bn[e] : N.length, b = B.slice(i, e).join('\n'), m = M.slice(j, je), n = N.slice(k, ke);
+    const ms = m.join('\n'), ns = n.join('\n'), changedM = ms !== b || m.length !== e - i, changedN = ns !== b || n.length !== e - i;
+    if (changedM && changedN && ms !== ns) { out.push(...m); if (e > i) clash++; else out.push(...n); } else out.push(...(changedM ? m : n));
+    if (e >= B.length) break; out.push(B[e]); i = e + 1; j = je + 1; k = ke + 1;
+  }
+  return { text: out.join('\n'), clash };
+}
+/* ---------- The app Chord makes. One set of functions; the page, the .json and the tests all call them. ---------- */
+const WORDS = {
+  en: { new: 'New', save: 'Save', edit: 'Edit', del: 'Delete', back: 'Back to all', search: 'Search', none: 'Nothing here yet.', miss: 'Nothing matches.', req: 'is required', num: 'needs to be a number', whole: 'needs to be a whole number', by: 'Added by', at: 'at', pic: 'Add a picture', yes: 'yes', no: 'no', out: 'Sign out', in: 'Use a passkey', hi: 'Welcome back', all: 'All', only: 'Only the person who added this can delete it.' },
+  nl: { new: 'Nieuw', save: 'Opslaan', edit: 'Wijzigen', del: 'Verwijderen', back: 'Terug naar alles', search: 'Zoeken', none: 'Nog niets.', miss: 'Niets gevonden.', req: 'is verplicht', num: 'moet een getal zijn', whole: 'moet een heel getal zijn', by: 'Toegevoegd door', at: 'om', pic: 'Foto toevoegen', yes: 'ja', no: 'nee', out: 'Uitloggen', in: 'Met passkey', hi: 'Welkom terug', all: 'Alle', only: 'Alleen wie dit toevoegde kan het verwijderen.' },
+  es: { new: 'Nuevo', save: 'Guardar', edit: 'Editar', del: 'Borrar', back: 'Volver a todo', search: 'Buscar', none: 'Aún no hay nada.', miss: 'No hay resultados.', req: 'es obligatorio', num: 'tiene que ser un número', whole: 'tiene que ser un número entero', by: 'Añadido por', at: 'a las', pic: 'Añadir una foto', yes: 'sí', no: 'no', out: 'Salir', in: 'Usar passkey', hi: 'Hola de nuevo', all: 'Todo', only: 'Solo quien lo añadió puede borrarlo.' } };
+let lastId = 0, seq = 0;
+function uuid7(now = Date.now()) { seq = now <= lastId ? seq + 1 : 0; lastId = Math.max(now, lastId); const h = lastId.toString(16).padStart(12, '0'), r = () => Math.floor(Math.random() * 65536).toString(16).padStart(4, '0'); return `${h.slice(0, 8)}-${h.slice(8)}-7${(seq & 4095).toString(16).padStart(3, '0')}-${(32768 | Math.floor(Math.random() * 16384)).toString(16)}-${r()}${r()}${r()}`; }
+const EGS = { deal: [['Harbour kiosk lease', 'Night market lights', 'Forty chairs'], [1200, 380.5, 2600]], recipe: [['Lemon rice', 'Black bean soup', 'Pear cake'], [4, 6, 8]], default: [['The first one', 'A better one', 'The one after'], [12, 48.5, 7]] };
+function Store(m) { // the whole app, without any screen
+  let rows = []; const get = id => rows.find(r => r.id === id);
+  const clean = (form, t) => { const v = {}, bad = {}; for (const f of m.fields) { const s = String(form[f.n] ?? '').trim(); if (f.t === 'bool') { v[f.n] = form[f.n] === true || s === 'true' || s === 'on'; continue; } if (!s) { bad[f.n] = t.req; continue; } if (f.t === 'money') { if (!/^-?\d{1,10}([.,]\d{1,2})?$/.test(s)) bad[f.n] = t.num; else v[f.n] = Number(s.replace(',', '.')).toFixed(2); } else if (f.t === 'int') { if (!/^-?\d{1,9}$/.test(s)) bad[f.n] = t.whole; else v[f.n] = +s; } else v[f.n] = s; } return { v, bad: Object.keys(bad).length ? bad : null }; };
+  return { get rows() { return rows; }, get,
+    all: q => { const s = (q || '').toLowerCase(); return s ? rows.filter(r => m.fields.some(f => String(r[f.n]).toLowerCase().includes(s))) : rows; },
+    create(form, by, t = WORDS.en) { const { v, bad } = clean(form, t); if (bad) return { bad }; const r = { id: uuid7(), ...v, by, created_at: new Date().toISOString() }; rows = [r, ...rows]; return { row: r }; },
+    update(id, form, t = WORDS.en) { const { v, bad } = clean(form, t); if (bad) return { bad }; const r = get(id); Object.assign(r, v); delete r.seed; return { row: r }; },
+    append(more) { rows = [...rows, ...more]; }, remove(id, by) { const r = get(id); if (!r || r.by !== by) return false; rows = rows.filter(x => x !== r); return true; },
+    adopt(old, was) { rows = old.filter(r => !r.seed || m.name === was.name).map(r => { const n = { id: r.id, by: r.by, created_at: r.created_at, pic: r.pic, seed: r.seed }; m.fields.forEach((f, i) => { const o = was.fields.find(g => g.n === f.n) || (was.fields.length === m.fields.length ? was.fields[i] : null); n[f.n] = o && o.t === f.t ? r[o.n] : eg(f, 0, m); }); return n; }); } };
+}
+const eg = (f, i, m) => { const [w, n] = EGS[m.name] || EGS.default; return f.t === 'money' ? n[i].toFixed(2) : f.t === 'int' ? Math.round(n[i]) : f.t === 'bool' ? i % 2 === 0 : f.t === 'date' ? new Date(Date.now() + i * 6048e5).toISOString().slice(0, 10) : f === m.fields.find(q => q.t === 'string' || q.t === 'text') ? w[i] : ['North', 'Harbour', 'Old town'][i]; };
+const app = (() => {
+  let m, db, path = '/', lang = 'en', me = 'You', on = false, logs = [], hits = [], seen = false, form = null, trace = -1, busy = false, version = 1;
+  const screen = $('#screen'), jo = $('#jo'), t = () => WORDS[lang], ps = () => plural(m.name), label = s => cap(s.replace(/_/g, ' '));
+  const show = (f, v) => f.t === 'money' ? '$' + Number(v).toLocaleString(lang, { minimumFractionDigits: 2 }) : f.t === 'bool' ? v ? t().yes : t().no : f.t === 'date' ? new Date(v + 'T12:00').toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }) : v;
+  function log(verb, p, code, steps) { logs.unshift({ verb, p, code, steps }); logs = logs.slice(0, 30); use('Logs'); const l = $('#log'); l.innerHTML = logs.slice(0, 3).map((x, i) => `<button type="button" data-log="${i}" aria-expanded="${i === trace}">${x.verb} ${esc(x.p)} <b class="${x.code > 399 ? 'no' : ''}">${x.code}</b></button>`).join('') + (trace >= 0 ? `<ol>${logs[trace].steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''); }
+  function tooFast() { const n = performance.now(); hits = hits.filter(h => n - h < 2500); hits.push(n); return hits.length > 9; }
+  function go(p, quiet) {
+    if (tooFast()) { use('Rate limits'); log('GET', p, 429, ['Too many requests from one person', 'Stopped before it reached your code']); screen.innerHTML = `<div class="page"><h3>Slow down a little</h3><p>That was ten pages in under three seconds. Chord stops that from the first day.</p><p><a href="#" data-go="/${ps()}">${esc(t().back)}</a></p></div>`; return; }
+    path = p; form = null; trace = -1; draw(quiet);
+  }
+  const inputs = (v = {}, bad) => m.fields.map(f => `<label>${esc(label(f.n))}${f.t === 'text' ? `<textarea name="${f.n}" rows="2">${esc(v[f.n] ?? '')}</textarea>` : f.t === 'bool' ? `<input type="checkbox" name="${f.n}" ${v[f.n] === true || v[f.n] === 'on' ? 'checked' : ''}>` : `<input name="${f.n}" ${f.t === 'date' ? 'type="date"' : f.t === 'string' ? '' : 'inputmode="decimal"'} value="${esc(v[f.n] ?? '')}" autocomplete="off">`}${bad?.[f.n] ? `<em>${esc(label(f.n))} ${esc(bad[f.n])}</em>` : ''}</label>`).join('');
+  function draw(quiet) {
+    const P = '/' + ps(), [clean, q = ''] = path.split('?q='), seg = clean.split('/').filter(Boolean), one = seg[1] && db.get(seg[1].replace(/\.json$/, '')); $('#addr').value = path; let html, code = 200, steps = [];
+    if (me !== 'You') { html = `<form class="page in" data-act="signin"><h3>${esc(t().hi)}</h3><button class="do">${esc(t().in)}</button></form>`; steps = ['Not signed in', 'Showed the sign-in page']; }
+    else if (/\.json$/.test(clean) && (clean === P + '.json' || one)) { use('API', 'API docs'); const pub = r => { const { pic, seed, ...x } = r; return x; }; html = `<div class="page"><p><a href="#" data-go="${clean === P + '.json' ? P : P + '/' + one.id}">${esc(t().back)}</a></p><pre>${esc(JSON.stringify(one ? pub(one) : db.all(q).map(pub), null, 2))}</pre></div>`; steps = [`Ran the same handler as the page`, 'Sent it as JSON']; }
+    else if (clean === P || clean === '/') { const rows = db.all(q); if (q) use('Search'); if (seen && !quiet) use('Cache'); seen = true; html = `<div class="page"><div class="hd"><h3>${esc(label(ps()))}</h3><button type="button" class="do" data-go="${P}/new">${esc(t().new)}</button></div><input class="find" type="search" id="find" placeholder="${esc(t().search)}" aria-label="${esc(t().search)}" value="${esc(q)}">${rows.length ? `<table><thead><tr>${m.fields.slice(0, 4).map(f => `<th class="${f.t}">${esc(label(f.n))}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr data-id="${r.id}">${m.fields.slice(0, 4).map((f, i) => `<td class="${f.t}">${i ? esc(show(f, r[f.n])) : `<a href="#" data-go="${P}/${r.id}">${esc(show(f, r[f.n]))}</a>`}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p>${esc(q ? t().miss : t().none)}</p>`}</div>`; steps = [`/${ps()} is index() in app/handlers/${ps()}.gs`, `Read ${rows.length} from the ${ps()} table`, 'Sent a finished page']; if (m.fields.some(f => f.t === 'money')) use('Money'); }
+    else if (clean === P + '/new') { html = `<form class="page" data-act="create"><h3>${esc(t().new)}</h3>${inputs(form?.v, form?.bad)}<div class="row"><button class="do">${esc(t().save)}</button><a href="#" data-go="${P}">${esc(t().back)}</a></div></form>`; steps = [`form() in app/views/${ps()}/form.gs`, 'Sent an empty form']; }
+    else if (one && seg[2] === 'edit') { html = `<form class="page" data-act="update" data-id="${one.id}"><h3>${esc(t().edit)}</h3>${inputs(form?.v || one, form?.bad)}<div class="row"><button class="do">${esc(t().save)}</button><a href="#" data-go="${P}/${one.id}">${esc(t().back)}</a></div></form>`; steps = ['Read one row', 'Sent the form with its values in it']; }
+    else if (one && seg.length === 2) { use('Dates'); const mine = one.by === 'You'; html = `<div class="page"><h3>${esc(show(m.fields[0], one[m.fields[0].n]))}</h3><dl>${m.fields.slice(1).map(f => `<div><dt>${esc(label(f.n))}</dt><dd>${esc(show(f, one[f.n]))}</dd></div>`).join('')}</dl>${one.pic ? `<img src="${one.pic}" alt="">` : ''}<p class="by">${esc(t().by)} ${esc(one.by)} ${esc(t().at)} ${new Date(one.created_at).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</p><div class="row"><button type="button" class="do" data-go="${P}/${one.id}/edit">${esc(t().edit)}</button><button type="button" class="alt" data-act="delete" data-id="${one.id}">${esc(t().del)}</button><label class="alt">${esc(t().pic)}<input type="file" accept="image/*" data-id="${one.id}"></label></div><p role="alert" id="nope"></p><p><a href="#" data-go="${P}">${esc(t().back)}</a></p></div>`; steps = [`Found ${one.id.slice(0, 13)}…`, 'Turned the stored time into yours']; }
+    else { use('Errors'); code = 404; html = `<div class="page"><h3>There’s nothing at ${esc(clean)}</h3><p>Visitors get this page. You would also get the file and the line.</p><p><a href="#" data-go="${P}">${esc(t().back)}</a></p></div>`; steps = [`No file is named for ${clean}`, 'Showed the one error page']; }
+    screen.innerHTML = html; if (!quiet) log('GET', path, code, steps); phone();
+  }
+  function phone(fresh) { const f = m.fields[0], g = m.fields[1]; jo.innerHTML = `<h4>${esc(label(ps()))}</h4><ul>${db.rows.slice(0, 5).map(r => `<li class="${r.id === fresh ? 'fresh' : ''}">${esc(show(f, r[f.n]))}${g ? `<small>${esc(show(g, r[g.n]))}</small>` : ''}</li>`).join('')}</ul>`; }
+  function toast(s) { $('#toast').textContent = s; }
+  function saved(r, verb, code) { use('Validation', 'Mapping', 'IDs', 'Dates', 'Live updates', 'Queue', 'Jobs', 'Mail', ...(m.fields.some(f => f.t === 'money') ? ['Money'] : [])); log(verb, '/' + ps(), code, ['Checked every field', `Saved it as ${r.id.slice(0, 13)}…`, 'Queued a mail in the same save', 'Sent the new row to Jo’s phone']); path = '/' + ps(); form = null; draw(true); phone(r.id); screen.querySelector(`tr[data-id="${r.id}"]`)?.classList.add('fresh'); toast('Jo’s phone already has it. The mail to Jo went out by itself.'); }
+  function submit(f) { const act = f.dataset.act; if (act === 'signin') { me = 'You'; use('Sign-in', 'Sessions'); log('POST', '/session', 303, ['Checked the passkey', 'Saved the session as a row']); path = '/' + ps(); draw(true); return; }
+    const v = {}; for (const e of f.elements) if (e.name) v[e.name] = e.type === 'checkbox' ? e.checked : e.value; const r = act === 'create' ? db.create(v, 'You', t()) : db.update(f.dataset.id, v, t()); if (r.bad) { use('Validation'); form = { v, bad: r.bad }; log('POST', path, 422, ['A field was wrong', 'Sent the form back with what you typed']); draw(true); screen.querySelector('em')?.parentElement.querySelector('input,textarea')?.focus(); return; } saved(r.row, act === 'create' ? 'POST' : 'PUT', 303); }
+  function tests() { // the real functions, on a store of their own
+    const s = Store(m), ok = [], good = Object.fromEntries(m.fields.map((f, i) => [f.n, eg(f, 0, m)])), first = m.fields.find(f => f.t !== 'bool'), t1 = (n, f) => { let r; try { r = !!f(); } catch { r = false; } ok.push([n, r]); }; let a, b;
+    t1(`saves a ${m.name}`, () => (a = s.create(good, 'You').row) && s.rows.length === 1); if (first) t1(`refuses one without ${first.n}`, () => s.create({ ...good, [first.n]: ' ' }, 'You').bad?.[first.n] && s.rows.length === 1); t1('puts the newest first', () => { b = s.create(good, 'Jo').row; return s.rows[0] === b && a.id < b.id; }); if (first) t1('finds it again by searching', () => s.all(String(a[first.n])).includes(a)); t1('stops you deleting Jo’s', () => !s.remove(b.id, 'You') && s.rows.length === 2); t1('lets you delete your own', () => s.remove(a.id, 'You') && s.rows.length === 1);
+    use('Tests', 'Browser tests'); return ok; }
+  const pause = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
+  screen.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); return go(g.dataset.go); } const d = e.target.closest('[data-act=delete]'); if (d) { use('Permissions'); if (db.remove(d.dataset.id, 'You')) { log('DELETE', '/' + ps(), 303, ['Asked the policy file: yes', 'Deleted one row']); path = '/' + ps(); draw(true); toast('Gone from Jo’s phone too.'); } else { log('DELETE', '/' + ps(), 403, ['Asked the policy file: no']); $('#nope').textContent = t().only; } } });
+  screen.addEventListener('submit', e => { e.preventDefault(); submit(e.target); });
+  screen.addEventListener('input', e => { if (e.target.id !== 'find') return; const v = e.target.value; path = '/' + ps() + (v ? '?q=' + v : ''); draw(true); if (v) use('Search'); const f = $('#find'); f.focus(); f.setSelectionRange(v.length, v.length); });
+  screen.addEventListener('change', e => { if (e.target.type !== 'file' || !e.target.files[0]) return; const r = db.get(e.target.dataset.id); if (!/^image\//.test(e.target.files[0].type)) return; if (r.pic) URL.revokeObjectURL(r.pic); r.pic = URL.createObjectURL(e.target.files[0]); use('Uploads'); log('POST', path + '/picture', 303, ['Kept the file on disk', 'It never left your browser here']); draw(true); });
+  $('#where').addEventListener('submit', e => { e.preventDefault(); let p = $('#addr').value.trim(); if (p[0] !== '/') p = '/' + p; go(p); });
+  $('#lang').addEventListener('change', e => { lang = e.target.value; use('Languages'); draw(true); });
+  $('#log').addEventListener('click', e => { const b = e.target.closest('[data-log]'); if (!b) return; const i = +b.dataset.log; trace = trace === i ? -1 : i; use('Tracing'); const l = logs.shift(); log(l.verb, l.p, l.code, l.steps); });
+  $('#tools').addEventListener('click', async e => { const a = e.target.closest('button')?.dataset.t; if (!a || busy) return; busy = true; const pane = $('#told');
+    try { if (a === 'out') { me = ''; path = '/' + ps(); draw(); toast('Signed out. Come back in with a passkey, no password.'); }
+      if (a === 'test') { pane.innerHTML = ''; for (const [n, ok] of tests()) { await pause(130); pane.insertAdjacentHTML('beforeend', `<li class="${ok ? '' : 'no'}">${ok ? '✓' : '✗'} ${esc(n)}</li>`); } toast('Those tests came with the page. You didn’t write them.'); }
+      if (a === 'ship') { pane.innerHTML = ''; version++; for (const [s, ...k] of [['One file built', 'Output'], ['Secrets read from the environment', 'Secrets'], ['Table checked and brought up to date', 'Migrations'], [`Version ${version} started beside version ${version - 1}`, 'Deploy'], [`Visitors moved over, version ${version - 1} stopped`, 'Deploy', 'Web server']]) { await pause(420); use(...k); pane.insertAdjacentHTML('beforeend', `<li>✓ ${esc(s)}</li>`); } toast('A rehearsal. The real command would do this on your server.'); } } finally { busy = false; } });
+  return {
+    model(n, was) { const old = db?.rows; m = n; db = Store(m); const fill = () => { for (let i = 2; i >= 0; i--) db.create(Object.fromEntries(m.fields.map(f => [f.n, eg(f, i, m)])), i === 1 ? 'Jo' : 'You').row.seed = true; }; if (!old || was.name !== m.name) fill(); if (old) { const seeds = db.rows; db.adopt(old, was); if (was.name !== m.name) db.append(seeds); } path = '/' + ps(); if (on) { form = null; use('Folders', 'Migrations'); draw(true); toast(`Now it’s an app for ${ps().replace(/_/g, ' ')}. Your rows came along.`); } },
+    boot() { on = true; hits = []; seen = false; logs = []; trace = -1; me = 'You'; path = '/' + ps(); $('#told').innerHTML = ''; draw(); const n = use('Web server', 'Folders', 'Database', 'Data access', 'Pages', 'Settings', 'Wiring', 'Mediator', 'Routes', 'Migrations', 'Styles', 'Bundler', 'Formatting'); toast(`This is a working app. Showing you one page already took ${lit.size} of the forty.`); $('#reason').textContent = 'A knob lights up when the app uses it. Press one to see why Chord chose that.'; }
+  };
+})();
+const cmd = $('#cmd'), cmd2 = $('#cmd2'), note = $('#cmdnote'), tree = $('#tree'), src = $('#src'), shade = $('#shade');
+let base = {}, mine = {}, model = null, open = 1;
+function shadeIt() { if (!model) return; const re = new RegExp(`${plural(model.name)}|${model.name}`, 'gi'); shade.innerHTML = esc(src.value).replace(re, m => `<mark>${m}</mark>`) + '\n'; shade.scrollTop = src.scrollTop; shade.scrollLeft = src.scrollLeft; }
+function paint() {
+  const files = Object.keys(mine); tree.innerHTML = files.map((f, i) => `<li><button type="button" data-i="${i}" aria-pressed="${i === open}">${esc(f)}${mine[f] !== base[f] ? '<small>Edited by you</small>' : ''}</button></li>`).join('');
+  src.value = mine[files[open]]; shadeIt(); const p = plural(model.name);
+  $('#routes').innerHTML = [['GET', '', 'index', 'the list'], ['POST', '', 'create', 'save a new one'], ['GET', '/new', 'form', 'the empty form']].map(([v, s, f, t]) => `<div><dt>${v} /${esc(p)}${s}</dt><dd>${f} in ${s ? 'views' : 'handlers'}, ${t}</dd></div>`).join('');
+}
+function make() {
+  const m = parse(cmd.value); note.classList.toggle('bad', !!m.err); $('#note2').textContent = m.err || ''; if (m.err) { note.textContent = m.err; return; }
+  const fresh = write(m), was = Object.keys(base), now = Object.keys(fresh), edited = was.filter(f => mine[f] !== base[f]), kept = {}; let clash = 0;
+  const swap = (t, a, b) => t.replace(new RegExp(`(?<![a-z])${a}(?![a-z])`, 'g'), b).replace(new RegExp(`${cap(a)}(?![a-z])`, 'g'), cap(b));
+  const ren = t => model && model.name !== m.name ? swap(swap(t, plural(model.name), plural(m.name)), model.name, m.name) : t;
+  now.forEach((f, i) => { const o = was[i]; if (o && mine[o] !== base[o]) { const r = merge(ren(base[o]), ren(mine[o]), fresh[f]); kept[f] = r.text; clash += r.clash; } else kept[f] = fresh[f]; });
+  const moved = !model || JSON.stringify(model) !== JSON.stringify(m); base = fresh; mine = kept; if (moved) app.model(m, model); model = m; paint();
+  note.textContent = edited.length ? clash ? 'Your edit and Chord’s landed on the same lines, so it kept yours and left the rest to you.' : 'Six files written. Your edits are still in place.' : `Six files, ${Object.values(fresh).join('').split('\n').length - 6} lines, and no questions asked.`;
+}
+cmd.addEventListener('input', () => { cmd2.value = cmd.value; make(); }); cmd2.addEventListener('input', () => { cmd.value = cmd2.value; make(); });
+tree.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; open = +b.dataset.i; paint(); tree.querySelector('[aria-pressed=true]').focus(); });
+src.addEventListener('input', () => { const f = Object.keys(mine)[open]; mine[f] = src.value; shadeIt(); const b = tree.querySelectorAll('button')[open], sm = b.querySelector('small'); if (mine[f] !== base[f] && !sm) b.insertAdjacentHTML('beforeend', '<small>Edited by you</small>'); if (mine[f] === base[f] && sm) sm.remove(); });
+src.addEventListener('scroll', shadeIt); make();
+window.chord = { merge, write, parse, Store };
+})();
+</script>
 </body>
 </html>
