@@ -10,7 +10,13 @@ const beats = (n, ms, from = 0) => `data-live data-beats="${n}" data-ms="${ms}" 
 
 /* ---------- foundations ---------- */
 
-const amber = '<defs><radialGradient id="amber" cx=".36" cy=".28" r=".8"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#f39a1f"/><stop offset="1" stop-color="#8a3406"/></radialGradient></defs>';
+/* streng: the sea is npm, and the dike holds */
+const SEA = ['tslib minimatch ms', 'semver ansi-regex qs', '@babel/runtime uuid', 'inherits glob debug', 'webpack rimraf once', 'lru-cache yallist ip', 'postcss is-number', 'chalk react-is acorn', 'picomatch bytes etag', 'eslint-scope vary ws'];
+const dike = () => {
+  let q = 11; const rnd = () => (q = q * 16807 % 2147483647) / 2147483647;
+  return `<svg width="232" height="300"><path class="swell" d="M-60 96q15 -14 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0V300H-60Z" fill="#17439c"/><g class="names">${SEA.map((t, i) => `<text x="${-8 - i % 3 * 12}" y="${122 + i * 19}" opacity="${r1(1 - i * .07)}">${t} ${SEA[(i + 3) % 10]}</text>`).join('')}</g></svg><path d="M196 300L214 84H240L262 300Z" fill="#ffc918"/><path d="M262 292H400V300H262Z" fill="#ffc918"/><path d="M300 292V262L322 244L344 262V292Z" fill="#fff"/><path d="M294 264L322 240L350 264" fill="none" stroke="#e0452b" stroke-width="7"/><path d="M317 292V274H328V292Z" fill="#17439c"/><path d="M220 84L223 48H231L234 84Z" fill="#fff"/><g class="sails" fill="#ffc918" stroke="#fff" stroke-width="2.500"><path d="M227 46V8H238V38ZM229 48H267V59H237ZM227 50V88H216V58ZM225 48H187V37H217Z"/></g>
+  ${['lodash-es', 'left-pad', 'express', 'zod'].map((t, i) => `<g class="wave" data-i="${i}">${[...t].map((c, k) => `<text style="--x:${r1(-10 - rnd() * 75)}px;--y:${r1(-50 - rnd() * 70)}px;--r:${r1(rnd() * 500 - 250)}deg" x="${r1(206 - (t.length - k) * 14)}" y="106">${c}</text>`).join('')}</g>`).join('')}`;
+};
 const shell = () => list(64, i => {
   const a = i * 0.33, r = 9 * Math.exp(0.0445 * i);
   return `<text font-size="${r1(10 + r * 0.62)}" transform="translate(${r1(200 + Math.cos(a) * r)} ${r1(156 + Math.sin(a) * r)}) rotate(${r1(a * 57.3 + 180)})" text-anchor="middle" dominant-baseline="central">(</text>`;
@@ -38,8 +44,8 @@ export const fossil = {
     + ['app', 'desktop', 'API'].map((t, i) => `<text x="338" y="${77 + i * 80}" font-size="21" font-weight="700" fill="${['#a3ece2', '#ffd36b', '#ffb59a'][i]}">${t}</text>`).join('')
     + '<g class="gem"><path d="M190 14 268 92 242 246 190 288 138 246 112 92Z" fill="#7fd6cf"/><path d="M190 14 268 92 190 118Z" fill="#c9fbf3"/><path d="M190 14 112 92 190 118Z" fill="#a3ece2"/><path d="M268 92 242 246 190 118Z" fill="#4aa7a5"/><path d="M112 92 138 246 190 118Z" fill="#65c3bd"/><path d="M190 118 242 246 190 288Z" fill="#2f7f83"/><path d="M190 118 138 246 190 288Z" fill="#3c9396"/></g>'],
   taal: ['a root system shaped like a supervision tree; when a process dies, its parent grows it back', 'data-live data-run="tree"', tree()],
-  streng: ['an insect sealed in amber, with packages bouncing off the outside', 'data-live data-run="amber"',
-    amber + '<path d="M196 20C296 12 356 84 344 168 334 250 262 292 180 282 92 274 44 214 58 134 70 66 122 26 196 20Z" fill="url(#amber)"/><path d="M112 96C130 62 168 46 206 46" stroke="#fff3c9" stroke-width="9" stroke-linecap="round" fill="none" opacity=".75"/><g class="legs" stroke="#3b1503" stroke-width="4" fill="none" stroke-linecap="round"><path d="M176 150 132 122 112 146M178 162 126 166 106 194M182 174 146 208 142 238"/><path d="M222 150 262 118 286 138M222 162 274 162 296 188M216 176 254 208 260 236"/><path d="M196 122 180 92M206 122 222 92"/></g><g fill="#3b1503"><ellipse cx="200" cy="184" rx="17" ry="38"/><circle cx="200" cy="138" r="17"/></g><g class="wings" fill="#fff3c9" opacity=".5"><path d="M190 146C150 176 132 214 146 236 176 226 192 186 194 154Z"/><path d="M210 146C250 176 268 214 254 236 224 226 208 186 206 154Z"/></g>'],
+  streng: ['a dike with a windmill holding back a sea of npm package names, with a dry house behind it', `${beats(4, 2600)} data-dike`,
+    dike()],
 };
 
 /* ---------- frameworks ---------- */

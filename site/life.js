@@ -63,19 +63,6 @@
     });
   }
 
-  /* ---- streng: packages can't get in ---- */
-  const amber = $('[data-run=amber]');
-  if (amber && !still) {
-    const bits = Array.from({ length: 9 }, (_, i) => ({ e: el('rect', { width: 17, height: 17, x: -8.5, y: -8.5, rx: 2, fill: ['#ff6f59', '#7fd6cf', '#ffe2b4'][i % 3] }, amber), w: i * .5, r: 0, s: 0 }));
-    const send = b => { const a = Math.random() * 6.283, v = 110 + Math.random() * 70, g = a + Math.PI + (Math.random() - .5) * .7; b.x = 200 + Math.cos(a) * 250; b.y = 152 + Math.sin(a) * 235; b.vx = Math.cos(g) * v; b.vy = Math.sin(g) * v; b.s = (Math.random() - .5) * 120; b.hit = 0; };
-    run(amber, (t, dt) => bits.forEach(b => {
-      if (b.w > 0) { b.w -= dt; b.e.style.opacity = 0; if (b.w <= 0) send(b); return; }
-      b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.s * dt; const nx = (b.x - 200) / 158, ny = (b.y - 152) / 145, d = Math.hypot(nx, ny);
-      if (d < 1 && !b.hit) { let a = nx / 158, c = ny / 145; const l = Math.hypot(a, c); a /= l; c /= l; const k = 2 * (b.vx * a + b.vy * c); b.vx = (b.vx - k * a) * .8; b.vy = (b.vy - k * c) * .8; b.s *= -4; b.hit = 1; }
-      if (d > 1.75) { b.w = Math.random() * 1.5; } b.e.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.r.toFixed(0)})`); b.e.style.opacity = clamp((1.7 - d) * 3).toFixed(2);
-    }));
-  }
-
   /* ---- chord: forty knobs argue until one key settles them ---- */
   const board = $('[data-run=knobs]'); let press = () => {};
   if (board && !still) {
