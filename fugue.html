@@ -5,667 +5,581 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fugue — the Phoenix of G#, on Orleans</title>
 <link rel="canonical" href="https://ckluis.github.io/experiments/fugue.html">
-<meta name="description" content="The Phoenix of G#, on Orleans — a distributed-by-default app framework built on virtual actors.">
+<meta name="description" content="Four voices play a fugue across three servers. Pull the plug on one and the music keeps going. A design for a web framework where every room, cart and screen survives its server.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ckluis / experiments">
 <meta property="og:url" content="https://ckluis.github.io/experiments/fugue.html">
 <meta property="og:title" content="Fugue — the Phoenix of G#, on Orleans">
-<meta property="og:description" content="The Phoenix of G#, on Orleans — a distributed-by-default app framework built on virtual actors.">
+<meta property="og:description" content="Four voices play a fugue across three servers. Pull the plug on one and the music keeps going. A design for a web framework where every room, cart and screen survives its server.">
 <meta property="og:image" content="https://ckluis.github.io/experiments/previews/social-fugue.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="fugue — Spec, 02 — Frameworks. The Phoenix of G#, on Orleans — a distributed-by-default app framework built on ">
+<meta property="og:image:alt" content="Three staves, one per server. One staff is cut short and its voice leaps to the staff above, still playing. Title: Kill a server. The music keeps going.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@ckluis">
 <meta name="twitter:creator" content="@ckluis">
 <meta name="twitter:title" content="Fugue — the Phoenix of G#, on Orleans">
-<meta name="twitter:description" content="The Phoenix of G#, on Orleans — a distributed-by-default app framework built on virtual actors.">
+<meta name="twitter:description" content="Four voices play a fugue across three servers. Pull the plug on one and the music keeps going. A design for a web framework where every room, cart and screen survives its server.">
 <meta name="twitter:image" content="https://ckluis.github.io/experiments/previews/social-fugue.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Hanken+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-  :root{
-    --paper:#f8f3ea;
-    --paper-deep:#f1eadd;
-    --ink:#1c1811;
-    --muted:#6e6455;
-    --line:#d9cfbd;
-    --orange:#c05621;
-    --orange-ink:#9a4419;
-    --code-bg:#171321;
-    --code-ink:#e2dcf0;
-    --code-dim:#7d7494;
-    --code-key:#f2b380;
-    --code-str:#c9b458;
-    --code-typ:#9fc0a8;
-    --code-com:#6a6180;
-    --display:"Fraunces","Charter","Iowan Old Style",Georgia,serif;
-    --body:"Inter","Helvetica Neue",system-ui,-apple-system,sans-serif;
-    --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){
-    html{scroll-behavior:auto}
-    *,*::before,*::after{animation:none!important;transition:none!important}
-  }
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--body);
-    font-size:17px;
-    line-height:1.65;
-    -webkit-font-smoothing:antialiased;
-  }
-  ::selection{background:var(--orange);color:#fff}
-  a{color:var(--orange-ink);text-decoration:none;border-bottom:1px solid var(--line)}
-  a:hover{border-bottom-color:var(--orange-ink)}
-  a:focus-visible,button:focus-visible{outline:2px solid var(--orange-ink);outline-offset:3px;border-radius:2px}
-
-  .wrap{max-width:980px;margin:0 auto;padding:0 28px}
-
-  .topbar{
-    border-bottom:1px solid var(--line);
-    background:var(--paper);
-    position:sticky;top:0;z-index:20;
-  }
-  .topbar .wrap{
-    display:flex;align-items:baseline;justify-content:space-between;
-    padding-top:14px;padding-bottom:14px;
-  }
-  .wordmark{font-family:var(--display);font-weight:600;font-size:1.15rem;letter-spacing:-.01em;border:none}
-  .wordmark .dot{color:var(--orange)}
-  .topnav{display:flex;gap:22px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
-  .topnav a{color:var(--muted);border:none}
-  .topnav a:hover{color:var(--orange-ink)}
-  @media(max-width:720px){.topnav{display:none}}
-
-  .hero{padding:84px 0 60px;border-bottom:1px solid var(--line)}
-  .eyebrow{
-    font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--orange-ink);margin-bottom:26px;display:flex;align-items:center;gap:12px;
-  }
-  .eyebrow::before{content:"";display:inline-block;width:34px;height:2px;background:var(--orange)}
-  h1{
-    font-family:var(--display);font-weight:560;font-variation-settings:"opsz" 72;
-    font-size:clamp(2.5rem,6.4vw,4.4rem);line-height:1.04;letter-spacing:-.022em;
-    max-width:17ch;
-  }
-  h1 em{font-style:italic;color:var(--orange-ink)}
-  .hero p.dek{
-    margin-top:28px;max-width:58ch;font-size:1.12rem;color:var(--muted);line-height:1.7;
-  }
-  .hero p.dek strong{color:var(--ink);font-weight:600}
-
-  .pipeline{
-    margin-top:56px;display:flex;align-items:stretch;gap:0;
-    font-family:var(--mono);font-size:.8rem;flex-wrap:nowrap;max-width:900px;
-  }
-  .pipe-node{
-    border:1px solid var(--line);background:var(--paper-deep);
-    padding:14px 18px;display:flex;flex-direction:column;gap:4px;
-    flex:1 1 0;min-width:0;justify-content:center;
-  }
-  .pipe-node.hot{flex:1.25 1 0}
-  .pipe-node .t{font-weight:700;color:var(--ink)}
-  .pipe-node .s{color:var(--muted);font-size:.68rem;line-height:1.5}
-  .pipe-node.hot{background:var(--orange);border-color:var(--orange)}
-  .pipe-node.hot .t{color:#fff}
-  .pipe-node.hot .s{color:#f6d9c8}
-  .pipe-arrow{
-    display:flex;align-items:center;padding:0 12px;color:var(--orange-ink);
-    font-size:1rem;user-select:none;
-  }
-  @media(max-width:720px){
-    .pipeline{flex-direction:column}
-    .pipe-node,.pipe-node.hot{flex:none}
-    .pipe-arrow{padding:6px 0 6px 20px;transform:rotate(90deg);transform-origin:20px center;width:20px}
-  }
-
-  section{padding:72px 0;border-bottom:1px solid var(--line)}
-  .kicker{
-    font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--orange-ink);margin-bottom:14px;
-  }
-  h2{
-    font-family:var(--display);font-weight:560;font-size:clamp(1.7rem,3.4vw,2.4rem);
-    letter-spacing:-.015em;line-height:1.15;max-width:26ch;margin-bottom:22px;
-  }
-  section p{max-width:66ch;margin-bottom:18px}
-  section p:last-child{margin-bottom:0}
-  .lede{font-size:1.08rem}
-  .note{
-    border-left:3px solid var(--orange);background:var(--paper-deep);
-    padding:16px 20px;max-width:66ch;margin:26px 0;font-size:.95rem;color:var(--muted);
-  }
-  .note strong{color:var(--ink)}
-
-  pre{
-    background:var(--code-bg);color:var(--code-ink);
-    font-family:var(--mono);font-size:.82rem;line-height:1.62;
-    padding:22px 24px;overflow-x:auto;border-radius:0;
-    margin:0;
-  }
-  .codeblock{margin:30px 0;max-width:860px}
-  .codelabel{
-    display:flex;justify-content:space-between;align-items:center;
-    font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
-    background:var(--ink);color:#cbbfa8;padding:8px 16px;
-  }
-  .codelabel .lang{color:var(--code-key)}
-  .k{color:var(--code-key)}
-  .s{color:var(--code-str)}
-  .ty{color:var(--code-typ)}
-  .c{color:var(--code-com);font-style:italic}
-  .dim{color:var(--code-dim)}
-  .err{color:#e88070}
-  .ok{color:#8fc98f}
-
-  .duo{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:34px 0;position:relative}
-  .duo .codeblock{margin:0}
-  .duo .seam{
-    position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--orange);
-    transform:translateX(-1px);z-index:2;
-  }
-  .duo .seamlabel{
-    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;
-    background:var(--orange);color:#fff;font-family:var(--mono);font-size:.66rem;
-    letter-spacing:.1em;padding:5px 10px;text-transform:uppercase;white-space:nowrap;
-  }
-  @media(max-width:860px){
-    .duo{grid-template-columns:1fr}
-    .duo .seam{display:none}
-    .duo .seamlabel{position:static;transform:none;display:inline-block;margin:0}
-    .duo .seamwrap{display:flex;justify-content:center;padding:10px 0}
-  }
-  @media(min-width:861px){.duo .seamwrap{display:contents}}
-
-  .stack{margin:40px 0 10px;max-width:860px}
-  .layer{
-    border:1px solid var(--line);border-bottom:none;background:var(--paper);
-    display:grid;grid-template-columns:170px 1fr;gap:0;
-  }
-  .layer:last-child{border-bottom:1px solid var(--line)}
-  .layer .name{
-    padding:20px 22px;border-right:1px solid var(--line);
-    font-family:var(--display);font-weight:600;font-size:1.25rem;letter-spacing:-.01em;
-    display:flex;flex-direction:column;gap:4px;justify-content:center;
-  }
-  .layer .name .nl{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;
-    text-transform:uppercase;color:var(--orange-ink);font-weight:500}
-  .layer .body{padding:20px 24px;font-size:.94rem;color:var(--muted)}
-  .layer .body strong{color:var(--ink)}
-  .layer .body .analog{
-    font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--orange-ink);display:block;margin-bottom:6px;
-  }
-  .layer.substrate{background:var(--paper-deep)}
-  .layer.regel-layer{background:var(--ink);color:var(--paper)}
-  .layer.regel-layer .name{color:var(--paper);border-right-color:#3a3226}
-  .layer.regel-layer .body{color:#b8ac95}
-  .layer.regel-layer .body strong{color:var(--paper)}
-  .layer.regel-layer .name .nl,.layer.regel-layer .body .analog{color:#f2b380}
-  @media(max-width:680px){
-    .layer{grid-template-columns:1fr}
-    .layer .name{border-right:none;border-bottom:1px solid var(--line);flex-direction:row;align-items:baseline;gap:12px}
-    .layer.regel-layer .name{border-bottom-color:#3a3226}
-  }
-
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
-    border:1px solid var(--line);margin:34px 0;max-width:860px}
-  .cell{background:var(--paper);padding:24px 26px}
-  .cell h3{font-family:var(--display);font-weight:600;font-size:1.06rem;margin-bottom:8px;letter-spacing:-.01em}
-  .cell p{font-size:.9rem;color:var(--muted);max-width:none;margin:0}
-  .cell .conf{
-    font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--orange-ink);display:block;margin-bottom:8px;
-  }
-  @media(max-width:680px){.grid2{grid-template-columns:1fr}}
-
-  .edges{margin:30px 0;max-width:860px}
-  .edge{border-top:1px solid var(--line);padding:18px 0}
-  .edge:last-child{border-bottom:1px solid var(--line)}
-  .edge h3{font-family:var(--display);font-weight:600;font-size:1.02rem;letter-spacing:-.01em;margin-bottom:6px}
-  .edge p{font-size:.92rem;color:var(--muted);max-width:72ch;margin:0}
-
-  footer{padding:56px 0 72px}
-  .family{
-    font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:lowercase;
-    color:var(--muted);display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;
-  }
-  .family .this{color:var(--orange-ink);font-weight:700}
-  footer p{margin-top:22px;font-size:.85rem;color:var(--muted);max-width:60ch}
+:root{--paper:#d7e4d6;--ink:#0f231c;--soft:#40594d;--line:#a9c0ad;--s:#dd3418;--a:#1c4bd1;--t:#a86a00;--b:#8a1f74;
+  --display:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif;--body:"Hanken Grotesk","Helvetica Neue",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--pad:max(20px,4vw)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:400 18px/1.55 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1.5px solid currentColor;border-radius:99px;padding:9px 18px;font-weight:600;line-height:1.2;min-height:44px}
+button:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+.top{display:flex;justify-content:space-between;gap:16px;padding:10px var(--pad);font-weight:600}
+.top a{text-decoration:none;padding:9px 0}.top a:hover{text-decoration:underline}
+h1,h2{font-family:var(--display);font-weight:500;letter-spacing:-.025em;text-wrap:balance}
+.open{padding:clamp(6px,1.4vh,30px) var(--pad) clamp(18px,3vh,34px);display:grid;grid-template-columns:auto minmax(260px,1fr);gap:18px 4vw;align-items:end}
+h1{font-size:clamp(46px,6.5vw,124px);line-height:.94}h1 span{display:block}
+.open p{font-size:clamp(17px,1.3vw,22px);line-height:1.42;padding-bottom:.4em;max-width:31em}
+/* the score */
+.score{position:relative;border-block:1.5px solid var(--ink)}
+.score canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.score .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right}
+.js .score .still{display:none}
+.lane{position:relative;height:clamp(130px,16.6vh,190px);border-bottom:1px solid var(--line)}
+.lane:last-of-type{border-bottom:0}
+.tag{position:relative;z-index:2;width:212px;height:100%;padding:14px 12px 12px var(--pad);background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.tag h2{font-size:25px;line-height:1.1;letter-spacing:-.01em}
+.who{list-style:none;display:flex;flex-wrap:wrap;gap:0 10px;font-size:15px;font-weight:600;line-height:1.35;min-height:41px;align-content:flex-start}
+.who li{animation:arrive .5s ease-out}
+.who .s{color:var(--s)}.who .a{color:var(--a)}.who .t{color:var(--t)}.who .b{color:var(--b)}.who .none{color:var(--soft);font-weight:400;animation:none}
+@keyframes arrive{from{transform:translateY(-14px);opacity:0}}
+.tag button{margin-top:auto;padding:7px 14px;font-size:15px;min-height:40px;white-space:nowrap}
+.lane.down .tag h2{text-decoration:line-through;text-decoration-thickness:2px}
+.lane.down button{background:var(--ink);color:var(--paper)}
+html:not(.js) .tag button,html:not(.js) .deck{display:none}
+.deck{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;padding:13px var(--pad)}
+.deck .main{background:var(--ink);color:var(--paper);border-color:var(--ink)}.deck .main:hover{background:var(--a);border-color:var(--a)}
+fieldset{border:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-left:auto}
+legend{float:left;font-weight:600;margin-right:6px;padding:0}
+fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;inset:0;opacity:0;cursor:pointer}
+fieldset span{display:block;padding:9px 14px;border-radius:99px;line-height:1.3;min-height:42px}
+fieldset input:checked+span{background:var(--ink);color:var(--paper);font-weight:600}
+fieldset input:focus-visible+span{outline:3px solid var(--a);outline-offset:2px}
+.news{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 6vw;padding:10px var(--pad) clamp(56px,9vh,110px);align-items:start}
+.news p{font-family:var(--display);font-size:clamp(23px,2.5vw,38px);line-height:1.18;letter-spacing:-.015em;max-width:24em;min-height:2.4em}
+.tally{display:flex;gap:30px}.tally div{display:flex;flex-direction:column-reverse}
+.tally dt{font-size:15px;color:var(--soft)}.tally dd{font-family:var(--display);font-size:46px;line-height:1;font-variant-numeric:tabular-nums lining-nums}
+.tally .bad dd{color:var(--s)}
+.prose{padding:0 var(--pad) clamp(64px,10vh,130px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}
+.prose h2,.room h2,.cost h2{font-size:clamp(34px,4.6vw,74px);line-height:.98}
+.prose h2{grid-column:1/8}.prose .text{grid-column:8/13;display:grid;gap:16px;align-content:start}
+.text p{max-width:34em}
+/* the room */
+.room{background:var(--ink);color:var(--paper);padding:clamp(56px,9vh,110px) var(--pad)}
+.room .intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 24px;align-items:end;margin-bottom:36px}
+.room h2{grid-column:1/8}.room .intro p{grid-column:8/13}
+.room :focus-visible{outline-color:#ffc94d}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(280px,.9fr);gap:22px}
+.phone{background:var(--paper);color:var(--ink);border-radius:22px;padding:18px;display:flex;flex-direction:column;min-height:452px}
+.phone header{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--soft)}
+.phone header b{color:var(--ink)}
+.plan{font-family:var(--display);font-size:29px;line-height:1.1;padding:12px 0 10px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.plan .time{padding:0 6px;margin-right:-6px;border-radius:6px}
+.msgs{list-style:none;flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;padding:14px 0;font-size:16px;line-height:1.35;overflow:hidden;height:236px}
+.msgs li{align-self:flex-start;background:#c3d5c4;padding:8px 13px;border-radius:15px;max-width:88%}
+.msgs .me{align-self:flex-end;background:var(--ink);color:var(--paper)}.msgs .wait{opacity:.5}
+.msgs .note{background:none;padding:0;color:var(--soft);align-self:center;text-align:center}
+.fresh{animation:fresh 1s ease-out}@keyframes fresh{0%{background:#ffc94d;color:var(--ink)}}
+.phone form{display:flex;gap:8px}.phone input{flex:1;min-width:0;border:1.5px solid var(--ink);background:none;border-radius:99px;padding:8px 15px;font-size:16px;min-height:44px}
+.phone input::placeholder{color:var(--soft)}
+.phone.past form{visibility:hidden}.phone.away{background:#b9c9ba}
+.racks{display:grid;gap:10px;align-content:start}
+.rack{border:1.5px solid #4a6a5c;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;transition:background .3s}
+.rack h3{font:600 17px/1.2 var(--body)}.rack p{font-size:15px;color:#b4cbb9;min-height:23px}
+.rack button{grid-column:2;grid-row:1/3;font-size:15px;padding:8px 13px}.rack button:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.rack.down{background:#3a1410;border-color:#b5452f}
+.wire{font:14px/1.5 var(--mono);color:#b4cbb9;overflow-wrap:anywhere;min-height:6em;margin-top:6px}.wire b{color:var(--paper);font-weight:500}
+.tape{margin-top:30px;border-top:1.5px solid #4a6a5c;padding-top:22px;display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:14px 40px;align-items:center}
+.tape h3{font:500 clamp(24px,2.2vw,32px)/1.12 var(--display);letter-spacing:-.01em}
+.tape output{display:block;font-size:17px;min-height:3.1em}
+.tape input{width:100%;height:44px;accent-color:#ffc94d;cursor:pointer}
+.tape .live{margin-top:4px}.tape .live:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+/* spec */
+.code{grid-column:1/8;background:#c6d7c7;padding:26px 28px;overflow-x:auto;font:15px/1.62 var(--mono);tab-size:4;border-radius:4px}
+.code i{font-style:normal;color:#456054}.code b{color:var(--b);font-weight:600}
+.from{grid-column:8/13;align-self:start}.from div{padding:0 0 18px}
+.from dt{font:500 27px/1.2 var(--display)}.from dd{max-width:32em}
+.cost{padding:0 var(--pad) clamp(64px,10vh,120px)}
+.cost h2{margin-bottom:34px;max-width:14em}
+.cost dl{columns:2;column-gap:5vw}.cost dl div{break-inside:avoid;padding-bottom:26px}
+.cost dt{font:500 24px/1.2 var(--display);margin-bottom:4px}.cost dd{max-width:36em}
+.end{border-top:1.5px solid var(--ink);padding:24px var(--pad) 44px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+@media(max-width:1040px){.bench{grid-template-columns:1fr 1fr}.racks{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}.wire{grid-column:1/-1;min-height:4.5em}.rack{grid-template-columns:1fr}.rack button{grid-column:1;grid-row:auto}}
+@media(max-width:860px){.open,.news,.tape{grid-template-columns:1fr}.prose>*,.room .intro>*{grid-column:1/-1!important}fieldset{margin-left:0}.cost dl{columns:1}.tape{gap:10px}}
+@media(max-width:640px){
+  body{font-size:17px}
+  .lane{height:158px}
+  .tag{width:100%;height:54px;padding:5px var(--pad);flex-direction:row;align-items:center;gap:10px;border:0;background:none}
+  .tag h2{font-size:21px;white-space:nowrap}.who{min-height:0;flex:1;flex-wrap:nowrap;font-size:14px;gap:7px;min-width:0}.tag button{margin:0;padding:7px 12px}
+  .who li.long{display:none}
+  .bench{grid-template-columns:1fr}.racks{grid-template-columns:1fr;grid-row:2}.rack{grid-template-columns:1fr auto}.rack button{grid-column:2;grid-row:1/3}
+  .phone{min-height:0}.msgs{height:190px}.tally{gap:24px}.tally dd{font-size:38px}.code{margin-inline:calc(var(--pad)*-1);padding:22px var(--pad);font-size:13.5px;border-radius:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<!-- xa-back: back-to-index affordance (injected by the experiments hub; safe to re-run) -->
-<style>
-  .xa-back{position:fixed;left:18px;bottom:18px;z-index:99999;display:inline-flex;align-items:center;gap:7px;
-    font-family:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:.02em;
-    color:#1c1811;background:#fbf7ee;border:1px solid #d9cfbd;border-radius:100px;padding:8px 15px;text-decoration:none;
-    box-shadow:0 6px 20px -8px rgba(28,24,17,.4);transition:transform .18s ease,box-shadow .18s ease;}
-  .xa-back:hover{transform:translateY(-2px);box-shadow:0 10px 26px -8px rgba(28,24,17,.55);}
-  .xa-back .xa-arrow{transition:transform .18s ease;}
-  .xa-back:hover .xa-arrow{transform:translateX(-2px);}
-  @media (prefers-reduced-motion: reduce){.xa-back,.xa-back .xa-arrow{transition:none}}
-</style>
-<a href="index.html" class="xa-back" aria-label="Back to all experiments"><span class="xa-arrow">←</span> Experiments</a>
-
-
-<nav class="topbar" aria-label="Page">
-  <div class="wrap">
-    <a class="wordmark" href="#top">fugue<span class="dot">.</span></a>
-    <div class="topnav">
-      <a href="#tension">Tension</a>
-      <a href="#runs">How it runs</a>
-      <a href="#stack">The stack</a>
-      <a href="#killtest">The kill test</a>
-      <a href="#recorder">The recorder</a>
-      <a href="#honest">Honest</a>
-    </div>
-  </div>
-</nav>
-
-<header class="hero" id="top">
-  <div class="wrap">
-    <div class="eyebrow">fugue · independent voices, one score · rhymes with “few”</div>
-    <h1>The BEAM's shape.<br>The CLR's <em>engine</em>.</h1>
-    <p class="dek">
-      Elixir proved the shape: millions of cheap stateful processes, let-it-crash, presence
-      for free. <strong>Orleans</strong> — built for Halo, running Azure-scale for a decade —
-      proved the CLR can do that shape with durability OTP never had. And almost nobody uses
-      it, because it never got its Phoenix. Fugue is that Phoenix, written in G#: grains as
-      processes, <strong>scope</strong> as supervision, LiveView over SignalR. One binary. One
-      Postgres. <strong>Every process immortal — kill the node and the user never knows.</strong>
-    </p>
-
-    <div class="pipeline" aria-label="Grain pipeline">
-      <div class="pipe-node">
-        <span class="t">Cart, Room, Doc</span>
-        <span class="s">every stateful thing is a grain · durable · addressable</span>
-      </div>
-      <div class="pipe-arrow" aria-hidden="true">→</div>
-      <div class="pipe-node hot">
-        <span class="t">fugue</span>
-        <span class="s">view-grains render HTML · diff · stream</span>
-      </div>
-      <div class="pipe-arrow" aria-hidden="true">→</div>
-      <div class="pipe-node">
-        <span class="t">SignalR</span>
-        <span class="s">diffs over the wire · presence · pubsub</span>
-      </div>
-      <div class="pipe-arrow" aria-hidden="true">→</div>
-      <div class="pipe-node">
-        <span class="t">postgres://</span>
-        <span class="s">grain state · truth · history</span>
-      </div>
-    </div>
-  </div>
+<nav class="top" aria-label="Site"><a href="index.html">← All experiments</a><a href="#spec">Fugue, the spec</a></nav>
+<main>
+<header class="open">
+  <h1><span>Kill a server.</span> <span>The music keeps going.</span></h1>
+  <p>Four voices are playing a fugue. Each voice is its own small program, living on one of three servers. Pull the plug on any of them and listen: the voice moves, finds its place in the score and catches up.</p>
 </header>
 
-<section id="tension">
-  <div class="wrap">
-    <div class="kicker">The tension nobody resolved</div>
-    <h2>The best actor runtime never met the best actor framework</h2>
-    <p class="lede">
-      For a decade the two halves lived on different runtimes. Phoenix and LiveView are the
-      best full-stack story alive — on a dynamically-typed runtime your model writes
-      hesitantly and your CFO has never heard of. Orleans is the most battle-tested
-      virtual-actor system alive — wearing an enterprise C# suit, with no web story, no
-      generators, no taste. <strong>Each half spent ten years missing exactly what the other
-      half had:</strong>
-    </p>
+<section class="score" id="killtest" aria-label="The score, one staff per server">
+  <canvas aria-hidden="true"></canvas>
+  <img class="still" src="previews/fugue-score.webp" alt="Three staves, one per server. Coloured notes for four voices run along them, and one staff is cut short where its server was unplugged; its voices jump to the other two.">
+  <div class="lane"><div class="tag"><h2>Server A</h2><ul class="who"></ul><button type="button">Pull the plug</button></div></div>
+  <div class="lane"><div class="tag"><h2>Server B</h2><ul class="who"></ul><button type="button">Pull the plug</button></div></div>
+  <div class="lane"><div class="tag"><h2>Server C</h2><ul class="who"></ul><button type="button">Pull the plug</button></div></div>
+</section>
+<div class="deck">
+  <button type="button" class="main" id="sound" aria-pressed="false">Turn the sound on</button>
+  <button type="button" id="pause">Pause</button>
+  <fieldset><legend>Each voice keeps its place in</legend>
+    <label><input type="radio" name="keep" value="db" checked><span>the database</span></label>
+    <label><input type="radio" name="keep" value="mem"><span>its server’s memory</span></label>
+  </fieldset>
+</div>
+<div class="news">
+  <p id="news" aria-live="polite">Every note a voice plays is saved before the next one starts, so any server can pick up the part.</p>
+  <dl class="tally"><div><dd id="n-played">0</dd><dt>notes played</dt></div><div><dd id="n-late">0</dd><dt>played late</dt></div><div id="lostbox"><dd id="n-lost">0</dd><dt>lost</dt></div></dl>
+</div>
 
-    <div class="grid2">
-      <div class="cell">
-        <span class="conf">elixir has</span>
-        <h3>The shape.</h3>
-        <p>Cheap processes, supervision trees, presence and pubsub as birthrights — the actor
-        model as a way of life, not a library. And a small ecosystem on a niche runtime: the
-        shape is right, the gravity is missing.</p>
-      </div>
-      <div class="cell">
-        <span class="conf">orleans has</span>
-        <h3>Virtual actors — durable and location-transparent by default.</h3>
-        <p>An Orleans grain never really dies: it persists, reactivates anywhere, and is
-        addressable without knowing where it lives — things raw OTP makes you build yourself.
-        And it has zero full-stack story. It is an engine sold without a car.</p>
-      </div>
-      <div class="cell">
-        <span class="conf">phoenix proved</span>
-        <h3>The actor model is a web framework waiting to happen.</h3>
-        <p>LiveView, presence, channels: every hard web problem — realtime, collaboration,
-        state per user — collapses when a process holds the state and the wire carries diffs.
-        Phoenix is the proof that this is not a niche trick. It is the trick.</p>
-      </div>
-      <div class="cell">
-        <span class="conf">g# provides</span>
-        <h3>The cultural reset.</h3>
-        <p><code style="font-family:var(--mono);font-size:.88em">scope</code> structured
-        concurrency, Go-ergonomics, Swift-clarity — a fresh surface over the whole CLR with
-        no enterprise expectations attached. Orleans behind a G# face is not "enterprise
-        C#." It is a new thing that happens to be ten years old and bulletproof.</p>
-      </div>
-    </div>
-
-    <div class="note">
-      <strong>The one-sentence mind-blow:</strong> virtual actors mean the process never dies —
-      fugue is Phoenix where every GenServer is immortal, every restart is a reactivation from
-      persisted state, and placement is nobody's job.
-    </div>
+<section class="prose" id="spec">
+  <h2>An app framework where nothing you build lives on a server</h2>
+  <div class="text">
+    <p>Fugue is a design for a web framework in <a href="https://davidobando.github.io/gsharp/docs/tour">G#</a>, a young language that runs on .NET. Every cart, document and chat room in your app is a small program with a name. You ask for “room 42” and never learn, or care, which machine it is on.</p>
+    <p>Microsoft’s <a href="https://learn.microsoft.com/en-us/dotnet/orleans/overview">Orleans</a> has run programs like that for over a decade, including behind Halo. What it never had is what Phoenix gave Elixir: a pleasant way to build a whole web app on top. Fugue is that missing half.</p>
+    <p>It is a spec, not software. The servers on this page are simulated in your browser, following the rules a real cluster would.</p>
   </div>
 </section>
 
-<section id="runs">
-  <div class="wrap">
-    <div class="kicker">How it runs</div>
-    <h2>Everything stateful is a grain. Every view is a grain too.</h2>
-    <p>
-      Orleans' shape, kept exactly; Phoenix's moves, translated faithfully. There is no cache
-      tier, no message broker, no session store, no orchestration layer — the grain directory
-      and the Postgres behind it are the entire topology.
-    </p>
-    <div class="grid2">
-      <div class="cell">
-        <h3>grains — every entity is a process</h3>
-        <p>A Cart, a Document, a GameRoom is a virtual actor: always addressable by identity,
-        activated on demand, single-threaded so it never needs a lock, persisted to Postgres,
-        placed by the runtime across the cluster. You write a class; the runtime decides where
-        it lives and keeps it alive forever.</p>
-      </div>
-      <div class="cell">
-        <h3>views — the LiveView move</h3>
-        <p>Each connected user's view is itself a grain: it renders HTML on the server, keeps
-        the socket's state, and streams DOM diffs over SignalR as the grains it watches
-        change. Reconnect is just reactivation — the view-grain remembers exactly where the
-        user was, because it never actually went away.</p>
-      </div>
-      <div class="cell">
-        <h3>supervise — scope blocks as trees</h3>
-        <p>G#'s structured concurrency is the supervision model: children cannot outlive
-        their parent <code style="font-family:var(--mono);font-size:.88em">scope</code>, so
-        the failure domain is visible in the indentation. A crashed grain is reactivated from
-        its persisted state — let-it-crash without hand-building the tree plumbing.</p>
-      </div>
-      <div class="cell">
-        <h3>cluster — add a node, that's the runbook</h3>
-        <p>A new node joins the silo ring; grains rebalance onto it; a lost node's grains
-        reactivate elsewhere from Postgres. No orchestration layer, no broker, no Redis —
-        Postgres is the only externality, and one binary per node is the only artifact.</p>
-      </div>
+<section class="room" id="recorder">
+  <div class="intro"><h2>Now swap the voices for people</h2>
+  <p>Ana and Ben are planning dinner. The room is a program, and so is each of their screens. Send a message, then pull a plug before it arrives.</p></div>
+  <div class="bench">
+    <div class="phone" data-p="Ana"><header><b>Ana’s screen</b><span class="st">Connected</span></header><div class="plan"><span>Dinner</span><span class="time"></span></div><ul class="msgs"></ul><form><input aria-label="Message as Ana" placeholder="Say something as Ana" maxlength="70" autocomplete="off"><button>Send</button></form></div>
+    <div class="phone" data-p="Ben"><header><b>Ben’s screen</b><span class="st">Connected</span></header><div class="plan"><span>Dinner</span><span class="time"></span></div><ul class="msgs"></ul><form><input aria-label="Message as Ben" placeholder="Say something as Ben" maxlength="70" autocomplete="off"><button>Send</button></form></div>
+    <div class="racks">
+      <div class="rack"><h3>Server A</h3><p></p><button type="button">Unplug</button></div>
+      <div class="rack"><h3>Server B</h3><p></p><button type="button">Unplug</button></div>
+      <div class="rack"><h3>Server C</h3><p></p><button type="button">Unplug</button></div>
+      <div class="wire" aria-label="What was sent to the screens"></div>
     </div>
+  </div>
+  <div class="tape">
+    <div><h3>Ben turned up an hour late. He swears his screen said 8:00.</h3></div>
+    <div><input type="range" id="tape" min="0" max="8" value="8" aria-label="Rewind the room"><output for="tape" id="tapeout"></output><button type="button" class="live" id="live" hidden>Back to now</button></div>
   </div>
 </section>
 
-<section id="stack">
-  <div class="wrap">
-    <div class="kicker">The stack</div>
-    <h2>What Orleans contributes, what Phoenix taught, what only fugue has</h2>
+<section class="prose" style="padding-top:clamp(56px,9vh,110px)">
+  <h2>The whole room is one class</h2>
+  <div class="text"><p>There are no locks, because a grain (Orleans’ word for one of these programs) handles one message at a time. There is no cache, message broker or session store, because the grain already is all three. You run one program per server and one Postgres database.</p></div>
+  <pre class="code" tabindex="0" aria-label="G# code for a room"><code>package App.Rooms
 
-    <div class="stack">
-      <div class="layer regel-layer">
-        <div class="name">Fugue <span class="nl">the framework's own</span></div>
-        <div class="body">
-          <span class="analog">phoenix : otp :: fugue : orleans</span>
-          <strong>View-grains, generators, taste.</strong>
-          <code style="font-family:var(--mono);font-size:.88em">fugue g live deal</code>
-          scaffolds a grain, its live view, and its route in one move; presence and pubsub are
-          conventions, not packages; the whole framework exists to make the right grain the
-          obvious one to write. Orleans supplied the engine. Fugue is the car.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Voices <span class="nl">from orleans</span></div>
-        <div class="body">
-          <span class="analog">grains · the independent voices</span>
-          Virtual actors: durable, single-threaded, location-transparent, activated on demand
-          and never truly gone. A decade of Azure-scale production hardening arrives as a
-          dependency, not a bet.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Score <span class="nl">from g#</span></div>
-        <div class="body">
-          <span class="analog">scope · unions · supervision as syntax</span>
-          Structured concurrency as the failure model: a <code style="font-family:var(--mono);font-size:.88em">scope</code>
-          block joins every async child before returning, so the failure domain is lexical.
-          And payload-bearing <code style="font-family:var(--mono);font-size:.88em">enum</code>s
-          are the message protocol — a grain's commands are one union, matched with an
-          exhaustive <code style="font-family:var(--mono);font-size:.88em">switch</code>, so
-          adding a message the handler forgot is a compile error, not a dead letter. The
-          score keeps the voices in time.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Wire <span class="nl">from phoenix, via signalr</span></div>
-        <div class="body">
-          <span class="analog">channels · presence · html diffs</span>
-          SignalR carries what Phoenix taught the world to carry: rendered-HTML diffs instead
-          of JSON, channels instead of ad-hoc websockets, presence as a first-class primitive.
-          The client is a thin patcher; the app lives on the server, in grains.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Data <span class="nl">grain state · relational truth</span></div>
-        <div class="body">
-          <span class="analog">postgres is the only externality</span>
-          Grain state persists to Postgres on write; EF Core handles the relational queries
-          grains shouldn't do — reports, joins, search. Grains are behavior wrapped around
-          state; Postgres is the state's home and its history.
-        </div>
-      </div>
-      <div class="layer substrate">
-        <div class="name">Substrate <span class="nl">clr</span></div>
-        <div class="body">
-          <span class="analog">one binary per node · one postgres</span>
-          G# compiles straight to CLR assemblies — every BCL type, every NuGet package, every
-          dotnet tool just works. One self-contained binary per node, roles chosen at boot;
-          one Postgres; nothing else on the invoice.
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+import Fugue.Live
+import System.Collections.Generic
 
-<section id="killtest">
-  <div class="wrap">
-    <div class="kicker">The demo that sells it</div>
-    <h2>Kill the node. The user never knows.</h2>
-    <p>
-      The canonical exchange: on the left, a room and its live view in plain G# — faithful
-      to the shipped tour: a primary-constructor data class, a growable list,
-      <code style="font-family:var(--mono);font-size:.88em">scope</code> joining its
-      children, <code style="font-family:var(--mono);font-size:.88em">await for</code> over
-      an async sequence. On the right, what happens when you murder the machine it runs on.
-    </p>
+data class Message(user UserId, body string)
 
-    <div class="duo">
-      <div class="codeblock">
-        <div class="codelabel"><span>room.gs · a grain and its live view</span><span class="lang">g#</span></div>
-        <pre><span class="k">package</span> App.Rooms
+<b>@Journaled(Retain: "90d")</b>   <i>// keep every turn, for the rewind</i>
+class Room : Grain {
+    let members = List[UserId]()
 
-<span class="k">import</span> Fugue.Live
-<span class="k">import</span> System.Collections.Generic
-
-<span class="k">data class</span> <span class="ty">Message</span>(user <span class="ty">UserId</span>, body <span class="ty">string</span>)
-
-<span class="k">class</span> <span class="ty">Room</span> : <span class="ty">Grain</span> {
-    <span class="k">let</span> members = <span class="ty">List</span>[<span class="ty">UserId</span>]()
-
-    <span class="k">func</span> join(user <span class="ty">UserId</span>) {
-        members.Add(user)   <span class="c">// single-threaded — no lock</span>
+    func join(user UserId) {
+        members.Add(user)   <i>// one at a time, so no lock</i>
     }
-    <span class="c">// fugue derives posts() async sequence[Message] from grain writes</span>
 }
 
-<span class="k">async func</span> roomLive(view <span class="ty">LiveView</span>, room <span class="ty">Room</span>) {
-    <span class="k">scope</span> {                                <span class="c">// supervision, as syntax</span>
-        <span class="k">await for</span> msg <span class="k">in</span> room.posts() {     <span class="c">// the tour's async streams</span>
-            <span class="k">await</span> view.push(view.diff(render(msg)))
+<i>// each person's screen is a grain too</i>
+async func roomLive(view LiveView, room Room) {
+    <b>scope</b> {                  <i>// children can't outlive this block</i>
+        await for msg in room.posts() {
+            await view.push(view.diff(render(msg)))
         }
     }
-}</pre>
-      </div>
-      <div class="seamwrap"><div class="seam" aria-hidden="true"></div><div class="seamlabel">kill -9</div></div>
-      <div class="codeblock">
-        <div class="codelabel"><span>the kill test · one transcript</span><span class="lang">production</span></div>
-        <pre>$ kill -9 silo-2
-
-silo-2             <span class="err">✗ gone</span> <span class="dim">· heartbeat lost</span>
-grains on silo-2     <span class="dim">1,204 active</span>
-
-reactivating       <span class="ok">✓</span> <span class="dim">silo-1, silo-3 · 380ms</span>
-  state loaded       <span class="dim">postgres · last persisted turn</span>
-liveview sockets   <span class="ok">✓</span> <span class="dim">812 reconnected</span>
-diff resync        <span class="ok">✓</span> <span class="dim">server re-renders · client patches</span>
-
-<span class="ok">the user saw: nothing</span>
-<span class="dim">no session store consulted. no cache warmed.
-placement was nobody's job.</span></pre>
-      </div>
-    </div>
-
-    <p>
-      This is the demo Elixir people say the CLR can't do. And the part that OTP itself does
-      not give you free — the durability, the placement, the reactivation from persisted state —
-      is exactly the part Orleans has been running at Halo scale for a decade.
-      <strong>Fugue doesn't have to prove the hard part. It has to make the hard part
-      pleasant.</strong>
-    </p>
-  </div>
+}</code></pre>
+  <dl class="from">
+    <div><dt>From Orleans</dt><dd>Grains that wake up when called, on any server, with their state loaded from the database.</dd></div>
+    <div><dt>From Phoenix</dt><dd>Pages rendered on the server, with only the changed HTML sent to the browser. Presence and channels come built in.</dd></div>
+    <div><dt>From G#</dt><dd><code>scope</code> blocks that show in the indentation what fails together, and message types the compiler checks you handled in full.</dd></div>
+    <div><dt>Only in Fugue</dt><dd>Screens that are grains, a generator that writes the grain, its page and its route in one go, and replay for any of them.</dd></div>
+  </dl>
 </section>
 
-<section id="recorder">
-  <div class="wrap">
-    <div class="kicker">The second demo</div>
-    <h2>Immortal in space. Now immortal in time.</h2>
-    <p>
-      The kill test proves a grain survives losing its machine. The flight recorder proves
-      it survives losing the moment: journal a grain's <em>turns</em> instead of only its
-      latest state, and any grain can be reactivated as it was at any instant. And because
-      views are grains too, that includes the screen — <strong>you can re-render what a
-      specific user actually saw when the bug happened.</strong>
-    </p>
+<section class="cost" id="honest">
+  <h2>What it would cost you</h2>
+  <dl>
+    <div><dt>Real failures take longer to notice</dt><dd>This page spots a dead server in 0.4 seconds. Orleans waits for several missed health checks first, which its <a href="https://learn.microsoft.com/en-us/dotnet/orleans/implementation/cluster-management">default settings</a> stretch to many seconds. You can tighten that, at the risk of declaring a slow server dead.</dd></div>
+    <div><dt>One grain does one thing at a time</dt><dd>That removes locks and also caps how busy one grain can get. A room with a million followers has to be split up, and Fugue would have to make the splitting routine.</dd></div>
+    <div><dt>Two grains can disagree</dt><dd>Changing two of them in one gesture is not a transaction by default. Postgres stays the source of truth, and the docs should say so on page one.</dd></div>
+    <div><dt>Recording everything fills disks</dt><dd>Rewind is a promise about storage and about privacy law. Recording is priced per grain type, and a <code>forget</code> command removes one person from every recording.</dd></div>
+    <div><dt>Grains are not Erlang processes</dt><dd>Mailboxes work differently and the first call to a sleeping grain is slower. Erlang veterans will find the places where the comparison bends.</dd></div>
+    <div><dt>Live pages took Phoenix years</dt><dd>Reconnecting, recovering half-filled forms and hiding slow networks were earned release by release. Fugue inherits the homework, not the answers.</dd></div>
+    <div><dt>The language is young</dt><dd>G# is at version 0.6 with one main author, and AI models have barely seen it. The parts underneath are ordinary .NET, which limits the damage if it stalls.</dd></div>
+    <div><dt>The smallest builds have to wait</dt><dd>Orleans still leans on features that .NET’s ahead-of-time compiler can’t handle. Fugue would ship as one larger file first.</dd></div>
+  </dl>
+</section>
+</main>
+<footer class="end"><span>Fugue is one of three G# studies, with <a href="chord.html">Chord</a> and <a href="realbook.html">Realbook</a>.</span><a href="index.html">All experiments</a></footer>
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-    <div class="duo">
-      <div class="codeblock">
-        <div class="codelabel"><span>room.gs · one attribute</span><span class="lang">g#</span></div>
-        <pre><span class="k">package</span> App.Rooms
-
-@<span class="ty">Journaled</span>(Retain: <span class="s">"90d"</span>)   <span class="c">// turns, not just state</span>
-<span class="k">class</span> <span class="ty">Room</span> : <span class="ty">Grain</span> {
-    <span class="c">// every message this grain handles is a
-    // journal entry before it is an effect.
-    // state is now a derivation — the fold
-    // of the journal — not the only truth.</span>
+/* ---------- The piece: a permutation fugue written for this page ----------
+   Four two-bar themes that fit together in any order. Each voice enters in turn and
+   walks through them, so a voice's whole state is one number: how many notes it has played. */
+const THEMES = [
+  'G4:4 D5:4 Bb4:2 G4:2 Eb5:2 D5:2 C5:2 A4:2 D5:2 Bb4:2 A4:2 F#4:2 G4:4',
+  'Bb4:1 A4:1 Bb4:1 C5:1 A4:2 F#4:2 G4:1 A4:1 Bb4:2 G4:2 C5:2 A4:4 F4:1 G4:1 F4:2 D4:2 Eb4:2 D4:4',
+  'D5:8 D5:4 C5:4 C5:4 Bb4:4 C5:4 Bb4:4',
+  'G3:2 G4:2 F#4:2 D4:2 G4:2 F4:2 Eb4:2 C4:2 F4:2 Eb4:2 D4:2 Bb3:2 C4:2 D4:2 G3:4'
+].map(src => {
+  let t = 0;
+  return src.split(' ').map(x => {
+    const [, n, acc, oct, d] = x.match(/^([A-G])([#b]?)(\d):(\d)$/);
+    const p = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n] + (acc === '#' ? 1 : acc === 'b' ? -1 : 0) + 12 * (+oct + 1);
+    const o = { p, t, d: +d }; t += +d; return o;
+  });
+});
+const MEAN = THEMES.map(th => th.reduce((s, o) => s + o.p, 0) / th.length);
+const KEYS = [0, 7, 0, 7, 0, 5, 0, 7], BLOCK = 32, STEP = .152; // seconds per sixteenth
+const VOICES = [
+  { name: 'Soprano', k: 's', hue: '#dd3418', centre: 75, enter: 1 },
+  { name: 'Alto', k: 'a', hue: '#1c4bd1', centre: 67, enter: 0 },
+  { name: 'Tenor', k: 't', hue: '#b87400', centre: 59, enter: 2 },
+  { name: 'Bass', k: 'b', hue: '#8a1f74', centre: 49, enter: 3 }
+];
+// Note number `turn` of voice `v`. Pure, so any server can work it out from the saved number.
+function note(v, turn, enter = VOICES[v].enter) {
+  let b = 0, i = turn;
+  while (i >= THEMES[b % 4].length) i -= THEMES[b++ % 4].length;
+  const th = b % 4, o = THEMES[th][i], block = enter + b;
+  const key = KEYS[((Math.floor(block) % 8) + 8) % 8];
+  const shift = key + 12 * Math.round((VOICES[v].centre - MEAN[th] - key) / 12);
+  return { t: block * BLOCK + o.t, d: o.d, p: o.p + shift };
 }
 
-<span class="c">// debugging becomes a query:
-// "room 42, at 14:03, through
-//  user 71's eyes."</span></pre>
-      </div>
-      <div class="seamwrap"><div class="seam" aria-hidden="true"></div><div class="seamlabel">rewind</div></div>
-      <div class="codeblock">
-        <div class="codelabel"><span>the flight recorder · one transcript</span><span class="lang">production</span></div>
-        <pre>$ fugue replay room:42 --at 14:03:07
+/* ---------- The cluster ---------- */
+const DETECT = .4 / STEP, WAKE = .12 / STEP;
+const servers = 'ABC'.split('').map(n => ({ name: n, up: true, spans: [{ from: -1e4, to: null }], snap: null, vib: 0, grown: -1e4 }));
+let voices, pos, keep = 'db', played, late, lost, log;
+function begin() {
+  pos = 0; played = late = lost = 0; log = [];
+  servers.forEach(s => { s.spans = s.up ? [{ from: -1e4, to: null }] : []; s.snap = null; s.grown = -1e4; });
+  voices = VOICES.map((d, v) => ({ v, srv: [0, 1, 2, 1][v], turn: 0, enter: d.enter, free: 0, wake: null, y: [0, 1, 2, 1][v] }));
+  const up = servers.findIndex(s => s.up);
+  voices.forEach(g => { if (!servers[g.srv].up && up >= 0) g.srv = g.y = up; });
+}
+const load = i => voices.filter(g => g.srv === i).length;
+const quietest = not => servers.map((s, i) => i).filter(i => servers[i].up && i !== not).sort((a, b) => load(a) - load(b))[0];
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const cap = s => s[0].toUpperCase() + s.slice(1);
 
-journal          <span class="ok">✓</span> <span class="dim">18,204 turns · postgres</span>
-reactivate       <span class="ok">✓</span> <span class="dim">room:42 · turn 9,311 · sandboxed</span>
-view-grain       <span class="ok">✓</span> <span class="dim">user 71's screen, re-rendered</span>
-step             ⏵ <span class="dim">9,312 · 9,313 · 9,314 …</span>
+function unplug(i) {
+  const s = servers[i]; if (!s.up) return;
+  s.up = false; s.spans[s.spans.length - 1].to = pos; s.snap = performance.now(); hush(i);
+  const hit = voices.filter(g => g.srv === i);
+  hit.forEach(g => { g.wake = pos + DETECT + WAKE; g.fell = pos; });
+  const names = cap(list(hit.map(g => VOICES[g.v].name.toLowerCase())));
+  if (!servers.some(x => x.up)) say('Every server is down, so the piece is holding its breath. Start one and it goes on from the same note.');
+  else if (!hit.length) say(`Server ${s.name} went down. No voice was living there, so nothing changed.`);
+  else say(`Server ${s.name} went down. ${names} ${hit.length > 1 ? 'have' : 'has'} nowhere to play.`);
+  paint();
+}
+function plug(i) {
+  const s = servers[i]; if (s.up) return;
+  const alone = !servers.some(x => x.up);
+  s.up = true; s.spans.push({ from: pos, to: null }); s.grown = performance.now(); s.snap = null; revive(i);
+  if (alone) voices.forEach(g => { g.wake = pos + WAKE; });
+  else {
+    const moved = [];
+    for (;;) {
+      const busy = servers.map((_, j) => j).filter(j => servers[j].up).sort((a, b) => load(b) - load(a))[0];
+      if (load(busy) - load(i) < 2) break;
+      const g = voices.find(g => g.srv === busy && g.wake === null); if (!g) break;
+      g.srv = i; moved.push(VOICES[g.v].name.toLowerCase());
+    }
+    say(`Server ${s.name} is back.` + (moved.length ? ` ${cap(list(moved))} moved over between two notes.` : ' It is waiting for work.'));
+  }
+  paint();
+}
+// Move time forward and let each voice handle every note that is due before `edge`.
+function run(edge) {
+  for (const g of voices) {
+    if (g.wake !== null) {
+      if (edge < g.wake) continue;
+      const to = quietest(-1); if (to === undefined) continue;
+      const was = g.srv; g.srv = to;
+      if (keep === 'mem') {          // the place in the score died with the server
+        while (note(g.v, g.turn, g.enter).t < g.wake) { g.turn++; lost++; }
+        g.enter = g.wake / BLOCK; g.turn = 0; g.astray = true;
+      }
+      const back = voices.filter(x => x.wake !== null && x.v !== g.v).length === 0;
+      g.free = g.wake; g.wake = null;
+      if (back) {
+        const n = VOICES[g.v].name;
+        say(keep === 'mem' ? `${n} woke up on Server ${servers[to].name} with no memory of the piece, and started again from its first note.`
+          : was === to ? `The voices are back on Server ${servers[to].name}, each at the exact note it had reached.`
+          : `${n} woke up on Server ${servers[to].name}, read “note ${g.turn}” from the database and hurried to catch up.`);
+      }
+      paint();
+    }
+    for (;;) {
+      const n = note(g.v, g.turn, g.enter), at = Math.max(n.t, g.free);
+      if (at >= edge) break;
+      const behind = at - n.t > .5;
+      log.push({ v: g.v, turn: g.turn, p: n.p, d: n.d, t: at, srv: g.srv, late: behind, astray: g.astray });
+      played++; if (behind) late++;
+      g.turn++; g.free = at + .5;    // one message at a time; a late voice plays at double speed
+      sing(g, n, at);
+    }
+  }
+  while (log.length && log[0].t < pos - 220) log.shift();
+}
 
-<span class="ok">the bug: on screen, as it happened</span>
-<span class="dim">no logs grepped. no repro steps written.
-history was already running.</span></pre>
-      </div>
-    </div>
+/* ---------- Sound: plucked strings, panned to the server they play on ---------- */
+let ac = null, out, desks = [], strings = new Map(), sound = false;
+function wire() {
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  out = ac.createGain(); out.gain.value = .8;
+  const lim = ac.createDynamicsCompressor(); out.connect(lim); lim.connect(ac.destination);
+  const hall = ac.createConvolver(), n = ac.sampleRate * 1.5 | 0, ir = ac.createBuffer(2, n, ac.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
+  hall.buffer = ir; const wet = ac.createGain(); wet.gain.value = .13; hall.connect(wet); wet.connect(lim); out.connect(hall);
+  desks = servers.map((s, i) => { const g = ac.createGain(), p = ac.createStereoPanner(); p.pan.value = (i - 1) * .75; g.gain.value = s.up ? 1 : 0; g.connect(p); p.connect(out); return g; });
+}
+function string(p) {
+  if (strings.has(p)) return strings.get(p);
+  const sr = ac.sampleRate, N = sr / (440 * 2 ** ((p - 69) / 12)), len = sr * 1.7 | 0, b = ac.createBuffer(1, len, sr), d = b.getChannelData(0);
+  const L = Math.ceil(N - .5), fr = L - (N - .5), ring = new Float32Array(L); let prev = 0;
+  for (let i = 0; i < ring.length; i++) { const r = Math.random() * 2 - 1; ring[i] = prev = r * .72 + prev * .28; }
+  const damp = Math.pow(.001, N / sr / (p < 55 ? 3 : 2)); let w = 0, last = 0;
+  for (let i = 0; i < len; i++) {
+    const a = ring[w], c = ring[(w + 1) % ring.length], x = a * (1 - fr) + c * fr;
+    d[i] = a * Math.min(1, i / 30) * .5; ring[w] = damp * (x * .5 + last * .5); last = x; w = (w + 1) % ring.length;
+  }
+  strings.set(p, b); return b;
+}
+function sing(g, n, at) {
+  const lane = g.srv, wait = Math.max(0, (at - pos) * STEP);
+  setTimeout(() => { servers[lane].vib = performance.now(); }, wait * 1000);
+  if (!sound || !ac || ac.state !== 'running') return;
+  const t = ac.currentTime + wait + .02, src = ac.createBufferSource(), e = ac.createGain(), stop = t + Math.min(1.6, n.d * STEP * 1.15);
+  src.buffer = string(n.p); e.gain.setValueAtTime(g.v === 3 ? .62 : .5, t); e.gain.setValueAtTime(g.v === 3 ? .62 : .5, stop); e.gain.exponentialRampToValueAtTime(.001, stop + .16);
+  src.connect(e); e.connect(desks[lane]); src.start(t); src.stop(stop + .2);
+}
+const hush = i => { if (ac) desks[i].gain.setTargetAtTime(0, ac.currentTime, .012); };
+const revive = i => { if (ac) desks[i].gain.setTargetAtTime(1, ac.currentTime, .01); };
 
-    <p>
-      Everything downstream is a byproduct. Audit history is free — the journal is the
-      audit. Incident review is a replay, not a reconstruction. And regression testing gets
-      its sharpest possible form: <strong>replay yesterday's production turns against
-      tomorrow's build</strong> and diff what the grains did. The kill test and the recorder
-      are the same claim on two axes — kill the node, the user never knows; rewind the
-      clock, the system never forgot.
-    </p>
-  </div>
-</section>
+/* ---------- Drawing ---------- */
+const box = $('.score'), cv = $('canvas', box), cx = cv.getContext('2d'), lanes = $$('.lane', box);
+let W, H, tag, tops, hs, px, unit;
+function measure() {
+  const r = Math.min(2, devicePixelRatio || 1); W = box.clientWidth; H = box.clientHeight;
+  cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0);
+  const slim = innerWidth <= 640; tag = slim ? 0 : 212;
+  tops = lanes.map(l => l.offsetTop + (slim ? 52 : 14)); hs = lanes.map(l => l.offsetHeight - (slim ? 62 : 28));
+  unit = slim ? 10 : Math.max(13, W / 92); px = tag + (W - tag) * (slim ? .6 : .66);
+}
+const X = t => px + (t - pos) * unit;
+const laneY = (y, p) => { const i = Math.min(1, Math.floor(y)), f = y - i, u = 1 - (p - 38) / 47; return (tops[i] + u * hs[i]) * (1 - f) + (tops[i + 1] + u * hs[i + 1]) * f; };
+function staff(i, now) {
+  const s = servers[i], quake = s.vib ? Math.exp(-(now - s.vib) / 170) * 2.6 : 0;
+  cx.strokeStyle = '#5d7a69'; cx.lineWidth = 1;
+  for (let l = 0; l < 5; l++) {
+    const y = tops[i] + hs[i] * (.14 + l * .18);
+    for (const sp of s.spans) {
+      const a = Math.max(tag, X(sp.from)); let b = sp.to === null ? W : X(sp.to);
+      if (sp.to === null && s.grown > 0) b = Math.min(W, px + (W - px) * Math.min(1, (now - s.grown) / 380));
+      if (b <= a) continue;
+      cx.beginPath(); cx.moveTo(a, y);
+      if (sp.to === null && quake > .05) for (let x = Math.max(a, px - 190); x <= Math.min(b, px + 190); x += 5) {
+        const g = Math.cos((x - px) / 190 * Math.PI / 2); cx.lineTo(x, y + quake * g * Math.sin(now / 11 + l));
+      }
+      cx.lineTo(b, y);
+      if (sp.to !== null) { const curl = 9 + l * 3, dir = l < 2 ? -1 : 1; cx.bezierCurveTo(b + curl, y, b + curl, y + dir * curl, b + curl * .3, y + dir * curl * .9); }
+      cx.stroke();
+    }
+    if (s.snap) { // the cut end whips away to the right
+      const u = Math.min(1, (now - s.snap) / 520); if (u < 1) {
+        const a = px + (W - px) * (1 - (1 - u) ** 3); cx.beginPath(); cx.moveTo(W, y);
+        cx.quadraticCurveTo((a + W) / 2, y + Math.sin(u * 9 + l) * 26 * (1 - u), a, y + (l - 1.5) * 22 * u); cx.stroke();
+      }
+    }
+  }
+}
+function head(x, y, d, hue, a, open, on) {
+  const r = Math.min(8.5, hs[0] / 14) * (on ? 1.45 : 1);
+  cx.globalAlpha = a * .3; cx.fillStyle = hue; cx.fillRect(x, y - r * .5, Math.max(0, d * unit - 5), r);
+  cx.globalAlpha = a; cx.beginPath(); cx.ellipse(x, y, r * 1.15, r * .84, -.36, 0, 7);
+  if (open) { cx.lineWidth = 2; cx.strokeStyle = hue; cx.fillStyle = '#d7e4d6'; cx.fill(); cx.stroke(); } else cx.fill();
+  cx.globalAlpha = 1;
+}
+function draw(now) {
+  cx.clearRect(0, 0, W, H);
+  servers.forEach((s, i) => staff(i, now));
+  cx.save(); cx.beginPath(); cx.rect(tag, 0, W - tag, H); cx.clip();
+  // threads: one unbroken line per voice, whichever server it is on
+  for (const g of voices) {
+    const hue = VOICES[g.v].hue, ns = log.filter(n => n.v === g.v); g.y += (g.srv - g.y) * (still ? 1 : .16);
+    cx.strokeStyle = hue; cx.lineWidth = 2.2; cx.lineJoin = 'round';
+    for (let i = 1; i < ns.length; i++) {
+      const a = ns[i - 1], b = ns[i], xa = X(a.t), xb = X(b.t); if (xb < tag || xa > px) continue;
+      const ya = laneY(a.srv, a.p), yb = laneY(b.srv, b.p), jump = a.srv !== b.srv, broke = b.astray && !a.astray;
+      if (broke) continue;
+      cx.globalAlpha = jump ? 1 : .55; cx.lineWidth = jump ? 3 : 1.8; cx.beginPath(); cx.moveTo(xa, ya);
+      const m = (xb - xa) / 2; cx.bezierCurveTo(xa + m, ya, xb - m, yb, xb, yb); cx.stroke();
+    }
+    cx.globalAlpha = 1;
+    for (const n of ns) { const x = X(n.t); if (x < tag - 40 || n.t > pos) continue; const on = pos - n.t < Math.min(n.d, 2) ; head(x, laneY(n.srv, n.p), n.d, hue, 1, n.late, on && pos - n.t < 1.2); }
+    // what is still to come
+    const lift = g.wake !== null ? Math.sin(now / 60) * 2 : 0;
+    for (let k = 0, q = g.turn; k < 40; k++, q++) {
+      const n = note(g.v, q, g.enter), x = X(n.t); if (x > W + 20) break;
+      head(Math.max(x, g.wake !== null || n.t < pos ? px + 14 : x), laneY(g.y, n.p) + lift, n.d, hue, g.wake !== null ? .2 : .36, false, false);
+          }
+  }
+  cx.restore();
+  cx.strokeStyle = '#0f231c'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(px, 0); cx.lineTo(px, H); cx.stroke();
+}
 
-<section id="honest">
-  <div class="wrap">
-    <div class="kicker">What we won't pretend</div>
-    <h2>What the fusion costs</h2>
-    <div class="edges">
-      <div class="edge">
-        <h3>Virtual actors are not OTP.</h3>
-        <p>No selective receive, different mailbox semantics, activation latency on the first
-        call to a cold grain. Erlang veterans will find the corners where the metaphor bends —
-        fugue names the differences instead of papering over them.</p>
-      </div>
-      <div class="edge">
-        <h3>Orleans and Native AOT are still negotiating.</h3>
-        <p>Orleans leans on codegen and reflection; single-file AOT is not a settled story.
-        Fugue ships self-contained CoreCLR builds first — still one binary, still one
-        artifact — and treats AOT as a destination, not a day-one claim.</p>
-      </div>
-      <div class="edge">
-        <h3>One grain, one thread.</h3>
-        <p>Single-threaded grains delete locks, and they cap per-entity throughput. The
-        million-follower Room and the flash-sale Cart need sharding patterns — worker grains,
-        fan-out — that fugue must make conventional and generated, not clever and folkloric.</p>
-      </div>
-      <div class="edge">
-        <h3>LiveView took Phoenix years.</h3>
-        <p>Reconnect semantics, diff replay, form recovery, latency masking — these were
-        earned across releases, not designed in an afternoon. Fugue inherits the design
-        homework, not the answers, and the view-grain layer is its deepest original bet.</p>
-      </div>
-      <div class="edge">
-        <h3>Zero training corpus + a v0.6 language.</h3>
-        <p>Models write C# and Elixir fluently; they write G# barely. The language is real —
-        a compiler, a full spec, a tour small enough to hold in a context window — but it is
-        v0.6 with one primary maintainer, and no model has trained on it. The guts are C#
-        assemblies and the G# surface is deliberately thin, but day-one agent fluency is
-        lost. Stated plainly.</p>
-      </div>
-      <div class="edge">
-        <h3>Time travel has a disk bill.</h3>
-        <p>Journals grow without mercy, and “rewind anything” is a promise about retention,
-        compaction, and privacy law all at once. Erasure requests mean rewriting history —
-        so fugue ships <em>forget</em> as a first-class verb (per-user redaction across
-        journals), prices the recorder per grain type, and turns it on by default only
-        where it earns its storage.</p>
-      </div>
-      <div class="edge">
-        <h3>“Just put it in a grain” is a seduction.</h3>
-        <p>Cross-grain consistency is not transactional by default: two grains updated in one
-        gesture can land in two states. Postgres remains truth, grains remain
-        cache-with-behavior, and fugue says so on page one instead of in a postmortem.</p>
-      </div>
-    </div>
+/* ---------- Page ---------- */
+const btns = lanes.map(l => $('button', l));
+function paint() {
+  lanes.forEach((l, i) => {
+    const s = servers[i], here = voices.filter(g => g.srv === i && g.wake === null), ul = $('.who', l), key = s.up + here.map(g => g.v).join();
+    l.classList.toggle('down', !s.up); btns[i].textContent = s.up ? 'Pull the plug' : 'Start it again';
+    btns[i].setAttribute('aria-label', (s.up ? 'Pull the plug on Server ' : 'Start Server ') + s.name);
+    if (ul.dataset.key === key) return; const old = new Set((ul.dataset.key || '').replace(/^\D+/, '').split(',')); ul.dataset.key = key;
+    ul.innerHTML = here.map(g => `<li class="${VOICES[g.v].k}"${old.has(String(g.v)) ? ' style="animation:none"' : ''}>${VOICES[g.v].name}</li>`).join('') || `<li class="none">${s.up ? 'No voices' : 'Unplugged'}</li>`;
+  });
+}
+const say = t => { $('#news').textContent = t; };
+let shown = '';
+function count() {
+  const k = `${played}|${late}|${lost}`; if (k === shown) return; shown = k;
+  $('#n-played').textContent = played; $('#n-late').textContent = late; $('#n-lost').textContent = lost; $('#lostbox').classList.toggle('bad', lost > 0);
+}
+let playing = !still, seen = true, prev = 0, raf = 0, touched = false, act = 0;
+function frame(now) {
+  raf = 0; const dt = Math.min(.1, (now - prev) / 1000); prev = now;
+  if (playing && servers.some(s => s.up)) { pos += dt / STEP; run(pos + .06 / STEP); }
+  if (!touched && playing) attract();
+  draw(now); count(); if (seen) raf = requestAnimationFrame(frame);
+}
+const kick = () => { if (!raf && seen) { prev = performance.now(); raf = requestAnimationFrame(frame); } };
+// Until someone takes over, the page shows the trick by itself.
+function attract() {
+  const t = pos - act;
+  if (servers.every(s => s.up) && t > 74) { unplug(1); act = pos; }
+  else if (!servers[1].up && t > 40) { plug(1); act = pos + 40; }
+}
+const hands = () => { if (!touched) { touched = true; } };
+btns.forEach((b, i) => b.addEventListener('click', () => { hands(); servers[i].up ? unplug(i) : plug(i); if (!playing) toggle(true); }));
+const pauseB = $('#pause'), soundB = $('#sound');
+function toggle(on) { playing = on; pauseB.textContent = on ? 'Pause' : 'Play'; kick(); }
+pauseB.addEventListener('click', () => toggle(!playing));
+soundB.addEventListener('click', async () => {
+  if (!ac) wire(); sound = !sound; if (sound) { await ac.resume(); if (!playing) toggle(true); } else out.gain.value = .8;
+  if (!sound) ac.suspend();
+  soundB.textContent = sound ? 'Turn the sound off' : 'Turn the sound on'; soundB.setAttribute('aria-pressed', sound);
+});
+$$('input[name=keep]').forEach(r => r.addEventListener('change', () => {
+  hands(); keep = r.value; servers.forEach((s, i) => { if (!s.up) { s.up = true; revive(i); } }); begin(); paint();
+  say(keep === 'db' ? 'From the top. Each voice saves its place in the database after every note.' : 'From the top. Each voice now keeps its place only in its server’s memory. Pull a plug and see.');
+  if (!playing) toggle(true);
+}));
+new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) kick(); else if (raf) { cancelAnimationFrame(raf); raf = 0; } }).observe(box);
+addEventListener('resize', () => { measure(); draw(performance.now()); });
+begin(); measure(); pos = 0;
+for (let p = 0; p < 118; p += .5) { pos = p; run(p); } played = late = lost = 0; act = pos - 30; // open mid-piece
+paint(); if (still) pauseB.textContent = 'Play'; draw(performance.now()); kick();
+window.fugue = { servers, unplug, plug, get voices() { return voices; }, get pos() { return pos; }, tally: () => ({ played, late, lost }), run: n => { for (let i = 0; i < n * 4; i++) { if (servers.some(s => s.up)) pos += .25; run(pos); } draw(performance.now()); count(); } };
 
-    <p>
-      The pitch, in one sentence: <strong>every stateful thing in your product is an immortal,
-      addressable process; every user's screen is one too; the wire carries HTML diffs; the
-      cluster heals itself from one Postgres — and all of it is written in a language that
-      feels like Go and runs on the runtime your CFO already pays for.</strong>
-    </p>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div class="family">
-      <span>chord</span><span>·</span>
-      <span class="this">fugue</span><span>·</span>
-      <span>realbook</span>
-    </div>
-    <p>
-      Fugue — a concept study in the G# ecosystem: Orleans virtual actors as the unit of
-      state, LiveView-over-SignalR as the unit of interface. Code samples are faithful to
-      the shipped G# tour (v0.6). Cousins to the samen · eigen · kern · streng · taal ·
-      regel family. Independent voices, one score — and every voice immortal.
-    </p>
-  </div>
-</footer>
-
+/* ---------- The room: one room grain and two screen grains, every turn journaled ---------- */
+const journal = [
+  { who: 'Ana', do: 'time', v: '8:00' }, { who: 'Ana', do: 'say', v: 'Dinner at mine on Friday?' }, { who: 'Ben', do: 'say', v: 'Yes! I’ll bring dessert' },
+  { who: 'Ana', do: 'say', v: 'Let me check the oven timer' }, { who: 'Ben', do: 'leave' }, { who: 'Ana', do: 'time', v: '7:00' }, { who: 'Ana', do: 'say', v: 'Moved it to 7, the roast is quick' }
+];
+journal.push({ who: 'Ben', do: 'back' });
+const people = ['Ana', 'Ben'];
+// A screen is a fold over the journal, minus whatever happened while its owner was away.
+function screen(who, upto) {
+  let s = { time: '', msgs: [], on: true, frozen: null };
+  let room = { time: '', msgs: [] };
+  for (let i = 0; i < upto; i++) {
+    const e = journal[i];
+    if (e.do === 'time') room = { ...room, time: e.v }; if (e.do === 'say') room = { ...room, msgs: [...room.msgs, { who: e.who, v: e.v, i }] };
+    if (e.who === who && e.do === 'leave') s.on = false; if (e.who === who && e.do === 'back') s.on = true;
+    if (s.on) { s.time = room.time; s.msgs = room.msgs; }
+  }
+  return s;
+}
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const racks = $$('.rack').map((el, i) => ({ el, name: 'ABC'[i], up: true })), grains = [{ n: 'The room', at: 0 }, { n: 'Ana’s screen', at: 1 }, { n: 'Ben’s screen', at: 2 }];
+const phones = $$('.phone'), tape = $('#tape'), tapeout = $('#tapeout'), live = $('#live'), wireEl = $('.wire');
+let queue = [], view = null, before = {}, wires = [];
+const ready = () => grains.every(g => g.at !== null);
+function show() {
+  const upto = view === null ? journal.length : view;
+  phones.forEach(ph => {
+    const who = ph.dataset.p, s = screen(who, upto), waiting = view === null ? queue : [], was = before[who] || { time: s.time, n: s.msgs.length };
+    ph.classList.toggle('past', view !== null); ph.classList.toggle('away', !s.on); 
+    $('.st', ph).textContent = !s.on ? 'Phone in a tunnel' : view !== null ? 'Replayed' : grains[1 + people.indexOf(who)].at === null ? 'Reconnecting' : 'Connected';
+    const tm = $('.time', ph); if (tm.textContent !== s.time) { tm.textContent = s.time; if (was.time) { tm.classList.remove('fresh'); void tm.offsetWidth; tm.classList.add('fresh'); } }
+    $('.msgs', ph).innerHTML = (s.msgs.slice(-5).map((m, k, a) => `<li class="${m.who === who ? 'me' : ''}${s.msgs.length - a.length + k >= was.n ? ' fresh' : ''}">${esc(m.v)}</li>`).join('') +
+      waiting.filter(m => m.who === who).map(m => `<li class="me wait">${esc(m.v)}</li>`).join('')) || '<li class="note">Nothing yet</li>';
+    before[who] = { time: s.time, n: s.msgs.length };
+  });
+  racks.forEach((r, i) => {
+    r.el.classList.toggle('down', !r.up); const here = grains.filter(g => g.at === i).map(g => g.n);
+    $('p', r.el).textContent = r.up ? (here.join(', ') || 'Nothing here') : 'Unplugged'; const b = $('button', r.el); b.textContent = r.up ? 'Unplug' : 'Start'; b.setAttribute('aria-label', (r.up ? 'Unplug Server ' : 'Start Server ') + r.name);
+  });
+  wireEl.innerHTML = wires.map(w => `<div>${w}</div>`).join('');
+  tape.max = journal.length; if (view === null) tape.value = journal.length; live.hidden = view === null;
+  const e = journal[upto - 1], ben = screen('Ben', upto), what = !e ? 'Before anything happened.' : { say: `${e.who} wrote “${e.v}”.`, time: `${e.who} set dinner to ${e.v}.`, leave: `${e.who}’s phone lost its signal.`, back: `${e.who}’s phone came back online.` }[e.do];
+  tapeout.textContent = view === null ? 'Drag back through the recording. Both screens are rebuilt from the saved turns, as each person saw them.'
+    : `Turn ${upto} of ${journal.length}. ${what}` + (!ben.on && ben.time && ben.time !== screen('Ana', upto).time ? ` Ben’s screen still says ${ben.time}, so he was telling the truth.` : '');
+  tape.setAttribute('aria-valuetext', tapeout.textContent);
+}
+function drain() {
+  if (!ready()) return;
+  while (queue.length) { const m = queue.shift(); journal.push({ who: m.who, do: 'say', v: m.v }); const html = `<li>${esc(esc(m.v))}</li>`; wires.push(`<b>to both screens</b> +${html.replace(/</g, '&lt;')} (${new TextEncoder().encode(`<li>${esc(m.v)}</li>`).length} bytes)`); }
+  wires = wires.slice(-3); show();
+}
+phones.forEach(ph => $('form', ph).addEventListener('submit', ev => {
+  ev.preventDefault(); const f = $('input', ph), v = f.value.trim(); if (!v) return; f.value = ''; queue.push({ who: ph.dataset.p, v }); show(); setTimeout(drain, 90);
+}));
+function settle() {
+  const up = racks.map((r, i) => i).filter(i => racks[i].up); if (!up.length) return;
+  const moved = grains.filter(g => g.at === null);
+  moved.forEach(g => { g.at = up.slice().sort((a, b) => grains.filter(x => x.at === a).length - grains.filter(x => x.at === b).length)[0]; });
+  if (moved.length) wires.push(`<b>${moved.map(g => g.n).join(' and ')}</b> woke up on Server ${racks[moved[0].at].name}, loaded from turn ${journal.length}`);
+  wires = wires.slice(-3); show(); drain();
+}
+racks.forEach((r, i) => $('button', r.el).addEventListener('click', () => {
+  r.up = !r.up; if (!r.up) grains.forEach(g => { if (g.at === i) g.at = null; }); show(); setTimeout(settle, r.up ? 250 : 1600);
+}));
+tape.addEventListener('input', () => { view = +tape.value; show(); });
+live.addEventListener('click', () => { view = null; show(); tape.focus(); });
+wires.push('Only the changed HTML is sent. Say something to see it.'); show();
+})();
+</script>
 </body>
 </html>
