@@ -123,18 +123,29 @@
   /* ---- wijzer: turn the dial and the day turns with it ---- */
   const coast = $('.coast');
   if (coast) {
-    const cv = $('canvas', coast), hand = $('.hand', coast), face = $('.dial', coast), clock = $('.clock', coast), next = $('.left strong', coast), range = $('.turn input', coast), arcs = $$('.meet', coast), spent = $('.spent', coast), hh = $$('.hh', coast), mm = $$('.mm', coast), what = $$('.what', coast), orb = $('.orb', coast);
-    const MEET = [[540, 570, 'Standup'], [660, 705, 'Dentist'], [840, 900, 'Budget review'], [990, 1020, 'Call Mom'], [1080, 1140, 'Dinner with Sarah']], DAWN = 338, DUSK = 1205, SKY = [[164, 'Low tide'], [DAWN, 'Sunrise'], [388, 'Moonset'], [873, 'Low tide'], [DUSK, 'Sunset'], [1248, 'Moonrise'], [1276, 'High tide']];
-    const TIDE = cv.dataset.tide.split(' ').map(Number), tide = q => { const i = q / 30 | 0, k = q / 30 - i; return TIDE[i] * (1 - k) + TIDE[i + 1] * k; };
-    const at = m => `${m / 60 | 0}:${String(m % 60 | 0).padStart(2, '0')}`; let m = still ? 535 : 300, hold = 0, said = -1, drag = false;
+    const cv = $('canvas', coast), box = $('.dial-box', coast), clock = $('.clock', coast), next = $('.left strong', coast), range = $('.turn input', coast);
+    const MEET = [[540, 570, 'Standup'], [660, 705, 'Dentist'], [840, 900, 'Budget review'], [990, 1020, 'Call Mom'], [1080, 1140, 'Dinner with Sarah']], at = m => `${(m / 60 | 0) % 12 || 12}:${String(m % 60 | 0).padStart(2, '0')}`;
+    let m = 535, hold = 0, said = -1, drag = false, dial = null, WZ, date, SKY = [], rise = 0, high = () => 2;
     const tell = () => {
-      const q = Math.floor(m / 5) * 5; hand.style.transform = `rotate(${(m / 4 - 180).toFixed(2)}deg)`; spent.setAttribute('stroke-dasharray', `${m.toFixed(1)} 1440`); if (q === said) return; said = q; clock.textContent = at(q); range.value = q; 
-      const i = MEET.findIndex(([a, b]) => q >= a && q < b), sky = SKY.find(([t]) => q >= t - 5 && q < t + 40), then = MEET.find(([a]) => a > q); arcs.forEach((a, k) => a.classList.toggle('now', k === i));
-      next.textContent = i >= 0 ? `${MEET[i][2]}, until ${at(MEET[i][1])}` : sky ? `${sky[1]}, ${at(sky[0])}` : then ? `Yours until ${at(then[0])}: ${then[2]}` : 'Nothing left to owe today';
-      const free = (a, z) => Math.max(0, z - a - MEET.reduce((s, [x, y]) => s + Math.max(0, Math.min(y, z) - Math.max(x, a)), 0)), lit = free(Math.max(q, DAWN), DUSK), left = lit || free(q, 1440), of = !lit ? 'of evening, still yours' : q < DAWN ? 'of light ahead, yours' : 'of light, still yours';
-      for (const k of [0, 1]) { hh[k].textContent = left / 60 | 0; mm[k].textContent = String(left % 60).padStart(2, '0'); what[k].textContent = of; }
-      const up = q >= DAWN && q < DUSK; orb.setAttribute('fill', up ? '#fffbe6' : '#141b46'); orb.setAttribute('stroke', up ? '#ffb300' : '#ffdf8a'); range.setAttribute('aria-valuetext', `${at(q)}, ${left / 60 | 0} h ${left % 60} min ${of}`);
+      if (dial && !drag) dial.setTime(m / 60); const q = Math.floor(m / 5) * 5; if (q === said) return; said = q; clock.textContent = at(q); range.value = q;
+      const now = MEET.find(([a, b]) => q >= a && q < b), sky = SKY.find(([t]) => q >= t - 5 && q < t + 40), then = MEET.find(([a]) => a > q);
+      next.textContent = now ? `${now[2]}, until ${at(now[1])}` : sky ? `${sky[1]}, ${at(sky[0])}` : then ? `Yours until ${at(then[0])}: ${then[2]}` : 'Nothing left to owe today';
+      range.setAttribute('aria-valuetext', dial ? `${at(q)}, ${WZ.t.dur(dial.r.left).map(Number).join(' h ')} min ${dial.r.say}` : at(q));
     };
+    /* the dial is wijzer's own code: load it when the coast comes near, and keep the still if it can't */
+    const add = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+    new IntersectionObserver(async ([e], o) => {
+      if (!e.isIntersecting) return; o.disconnect();
+      try {
+        for (const f of ['sky', 'places', 'dial']) await add(`wijzer/src/${f}.js`);
+        WZ = window.WZ; date = WZ.sky.day([2026, 7, 30], WZ.places.newport); const min = h => Math.round(h * 60);
+        SKY = [[min(date.sun.rise), 'Sunrise'], [min(date.sun.set), 'Sunset'], ...date.moon.x.map(x => [min(x.h), x.up ? 'Moonrise' : 'Moonset']), ...date.tides.map(x => [min(x.h), x.high ? 'High tide' : 'Low tide'])];
+        high = q => WZ.sky.tideAt(date.at(q / 60), date.place);
+        dial = new WZ.Dial(box, { drag: 1, label: 'The wijzer dial for Thursday, July 30, 2026 in Newport' }).setDay(date, MEET.map(([a, b, t]) => ({ t, s: a / 60, e: b / 60 })));
+        dial.on('grab', () => { drag = true; hold = 3; }).on('time', h => { m = h * 60; hold = 3; tell(); if (still) draw(4); }).on('drop', () => { drag = false; });
+        box.addEventListener('keyup', () => { drag = false; }); said = -1; tell();
+      } catch (err) { console.warn('wijzer dial', err); }
+    }, { rootMargin: '1200px' }).observe(coast);
     const gl = cv.getContext('webgl', { antialias: false }); let draw = () => {};
     if (gl) {
       const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }, pr = gl.createProgram();
@@ -167,11 +178,9 @@
       const [ur, ut, uh, uz] = ['r', 't', 'h', 'hz'].map(n => gl.getUniformLocation(pr, n));
       let sharp = 1, slow = 0, last = 0;
       draw = t => { const now = performance.now(), gap = now - last; last = now; if (gap < 250) { slow += gap > 23 ? 1 : slow > 0 ? -.5 : 0; if (slow > 12 && sharp > .4) { sharp *= .8; slow = 0; } } /* a slow machine gets a softer picture, not a slower one */
-        const s = Math.min(devicePixelRatio || 1, 1.5, 1300 / coast.clientWidth) * sharp, w = Math.round(coast.clientWidth * s), h = Math.round(coast.clientHeight * s); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } gl.uniform2f(ur, w, h); gl.uniform1f(ut, t); gl.uniform1f(uh, m / 60); gl.uniform1f(uz, .4 + tide(m) * .011); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+        const s = Math.min(devicePixelRatio || 1, 1.5, 1300 / coast.clientWidth) * sharp, w = Math.round(coast.clientWidth * s), h = Math.round(coast.clientHeight * s); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } gl.uniform2f(ur, w, h); gl.uniform1f(ut, t); gl.uniform1f(uh, m / 60); gl.uniform1f(uz, .4 + high(m) * .011); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     } else cv.remove();
     const set = v => { m = (v % 1440 + 1440) % 1440; hold = 3; tell(); if (still) draw(4); };
-    const point = e => { const b = face.getBoundingClientRect(); set((Math.atan2(e.clientX - b.left - b.width / 2, b.top + b.height / 2 - e.clientY) / 6.28319 + 1.5) % 1 * 1440); };
-    face.addEventListener('pointerdown', e => { drag = true; face.setPointerCapture(e.pointerId); point(e); }); face.addEventListener('pointermove', e => { if (drag) point(e); }); for (const n of ['pointerup', 'pointercancel']) face.addEventListener(n, () => { drag = false; });
     range.addEventListener('input', () => set(+range.value));
     run(coast, (t, dt) => { if (hold > 0) { if (!drag) hold -= dt; } else if (!still) m = (m + dt * 34) % 1440; tell(); draw(t + 4); });
     if (still) addEventListener('resize', () => draw(4));
