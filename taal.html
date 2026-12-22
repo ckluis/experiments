@@ -40,7 +40,7 @@ h1,h2{font-weight:900;letter-spacing:-.045em;line-height:.93;text-wrap:balance}
 #left{background:var(--pink)}#right{background:var(--cyan);grid-template-rows:auto auto minmax(0,1fr)}
 .top{padding:6px var(--pad);font-weight:700;font-size:17px;display:flex}.top a{text-decoration:none;padding:9px 0}.top a:hover{text-decoration:underline}
 #right .top{justify-content:flex-end}
-h1{display:contents}h1 span{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .big{font-weight:900;letter-spacing:-.05em;line-height:.93;font-size:clamp(40px,min(6.4vw,11.5vh),118px);padding:.6vh var(--pad) 1.8vh;white-space:nowrap}
 #left .big{text-align:right;padding-right:.16em}#right .big{padding-left:.16em}
 .ed{position:relative;min-height:0;border-top:2px solid var(--ink)}
@@ -89,8 +89,8 @@ h2{font-size:clamp(38px,4.9vw,88px)}
 <body>
 <main>
 <div class="pair" id="pair">
-  <h1><span class="half" id="left"><span class="top"><a href="index.html">← All experiments</a></span><span class="big">Say it in Taal.</span>
-    <span class="ed"><pre id="shade" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Taal code you can edit">resource Invoice {
+  <div class="half" id="left"><nav class="top" aria-label="Site"><a href="index.html">← All experiments</a></nav><h1 class="big">Say it in Taal.<span class="sr"> Check it in Go.</span></h1>
+    <div class="ed"><pre id="shade" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Taal code you can edit">resource Invoice {
   field id Uuid @primary
   field total Money @min(1)
   field paid Money = 0
@@ -123,10 +123,10 @@ h2{font-size:clamp(38px,4.9vw,88px)}
 
   derive api.rest
   derive migration
-}</textarea></span>
-    <span class="foot"><span id="msg" role="status"></span><button type="button" class="go" id="fix" hidden></button><button type="button" class="soft" data-try="state">Add a state</button><button type="button" class="soft" data-try="part">Allow part payments</button><button type="button" class="soft" data-try="back" hidden>Start over</button></span></span>
-  <span class="half" id="right"><span class="top"><a href="#spec">Taal, the spec</a></span><span class="big">Check it in Go.</span>
-    <span id="out" tabindex="0" role="region" aria-label="The Go that came out"><noscript>Turn on JavaScript and the compiler on this page will write the Go here.</noscript></span></span></h1>
+}</textarea></div>
+    <div class="foot"><span id="msg" role="status"></span><button type="button" class="go" id="fix" hidden></button><button type="button" class="soft" data-try="state">Add a state</button><button type="button" class="soft" data-try="part">Allow part payments</button><button type="button" class="soft" data-try="back" hidden>Start over</button></div></div>
+  <div class="half" id="right"><div class="top"><a href="#spec">Taal, the spec</a></div><p class="big" aria-hidden="true">Check it in Go.</p>
+    <div id="out" tabindex="0" role="region" aria-label="The Go that came out"><noscript>Turn on JavaScript and the compiler on this page will write the Go here.</noscript></div></div>
   <svg id="threads" aria-hidden="true"></svg>
 </div>
 
@@ -407,8 +407,8 @@ function pick(o, from) { // light up one thing on both sides and join them with 
   const all = [...out.querySelectorAll("[data-o]")].filter(s => { const [a, b] = s.dataset.o.split(",").map(Number); return a >= o[0] && b <= o[1]; }); for (const s of all) s.classList.add("on");
   const box = out.getBoundingClientRect(), seen = s => { const r = s.getBoundingClientRect(); return r.top > box.top + 34 && r.bottom < box.bottom && r.left < box.right; };
   if (from === "left" && all.length && !all.some(seen)) out.scrollTop += all[0].getBoundingClientRect().top - box.top - box.height * .35;
-  const p = pair.getBoundingClientRect(), a = spot(o[0]), text = src.value.slice(...o).split("\n")[0], x1 = Math.min(a.x + text.length * cell(), src.getBoundingClientRect().right - p.left - 4); if (!a.in || innerWidth <= 860) return;
-  for (const s of all.filter(seen).slice(0, 14)) { const r = s.getBoundingClientRect(), x2 = r.left - p.left - 3, y1 = a.y + a.h / 2, y2 = r.top - p.top + r.height / 2, q = document.createElementNS("http://www.w3.org/2000/svg", "path"), m = (x2 - x1) * .5; q.setAttribute("d", `M${x1 + 3} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`); $("threads").append(q); if (!still.matches) { const l = q.getTotalLength(); q.animate([{ strokeDasharray: l, strokeDashoffset: l }, { strokeDasharray: l, strokeDashoffset: 0 }], { duration: 320, easing: "ease-out" }); } }
+  const p = pair.getBoundingClientRect(), a = spot(o[0]), eol = (src.value + "\n").indexOf("\n", o[0]), x1 = Math.min(a.x + (eol - o[0]) * cell() + 4, src.getBoundingClientRect().right - p.left - 4); if (!a.in || innerWidth <= 860) return;
+  for (const s of all.filter(seen).slice(0, 14)) { const r = s.getBoundingClientRect(), row = s.closest("div"), x2 = row.getBoundingClientRect().left - p.left + row.textContent.match(/^\t*/)[0].length * 4 * cell() - 5, y1 = a.y + a.h / 2, y2 = r.top - p.top + r.height / 2, q = document.createElementNS("http://www.w3.org/2000/svg", "path"), m = (x2 - x1) * .5; q.setAttribute("d", `M${x1 + 3} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`); $("threads").append(q); if (!still.matches) { const l = q.getTotalLength(); q.animate([{ strokeDasharray: l, strokeDashoffset: l }, { strokeDasharray: l, strokeDashoffset: 0 }], { duration: 320, easing: "ease-out" }); } }
 }
 function thingAt(at) { let best = null; for (const s of out.querySelectorAll("[data-o]")) { const [a, b] = s.dataset.o.split(",").map(Number); if (a <= at && at <= b && (!best || b - a < best[1] - best[0])) best = [a, b]; } return best; }
 function build(fly) {
