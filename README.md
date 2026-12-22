@@ -22,13 +22,15 @@ groups/<group>/<item>/preview.*    the drawing beside the entry (or "preview": "
 ```
 
 ```sh
-node build/build.mjs          # writes index.html, registry.json, this table and the social-card counts
+node build/build.mjs          # writes index.html, registry.json, this table and the social card's source
 node build/build.mjs --check  # exits 1 if anything is stale
 ```
 
 To add an experiment, add a folder with an `item.json` and a `preview.png`, then run the build.
-The design lives in `build/index.template.html`. The large projects at the top come from
-`build/featured.json`, with their screenshots in `previews/featured/`. Statuses: `shipped`, `spec`, `concept`,
+Each group is drawn in a setting of its own: rock layers, a De Stijl house, a metro map, a vending machine,
+pixel campfires, bending stripes, and a 3D stage. `build/worlds.mjs` draws them, `site/index.css` styles them and
+`site/index.js` makes them move. The page around them is `build/index.template.html`. A new experiment appears in its
+group's setting by itself, using its preview until it gets a drawing there. Statuses: `shipped`, `spec`, `concept`,
 `preview`, `case-study`, `local`, `archived`. `registry.json` is the machine-readable list of every
 folder and its metadata — don't edit it by hand.
 
