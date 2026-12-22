@@ -132,7 +132,7 @@
   var crown = $('crown'), ahead = 0, touched = 0, cy = null;
   function turn(dh) { ahead = Math.max(NOW * -1, Math.min(23.99 - NOW, ahead + dh)); touched = performance.now(); crownShow(); }
   function crownShow() {
-    var h = NOW + ahead; wrist.setTime(h); crown.firstElementChild.style.setProperty('--t', (ahead * 9 % 5) + 'px');
+    var h = NOW + ahead; wrist.setTime(h); crown.firstElementChild.style.setProperty('--t', (ahead * 9 % 3) + 'px');
     crown.setAttribute('aria-valuenow', Math.round(h * 60)); crown.setAttribute('aria-valuetext', t.ampm(h));
     var n = wrist.ev.filter(function (e) { return e.e > h; })[0], out = $('next');
     out.textContent = !n ? (h < 20.8 ? 'Moon up at 8:48' : 'Nothing else today') : (n.s > h ? t.clock(n.s) : 'Now') + ' ' + n.t;
