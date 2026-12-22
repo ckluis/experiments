@@ -22,44 +22,14 @@
   }));
   $$('[data-live]').forEach(e => watch.observe(e)); const map = $('.map svg'); if (map) { map.pauseAnimations(); watch.observe(map); }
 
-  /* ---- kern: a shell that never stops growing ---- */
-  const shell = $('[data-run=shell]');
-  if (shell && !still) {
-    const ps = $$('text', shell);
-    run(shell, t => { const f = t * .9 % 1; ps.forEach((p, i) => { const k = i + f, a = k * .33 - t * .1, r = 9 * Math.exp(.0445 * k); p.setAttribute('transform', `translate(${(200 + Math.cos(a) * r).toFixed(1)} ${(156 + Math.sin(a) * r).toFixed(1)}) rotate(${(a * 57.3 + 180).toFixed(1)}) scale(${((10 + r * .62) / +p.getAttribute('font-size')).toFixed(3)})`); p.style.opacity = clamp(Math.min(k / 4, (64 - k) / 5)).toFixed(2); }); });
-  }
-
-  /* ---- eigen: a crystal that turns ---- */
-  const gem = $('[data-run=gem] .gem');
-  if (gem && !still) {
-    const V = [[0, 1.38, 0], [0, -1.38, 0]], F = [];
-    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; V.push([Math.cos(a), .52, Math.sin(a)]); } for (let i = 0; i < 6; i++) { const a = (i + .5) * Math.PI / 3; V.push([Math.cos(a) * .8, -.78, Math.sin(a) * .8]); }
-    for (let i = 0; i < 6; i++) { const n = (i + 1) % 6; F.push([0, 2 + i, 2 + n], [2 + i, 8 + i, 2 + n], [2 + n, 8 + i, 8 + n], [1, 8 + n, 8 + i]); }
-    gem.replaceChildren(); const poly = F.map(() => el('polygon', {}, gem)), L = [-.45, .7, -.56];
-    run(gem.ownerSVGElement, t => {
-      const a = t * .5, c = Math.cos(a), s = Math.sin(a), tilt = .22 + Math.sin(t * .4) * .1, ct = Math.cos(tilt), st = Math.sin(tilt);
-      const P = V.map(([x, y, z]) => { const X = x * c - z * s, Z = x * s + z * c; return [X, y * ct - Z * st, y * st + Z * ct]; });
-      F.forEach((f, i) => {
-        const [A, B, C] = f.map(k => P[k]), u = B.map((v, k) => v - A[k]), w = C.map((v, k) => v - A[k]); let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l = Math.hypot(...n); n = n.map(v => v / l);
-        if (n[0] * (A[0] + B[0] + C[0]) + n[1] * (A[1] + B[1] + C[1]) + n[2] * (A[2] + B[2] + C[2]) < 0) n = n.map(v => -v);
-        const p = poly[i]; if (n[2] >= 0) { p.style.display = 'none'; return; } p.style.display = '';
-        const g = clamp(n[0] * L[0] + n[1] * L[1] + n[2] * L[2]), h = g ** 6, col = [mix(34, 150, g) + h * 90, mix(104, 226, g) + h * 28, mix(112, 218, g) + h * 34].map(v => Math.min(255, v | 0));
-        p.setAttribute('points', f.map(k => `${(190 + P[k][0] * 96).toFixed(1)},${(151 - P[k][1] * 98).toFixed(1)}`).join(' ')); const fill = `rgb(${col})`; p.setAttribute('fill', fill); p.setAttribute('stroke', fill);
-      });
-    });
-  }
-
-  /* ---- taal: a process dies, its supervisor starts it again ---- */
-  const tree = $('[data-run=tree]');
-  if (tree && !still) {
-    const by = (tag, n) => $(`${tag}[data-n="${n}"]`, tree), leaves = $$('[data-leaf]', tree), paths = $$('path', tree), fill = $('.fill', tree), any = a => a[Math.random() * a.length | 0];
-    const msgs = Array.from({ length: 7 }, () => ({ c: el('circle', { class: 'msg', r: 5 }, fill), k: Math.random(), up: false, p: any(paths) })); let next = 1.5, ill = null;
-    run(tree, (t, dt) => {
-      for (const m of msgs) { m.k += dt * 1.5; if (m.k >= 1) { m.k = 0; m.up = Math.random() < .35; m.p = any(paths); } const p = m.p.getPointAtLength((m.up ? 1 - m.k : m.k) * m.p.getTotalLength()); m.c.setAttribute('cx', p.x); m.c.setAttribute('cy', p.y); m.c.style.opacity = m.p.classList.contains('dead') ? 0 : 1; }
-      if (t < next) return;
-      if (!ill) { ill = any(leaves); ill.classList.add('sick'); next = t + .5; }
-      else if (!ill.classList.contains('dead')) { ill.classList.add('dead'); by('path', ill.dataset.n).classList.add('dead'); next = t + .9; }
-      else { ill.classList.remove('dead', 'sick'); by('path', ill.dataset.n).classList.remove('dead'); ill = null; next = t + 1.1; }
+  /* ---- eigen: the signal goes, the work doesn't ---- */
+  const flight = $('[data-run=flight]');
+  if (flight && !still) {
+    const arc = $('.arc', flight), L = arc.getTotalLength(), plane = $('.plane', flight), sig = $('.sig', flight), jobs = $$('.jobs>g', flight), ease = k => k * k * (3 - 2 * k);
+    run(flight, t => {
+      const c = (t + 2.6) % 10, k = ease(clamp(c / 6)), p = arc.getPointAtLength(k * L), q = arc.getPointAtLength(Math.min(L, k * L + 1)), o = arc.getPointAtLength(Math.max(0, k * L - 1)), up = c > .7 && c < 5.6;
+      plane.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(Math.atan2(q.y - o.y, q.x - o.x) * 57.3).toFixed(1)})`); plane.style.opacity = clamp((9.9 - c) * 3); sig.setAttribute('fill', up ? '#dd3418' : '#1f9d4d');
+      jobs.forEach((g, i) => { const born = clamp((c - 1.2 - i * 1.2) * 4), go = ease(clamp((c - 6.1 - i * .35) / .7)); g.style.opacity = Math.min(born, clamp((9.9 - c) * 3)); g.setAttribute('transform', `translate(${(30 + go * 208).toFixed(1)} ${(+g.dataset.y - Math.sin(go * Math.PI) * 26).toFixed(1)})`); });
     });
   }
 

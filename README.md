@@ -41,10 +41,10 @@ folder and its metadata — don't edit it by hand.
 | Type | Project | Stack | Status | Links |
 |---|---|---|---|---|
 | Foundations | **regel** — code as governed Postgres rows | Go · TypeScript · Postgres | Shipped | [live](https://ckluis.github.io/regel/) · [code](https://github.com/ckluis/regel) |
-| Foundations | **kern** — a homoiconic SaaS substrate | Lisp · Postgres | Spec | [read the spec](kern.html) |
-| Foundations | **eigen** — local-first hypermedia in one Rust binary | Rust · Postgres | Spec | [read the spec](eigen.html) |
-| Foundations | **taal** — the BEAM, built on Go | Go · Actor model | Spec | [read the spec](taal.html) |
-| Foundations | **streng** — a closed-world TypeScript | TypeScript · Native compiler | Spec | [read the spec](streng.html) |
+| Foundations | **kern** — this app is a table | Lisp · Postgres | Spec | [read the spec](kern.html) |
+| Foundations | **eigen** — lose the signal, keep the work | Rust · Postgres | Spec | [read the spec](eigen.html) |
+| Foundations | **taal** — say it in Taal, check it in Go | Go · Actor model | Spec | [read the spec](taal.html) |
+| Foundations | **streng** — nothing gets in that you didn't ship | TypeScript · Native compiler | Spec | [read the spec](streng.html) |
 | Platforms & frameworks | **samen** — a B2B SaaS that starts in year two | Elixir · Ash · Phoenix LiveView · Oban · Postgres | Shipped | [live](https://ckluis.github.io/samen/) · [code](https://github.com/ckluis/samen) |
 | Platforms & frameworks | **Binnenkern** — define an action once, get the button, API, Help and agent tool | Go · PostgreSQL · HTML components · MCP | Preview | [live](https://ckluis.github.io/binnenkern/) · [code](https://github.com/ckluis/binnenkern) |
 | Platforms & frameworks | **Binnenkern ERP** — from won deal to paid invoice, built to push Binnenkern | Go · Binnenkern · PostgreSQL | Preview | [live](https://ckluis.github.io/binnenkern-erp/) · [code](https://github.com/ckluis/binnenkern-erp) |

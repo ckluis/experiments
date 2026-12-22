@@ -2,9 +2,9 @@
   "name": "kern",
   "order": 20,
   "status": "spec",
-  "line": "a homoiconic SaaS substrate",
-  "question": "What if every view, workflow and policy — even an agent's patch — were a versioned row?",
-  "body": "A homoiconic SaaS substrate in Lisp — every view, workflow, policy, and even agent-written patch is a versioned row, evaluated by a tiny kernel.",
+  "line": "this app is a table",
+  "question": "What if a whole app were rows in a table, and you could edit any of them?",
+  "body": "An app that is nothing but rows in a table. Edit a row and it changes. Break one and it is refused. A design for software that people and agents can change safely.",
   "stack": [
     "Lisp",
     "Postgres"
@@ -15,5 +15,5 @@
       "href": "kern.html"
     }
   ],
-  "alt": "kern — a homoiconic SaaS substrate"
+  "alt": "kern — this app is a table"
 }
