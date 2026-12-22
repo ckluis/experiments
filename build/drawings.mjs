@@ -4,6 +4,8 @@
 //   data-live            motion pauses while the drawing is off screen
 //   data-beats="3"       life.js counts data-s 0, 1, 2 and round again, every data-ms; life.css draws each state
 
+import { readFileSync } from 'node:fs';
+
 const r1 = n => Math.round(n * 10) / 10;
 const list = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
 const beats = (n, ms, from = 0) => `data-live data-beats="${n}" data-ms="${ms}" data-s="${from}"`;
@@ -119,37 +121,21 @@ export const tiles = rng => {
 };
 
 /* wijzer: a day on the coast at 41.49° N, 71.31° W. Times and sky are the ones wijzer's own page computed. */
-/* wijzer: Thursday 30 July 2026 in Newport, Rhode Island. The hours and the half-hourly tide are what wijzer/src/sky.js computes. */
-export const DAY = {
-  sun: [5.636, 20.08], civil: [5.112, 20.602], naut: [4.461, 21.249], astro: [3.734, 21.972], moon: [20.807, 30.46],
-  meetings: [[9, 9.5], [11, 11.75], [14, 15], [16.5, 17], [18, 19]], turns: [[2.739, 0], [9.041, 1], [14.563, 0], [21.266, 1]],
-  tide: [1.55, 1.1, .73, .47, .3, .23, .23, .3, .43, .64, .92, 1.26, 1.65, 2.07, 2.48, 2.86, 3.16, 3.37, 3.44, 3.39, 3.2, 2.9, 2.5, 2.05, 1.58, 1.14, .77, .5, .33, .28, .31, .41, .58, .81, 1.09, 1.44, 1.83, 2.25, 2.67, 3.07, 3.42, 3.67, 3.81, 3.81, 3.68, 3.42, 3.05, 2.59, 2.1],
-};
-/* One turn is one day with noon at the top, so the hand points at the sun. */
-export const dial = () => {
-  const P = (h, r) => { const a = (h - 12) * 15 * Math.PI / 180; return `${r1(500 + Math.sin(a) * r)} ${r1(500 - Math.cos(a) * r)}`; };
-  const arc = (a, b, r, attr) => `<path d="M${P(a, r)}A${r} ${r} 0 ${b - a > 12 ? 1 : 0} 1 ${P(b, r)}" fill="none" ${attr}/>`;
-  const cap = ([a, b]) => `M${P(a, 306)}A306 306 0 1 1 ${P(b, 306)}Z`, sea = v => 415 + (v - .2) / 3.63 * 72, at = h => { const i = Math.floor(h * 2), k = h * 2 - i; return DAY.tide[i] * (1 - k) + (DAY.tide[i + 1] ?? DAY.tide[i]) * k; };
-  const xy = (h, r) => `cx="${P(h, r).replace(' ', '" cy="')}"`, water = Array.from({ length: 97 }, (_, i) => P(i / 4, sea(at(i / 4)))).join('L'), shore = Array.from({ length: 97 }, (_, i) => P(24 - i / 4, 408)).join('L');
-  const say = k => `<g clip-path="url(#wz-${k})" fill="${k === 'day' ? '#06213a' : '#fff'}"><text x="500" y="520" font-size="112" font-weight="700" letter-spacing="-4"><tspan class="hh">7</tspan><tspan font-size="58"> h </tspan><tspan class="mm">25</tspan><tspan font-size="58"> m</tspan></text><text class="what" x="500" y="572" font-size="33" font-weight="500">of light, still yours</text></g>`;
-  return `<svg class="dial" viewBox="0 0 1000 1000" role="img" aria-label="A 24-hour dial with noon at the top. The hand points at the sun, a straight horizon joins sunrise to sunset, gold is daylight nobody has booked, red is meetings, and the tide runs round the outside."><defs><linearGradient id="wz-sky" gradientUnits="userSpaceOnUse" x1="500" x2="500" y1="190" y2="594"><stop stop-color="#58b1e4"/><stop offset=".55" stop-color="#a5dbf0"/><stop offset=".86" stop-color="#ffe7b4"/><stop offset="1" stop-color="#ffcf87"/></linearGradient><clipPath id="wz-day"><path d="${cap(DAY.sun)}"/></clipPath><clipPath id="wz-night"><path d="M194 500a306 306 0 1 1 612 0a306 306 0 1 1 -612 0Z${cap(DAY.sun)}" clip-rule="evenodd"/></clipPath></defs>
-  <circle cx="500" cy="500" r="496" fill="#070a17"/><path d="M${water}L${shore}Z" fill="#38a3e0"/>${DAY.turns.map(([h, high]) => `<circle ${xy(h, sea(at(h)))} r="${high ? 7 : 9}" ${high ? 'fill="#d5f0ff"' : 'fill="#070a17" stroke="#d5f0ff" stroke-width="3.500"'}/>`).join('')}
-  <circle cx="500" cy="500" r="306" fill="#0b1238"/><path d="${cap(DAY.astro)}" fill="#1d2560"/><path d="${cap(DAY.naut)}" fill="#4a4089"/><path d="${cap(DAY.civil)}" fill="#b9627f"/><path d="${cap(DAY.sun)}" fill="url(#wz-sky)"/>
-  ${arc(...DAY.moon, 322, 'stroke="#dfe6f5" stroke-width="9"')}<circle ${xy(DAY.moon[0], 322)} r="16" fill="#fffdf4" stroke="#070a17" stroke-width="5"/>
-  ${list(24, i => { const big = i % 6 === 0, c = i > DAY.sun[0] && i < DAY.sun[1] ? '#06213a' : '#fff', [x, y] = P(i, 274).split(' '); return i % 3 ? `<path d="M${P(i, 291)}L${P(i, 302)}" stroke="${c}" stroke-width="3" opacity=".6"/>` : `<text x="${x}" y="${r1(+y + (big ? 11 : 8))}" font-size="${big ? 34 : 25}" font-weight="${big ? 700 : 500}" text-anchor="middle" fill="${c}">${i || 24}</text>`; })}
-  <circle cx="500" cy="500" r="366" fill="none" stroke="#1a2036" stroke-width="52"/>${arc(...DAY.sun, 366, 'stroke="#ffc62e" stroke-width="52"')}<circle class="spent" cx="500" cy="500" r="366" pathLength="1440" transform="rotate(90 500 500)" fill="none" stroke="#1a2036" stroke-opacity=".8" stroke-width="52" stroke-dasharray="535 1440"/>
-  ${DAY.meetings.map(([a, b]) => arc(a, b, 366, 'stroke="#070a17" stroke-width="54"') + arc(a + .03, b - .03, 366, 'class="meet" stroke="#a52a1c" stroke-width="52"')).join('')}
-  <g text-anchor="middle">${say('night')}${say('day')}</g>
-  <g class="hand" style="transform:rotate(-46.250deg)"><path d="M500 268V104" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="500" cy="268" r="40" fill="#fff3c4" opacity=".4"/><circle class="orb" cx="500" cy="268" r="25" fill="#fffbe6" stroke="#ffb300" stroke-width="7"/></g></svg>`;
-};
-export const day = say => `<canvas data-tide="${DAY.tide.join(' ')}" aria-hidden="true"></canvas>
+/* wijzer: the page's own dial, running the page's own code (wijzer/src), over a coast drawn by life.js. Its styles are the
+   part of wijzer/style.css between the two comments that start "the dial", so a new face there is a new face here. */
+const sheet = readFileSync(new URL('../wijzer/style.css', import.meta.url), 'utf8'), from = sheet.indexOf('/* the dial.'), face = sheet.slice(from, sheet.indexOf('\n/* ', from + 12)).replace(/\/\*[^]*?\*\//g, '').trim();
+if (from < 0 || !face.includes('.l-hand')) throw new Error('wijzer/style.css: the dial\'s styles are not where the front page looks for them');
+export const day = say => `<style>.face{${face}}</style><canvas aria-hidden="true"></canvas>
   <div class="w"><div class="say">${say}</div>
-    <div class="face">${dial()}</div>
+    <div class="face"><div class="dial-box big-dial"><img src="wijzer/dial.svg" alt="The wijzer dial at 8:55 in the morning: 7 hours 25 minutes of daylight still free." width="1000" height="1000" loading="lazy"></div></div>
     <div class="told"><b class="clock">8:55</b><p class="left"><strong>Yours until 9:00: Standup</strong></p>
       <label class="turn"><span class="vh">Turn the day</span><input type="range" min="0" max="1439" step="5" value="535" aria-valuetext="8:55"></label></div></div>`;
 
-/* Overlook: one working day of ten agents, 960 messages, seven of them a question for you. The titles are from its demo. */
-const ASKS = [['Quill', 'Approve hero copy v3'], ['Sable', 'Allow a 24-hour TTL on contacts staging'], ['Ledger', 'Lock the Team tier: $24 or $29?'], ['Relay', 'Sign the Bramble renewal'], ['Forge', 'Promote preview to production'], ['Scout', 'Add Dana to #launch-ops'], ['Harbor', 'Quarantine 2 flaky tests']];
-export const calm = say => `<div class="hush"><img class="still" src="previews/featured/overlook.webp" alt="Overlook’s columns, with three decisions waiting" loading="lazy" width="1200" height="750"><canvas aria-hidden="true"></canvas>
-  <div class="say">${say}</div><p class="tally" aria-hidden="true"><b>960</b><span>messages in one working day</span></p>
-  <ul class="asks" aria-label="Needs you">${ASKS.map(([who, t]) => `<li><i aria-hidden="true"></i><span><b>${who}</b>${t}</span><button type="button" aria-label="Decide: ${t}">Decide</button></li>`).join('')}</ul></div>`;
+/* Overlook: one working day in the valley. 960 messages burn the way chat lights them, then only the seven that need you.
+   previews/overlook holds the valley from overlook/src/valley.js, seen by night, lit by fires and at dawn, and day.json has where each message stands.
+   The seven are in the order day.json lists them; the last word is where the sign sits from its fire. */
+const ASKS = [['Forge', 'Promote preview to production', 'left'], ['Quill', 'Approve hero copy v3', 'left'], ['Sable', 'Allow a 24-hour TTL on contacts', 'up'], ['Scout', 'Add Dana to #launch-ops', 'right'], ['Harbor', 'Quarantine 2 flaky tests', 'right'], ['Ledger', 'Lock the Team tier: $24 or $29?', 'up'], ['Relay', 'Sign the Bramble renewal', 'left']];
+const plate = (n, alt) => `<picture class="${n}"><source media="(max-aspect-ratio:4/5)" srcset="previews/overlook/tall-${n}.webp"><img src="previews/overlook/wide-${n}.webp" alt="${alt}" loading="lazy" width="1920" height="1200"></picture>`;
+export const calm = say => `<div class="hush">${plate('night', 'A valley at night, with rivers running past small towns to the sea')}${plate('fires', '')}${plate('dawn', '')}<canvas aria-hidden="true"></canvas>
+  <div class="say">${say}</div><p class="tally" aria-hidden="true"><b>960</b><span>messages today, every one lit like a fire</span></p>
+  <ul class="asks" aria-label="Needs you">${ASKS.map(([who, t, at]) => `<li data-at="${at}"><span><b>${who}</b>${t}</span><button type="button" aria-label="Decide: ${t}">Decide</button></li>`).join('')}</ul></div>`;

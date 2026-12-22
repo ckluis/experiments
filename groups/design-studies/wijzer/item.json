@@ -4,7 +4,7 @@
   "status": "concept",
   "line": "an open letter to Apple",
   "question": "How much of today is still yours?",
-  "body": "A watch face with noon at the top, so the hand points at the sun. A straight horizon joins sunrise to sunset, gold is daylight nobody has booked, red is meetings, and the tide runs round the outside. Sun, moon and tides are computed in the browser and checked against the US Naval Observatory and NOAA. An open letter to Apple, because watchOS does not open the face.",
+  "body": "A watch face with noon at the top, so the sun goes round with the real one. A straight horizon joins sunrise to sunset, gold is daylight nobody has booked, red is meetings, and the tide runs round the outside. Sun, moon and tides are computed in the browser and checked against the US Naval Observatory and NOAA. An open letter to Apple, because watchOS does not open the face.",
   "stack": [
     "SVG",
     "Checked against NOAA",

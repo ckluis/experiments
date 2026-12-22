@@ -123,18 +123,29 @@
   /* ---- wijzer: turn the dial and the day turns with it ---- */
   const coast = $('.coast');
   if (coast) {
-    const cv = $('canvas', coast), hand = $('.hand', coast), face = $('.dial', coast), clock = $('.clock', coast), next = $('.left strong', coast), range = $('.turn input', coast), arcs = $$('.meet', coast), spent = $('.spent', coast), hh = $$('.hh', coast), mm = $$('.mm', coast), what = $$('.what', coast), orb = $('.orb', coast);
-    const MEET = [[540, 570, 'Standup'], [660, 705, 'Dentist'], [840, 900, 'Budget review'], [990, 1020, 'Call Mom'], [1080, 1140, 'Dinner with Sarah']], DAWN = 338, DUSK = 1205, SKY = [[164, 'Low tide'], [DAWN, 'Sunrise'], [388, 'Moonset'], [873, 'Low tide'], [DUSK, 'Sunset'], [1248, 'Moonrise'], [1276, 'High tide']];
-    const TIDE = cv.dataset.tide.split(' ').map(Number), tide = q => { const i = q / 30 | 0, k = q / 30 - i; return TIDE[i] * (1 - k) + TIDE[i + 1] * k; };
-    const at = m => `${m / 60 | 0}:${String(m % 60 | 0).padStart(2, '0')}`; let m = still ? 535 : 300, hold = 0, said = -1, drag = false;
+    const cv = $('canvas', coast), box = $('.dial-box', coast), clock = $('.clock', coast), next = $('.left strong', coast), range = $('.turn input', coast);
+    const MEET = [[540, 570, 'Standup'], [660, 705, 'Dentist'], [840, 900, 'Budget review'], [990, 1020, 'Call Mom'], [1080, 1140, 'Dinner with Sarah']], at = m => `${(m / 60 | 0) % 12 || 12}:${String(m % 60 | 0).padStart(2, '0')}`;
+    let m = 535, hold = 0, said = -1, drag = false, dial = null, WZ, date, SKY = [], rise = 0, high = () => 2;
     const tell = () => {
-      const q = Math.floor(m / 5) * 5; hand.style.transform = `rotate(${(m / 4 - 180).toFixed(2)}deg)`; spent.setAttribute('stroke-dasharray', `${m.toFixed(1)} 1440`); if (q === said) return; said = q; clock.textContent = at(q); range.value = q; 
-      const i = MEET.findIndex(([a, b]) => q >= a && q < b), sky = SKY.find(([t]) => q >= t - 5 && q < t + 40), then = MEET.find(([a]) => a > q); arcs.forEach((a, k) => a.classList.toggle('now', k === i));
-      next.textContent = i >= 0 ? `${MEET[i][2]}, until ${at(MEET[i][1])}` : sky ? `${sky[1]}, ${at(sky[0])}` : then ? `Yours until ${at(then[0])}: ${then[2]}` : 'Nothing left to owe today';
-      const free = (a, z) => Math.max(0, z - a - MEET.reduce((s, [x, y]) => s + Math.max(0, Math.min(y, z) - Math.max(x, a)), 0)), lit = free(Math.max(q, DAWN), DUSK), left = lit || free(q, 1440), of = !lit ? 'of evening, still yours' : q < DAWN ? 'of light ahead, yours' : 'of light, still yours';
-      for (const k of [0, 1]) { hh[k].textContent = left / 60 | 0; mm[k].textContent = String(left % 60).padStart(2, '0'); what[k].textContent = of; }
-      const up = q >= DAWN && q < DUSK; orb.setAttribute('fill', up ? '#fffbe6' : '#141b46'); orb.setAttribute('stroke', up ? '#ffb300' : '#ffdf8a'); range.setAttribute('aria-valuetext', `${at(q)}, ${left / 60 | 0} h ${left % 60} min ${of}`);
+      if (dial && !drag) dial.setTime(m / 60); const q = Math.floor(m / 5) * 5; if (q === said) return; said = q; clock.textContent = at(q); range.value = q;
+      const now = MEET.find(([a, b]) => q >= a && q < b), sky = SKY.find(([t]) => q >= t - 5 && q < t + 40), then = MEET.find(([a]) => a > q);
+      next.textContent = now ? `${now[2]}, until ${at(now[1])}` : sky ? `${sky[1]}, ${at(sky[0])}` : then ? `Yours until ${at(then[0])}: ${then[2]}` : 'Nothing left to owe today';
+      range.setAttribute('aria-valuetext', dial ? `${at(q)}, ${WZ.t.dur(dial.r.left).map(Number).join(' h ')} min ${dial.r.say}` : at(q));
     };
+    /* the dial is wijzer's own code: load it when the coast comes near, and keep the still if it can't */
+    const add = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+    new IntersectionObserver(async ([e], o) => {
+      if (!e.isIntersecting) return; o.disconnect();
+      try {
+        for (const f of ['sky', 'places', 'dial']) await add(`wijzer/src/${f}.js`);
+        WZ = window.WZ; date = WZ.sky.day([2026, 7, 30], WZ.places.newport); const min = h => Math.round(h * 60);
+        SKY = [[min(date.sun.rise), 'Sunrise'], [min(date.sun.set), 'Sunset'], ...date.moon.x.map(x => [min(x.h), x.up ? 'Moonrise' : 'Moonset']), ...date.tides.map(x => [min(x.h), x.high ? 'High tide' : 'Low tide'])];
+        high = q => WZ.sky.tideAt(date.at(q / 60), date.place);
+        dial = new WZ.Dial(box, { drag: 1, label: 'The wijzer dial for Thursday, July 30, 2026 in Newport' }).setDay(date, MEET.map(([a, b, t]) => ({ t, s: a / 60, e: b / 60 })));
+        dial.on('grab', () => { drag = true; hold = 3; }).on('time', h => { m = h * 60; hold = 3; tell(); if (still) draw(4); }).on('drop', () => { drag = false; });
+        box.addEventListener('keyup', () => { drag = false; }); said = -1; tell();
+      } catch (err) { console.warn('wijzer dial', err); }
+    }, { rootMargin: '1200px' }).observe(coast);
     const gl = cv.getContext('webgl', { antialias: false }); let draw = () => {};
     if (gl) {
       const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }, pr = gl.createProgram();
@@ -167,40 +178,46 @@
       const [ur, ut, uh, uz] = ['r', 't', 'h', 'hz'].map(n => gl.getUniformLocation(pr, n));
       let sharp = 1, slow = 0, last = 0;
       draw = t => { const now = performance.now(), gap = now - last; last = now; if (gap < 250) { slow += gap > 23 ? 1 : slow > 0 ? -.5 : 0; if (slow > 12 && sharp > .4) { sharp *= .8; slow = 0; } } /* a slow machine gets a softer picture, not a slower one */
-        const s = Math.min(devicePixelRatio || 1, 1.5, 1300 / coast.clientWidth) * sharp, w = Math.round(coast.clientWidth * s), h = Math.round(coast.clientHeight * s); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } gl.uniform2f(ur, w, h); gl.uniform1f(ut, t); gl.uniform1f(uh, m / 60); gl.uniform1f(uz, .4 + tide(m) * .011); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+        const s = Math.min(devicePixelRatio || 1, 1.5, 1300 / coast.clientWidth) * sharp, w = Math.round(coast.clientWidth * s), h = Math.round(coast.clientHeight * s); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } gl.uniform2f(ur, w, h); gl.uniform1f(ut, t); gl.uniform1f(uh, m / 60); gl.uniform1f(uz, .4 + high(m) * .011); gl.drawArrays(gl.TRIANGLES, 0, 3); };
     } else cv.remove();
     const set = v => { m = (v % 1440 + 1440) % 1440; hold = 3; tell(); if (still) draw(4); };
-    const point = e => { const b = face.getBoundingClientRect(); set((Math.atan2(e.clientX - b.left - b.width / 2, b.top + b.height / 2 - e.clientY) / 6.28319 + 1.5) % 1 * 1440); };
-    face.addEventListener('pointerdown', e => { drag = true; face.setPointerCapture(e.pointerId); point(e); }); face.addEventListener('pointermove', e => { if (drag) point(e); }); for (const n of ['pointerup', 'pointercancel']) face.addEventListener(n, () => { drag = false; });
     range.addEventListener('input', () => set(+range.value));
     run(coast, (t, dt) => { if (hold > 0) { if (!drag) hold -= dt; } else if (!still) m = (m + dt * 34) % 1440; tell(); draw(t + 4); });
     if (still) addEventListener('resize', () => draw(4));
   }
 
-  /* ---- Overlook: a day of chat, then the same day with two signals ---- */
+  /* ---- Overlook: a valley where chat lights 960 fires, and seven of them needed you ---- */
   const calm = $('.calm');
   if (calm) {
-    const hush = $('.hush', calm), cv = $('canvas', calm), g = cv.getContext('2d'), num = $('.tally b', calm), note = $('.tally span', calm), asks = $$('.asks li', calm); let W = 0, H = 0, drift = 0, left = asks.length, was = '';
-    if (still) calm.classList.add('quiet'); let s = 5; const r = () => (s = s * 16807 % 2147483647) / 2147483647, sevens = new Set([61, 188, 307, 455, 590, 733, 871]);
-    let ask = 0; const rows = Array.from({ length: 960 }, (_, i) => ({ x: r(), y: r(), w: .55 + r() * .8, v: .5 + r() * 1.3, d: r(), c: i % 10, n: i / 10 | 0, l: .3 + r() * .65, ask: sevens.has(i) ? ask++ : -1, a: .45 + r() * .5 })), HUE = ['#eceef5', '#eceef5', '#dcd6f7', '#cfe9f7', '#f7e3cf'], FACE = ['#c4b5fd', '#5eead4', '#7dd3fc', '#f59e6b', '#fbbf24', '#8b7cf6'];
-    const paint = (p, dt, t) => {
-      const cw = hush.clientWidth, ch = hush.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2); if (cw !== W || ch !== H || !cv.width) { W = cw; H = ch; cv.width = W * dpr; cv.height = H * dpr; } g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-      const small = W < 821, pad = Math.max(20, Math.min(W * .05, 64)), x0 = small ? pad : pad + 430 + Math.max(36, W * .05), x1 = W - pad, low = small ? asks.at(-1).offsetTop + asks.at(-1).offsetHeight + $('.asks', calm).offsetTop : 0, y0 = small ? Math.min(low + 14, H * .93) : H * .3, y1 = small ? H * .985 : H * .95, cw2 = (x1 - x0) / 10, step = (y1 - y0) / 96, thin = Math.max(1, step * .5), bw = small ? 120 : 190;
-      drift += dt * (1 - ease(clamp((p - .1) / .3))) * 60;
-      const box = p > .4 ? asks.map(l => { const b = l.getBoundingClientRect(), o = hush.getBoundingClientRect(); return [b.left - o.left, b.top - o.top, b.width, b.height]; }) : null;
-      for (const q of rows) {
-        const mine = q.ask >= 0; if (mine && p > .6 && calm.classList.contains('set')) continue;
-        const e = ease(clamp((p - (mine ? .42 : .12 + q.d * .2)) / (mine ? .3 : .3))), sx = q.x * (W + bw) - bw, sy = mine ? H * .4 + ((q.y * H * .55 - drift * q.v) % (H * .55) + H * .55) % (H * .55) : ((q.y * (H + 60) - drift * q.v) % (H + 60) + H + 60) % (H + 60) - 40;
-        if (mine) { const b = box ? box[q.ask] : [sx, sy, 0, 0], big = e, x = mix(sx, b[0], e), y = mix(sy, b[1], e), w = mix(bw * q.w, b[2], big), h = mix(17, b[3], big), red = clamp((p - .36) / .08); g.globalAlpha = 1; g.beginPath(); g.roundRect(x, y, w, h, 10 * e); g.fillStyle = '#eceef5'; if (red < 1) g.fill(); if (red) { g.globalAlpha = red; g.fillStyle = '#fb7185'; g.fill(); } if (e > .8) { g.globalAlpha = (e - .8) * 5; g.fillStyle = '#1b1220'; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill(); } continue; }
-        const x = mix(sx, x0 + q.c * cw2, e), y = mix(sy, y0 + q.n * step, e), w = mix(bw * q.w, (cw2 - Math.max(3, cw2 * .16)) * q.l, e), h = mix(17, thin, e), wave = e === 1 ? .1 * Math.max(0, Math.sin(t * .8 - q.n * .09 - q.c * .5)) : 0;
-        g.globalAlpha = mix(q.a, .2 + wave, e); g.fillStyle = HUE[q.c % 5]; g.fillRect(x, y, w, h); if (e < .7) { g.globalAlpha = 1 - e / .7; g.fillStyle = FACE[q.c % 6]; g.fillRect(x - 22, y, 17, 17); }
-      }
-      const v = clamp(1 - (p - .34) / .26); if (v) { const d = g.createLinearGradient(0, 0, 0, H * .46); d.addColorStop(0, '#06070bf5'); d.addColorStop(small ? .84 : .58, '#06070be8'); d.addColorStop(1, '#06070b00'); g.globalAlpha = v; g.fillStyle = d; g.fillRect(0, 0, W, H * .46); }
-      g.globalAlpha = 1; calm.classList.toggle('set', p > .72);
-      const k = ease(clamp((p - .42) / .3)), n = p < .42 ? 960 : p > .73 ? left : Math.round(mix(960, 7, k)), say = p < .42 ? 'messages in one working day' : p < .73 ? 'finding what needs you' : left ? `${left === 1 ? 'needs' : 'need'} you. The other 953 can wait.` : 'left. All quiet.'; if (was !== n + say) { was = n + say; num.textContent = n; note.textContent = say; }
+    const hush = $('.hush', calm), cv = $('canvas', calm), g = cv.getContext('2d'), num = $('.tally b', calm), note = $('.tally span', calm), asks = $$('.asks li', calm), lit = $('.fires', calm);
+    let day = null, W = 0, H = 0, tall = null, all = [], left = 7, was = '', born = still ? -9 : null; if (still) calm.classList.add('quiet');
+    const N = 10, SW = 72, flames = document.createElement('canvas'), dots = document.createElement('canvas'); flames.width = SW * N; flames.height = SW * 1.2; dots.width = dots.height = 40;
+    { const f = flames.getContext('2d'); for (let i = 0; i < N; i++) for (const [k, up, c] of [[1, 0, '#e8451a'], [.64, .03, '#ff9e26'], [.34, .05, '#fff0b3']]) {
+        const side = s => Array.from({ length: 17 }, (_, n) => { const y = n / 16, w = .75 * k * Math.pow(y + .02, .42) * Math.pow(1 - y, .72), b = Math.sin(y * 4.2 - i / N * 6.283) * .2 * y * k; return [SW * (i + .5 + (s * w + b) * .42), SW * 1.16 - (y * k + up) * SW * 1.08]; });
+        f.beginPath(); [...side(-1), ...side(1).reverse()].forEach(([x, y]) => f.lineTo(x, y)); f.fillStyle = c; f.fill(); }
+      const d = dots.getContext('2d'); d.fillStyle = '#ffd98c40'; d.beginPath(); d.arc(20, 20, 19, 0, 7); d.fill(); d.fillStyle = '#fff0c0'; d.beginPath(); d.arc(20, 20, 9, 0, 7); d.fill(); }
+    const seven = asks.map(() => ({ on: 1, to: 1, out: 0 }));
+    const lay = () => { /* the picture covers the frame the way object-fit does, so the fires must too */
+      W = hush.clientWidth; H = hush.clientHeight; const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      tall = matchMedia('(max-aspect-ratio:4/5)').matches; const q = day[tall ? 'tall' : 'wide'], iw = tall ? 440 : 1920, ih = tall ? 952 : 1200, s = Math.max(W / iw, H / ih), ox = (W - iw * s) / 2, oy = (H - ih * s) * .4; all = [];
+      for (let i = 0; i < q.length; i += 3) all.push({ x: ox + q[i] * iw * s / 1000, y: oy + q[i + 1] * ih * s / 1000, u: q[i + 2] * ih * s / 10000, f: i * 37 % 101 / 101 });
+      asks.forEach((l, i) => { const o = all[i], h = Math.max(38, o.u * 8.5), at = l.dataset.at; l.style.setProperty('--x', `${at === 'up' ? Math.max(l.offsetWidth / 2 + 16, o.x) : o.x + (at === 'left' ? -1 : 1) * h * .5}px`); l.style.setProperty('--y', `${at === 'up' ? o.y - h - 8 : o.y - h * .4}px`); });
     };
-    asks.forEach(l => $('button', l).addEventListener('click', e => { if (l.classList.contains('done')) return; l.classList.add('done'); e.currentTarget.textContent = 'Done'; left--; if (still) paint(1, 0, 0); }));
-    let cur = 0; run(calm, (t, dt) => { const b = calm.getBoundingClientRect(), p = still ? 1 : clamp(-b.top / Math.max(1, b.height - innerHeight) * 1.15); cur += (p - cur) * .16; if (Math.abs(p - cur) < .0005) cur = p; paint(still ? 1 : cur, dt, t); });
-    if (still) addEventListener('resize', () => paint(1, 0, 0));
+    const flame = (o, h, t) => g.drawImage(flames, ((t * 11 + o.f * N * 7 | 0) % N) * SW, 0, SW, SW * 1.2, o.x - h * .417, o.y - h * .97, h * .833, h);
+    const paint = (p, dt, t) => {
+      if (!day) return; if (hush.clientWidth !== W || hush.clientHeight !== H) lay(); if (born === null) born = t; g.clearRect(0, 0, W, H); const calmed = clamp((p - .28) / .36), over = calm.classList.contains('over');
+      lit.style.opacity = (1 - ease(calmed)) * clamp((t - born) / 1.6);
+      for (let i = all.length - 1; i > 6; i--) { const o = all[i], e = ease(clamp(calmed * 1.6 - o.f * .6)), up = ease(clamp((t - born) * 1.1 - o.f * 1.2)), h = Math.max(9, o.u * 4.6) * (1 - e) * up; if (h > 2) flame(o, h, t); if (e > .5) { const r = Math.max(2.4, o.u * .8) * (e - .5) * 2; g.globalAlpha = (over ? .5 : .82) + .18 * Math.sin(t * 1.3 + o.f * 40); g.drawImage(dots, o.x - r * 1.6, o.y - r * 2.6, r * 3.2, r * 3.2); g.globalAlpha = 1; } }
+      seven.forEach((q, i) => { const o = all[i]; q.on = still ? q.to : q.on + (q.to - q.on) * Math.min(1, dt * 7); const big = Math.max(38, o.u * 8.5), h = mix(Math.max(9, o.u * 4.6), big, ease(calmed)) * q.on;
+        if (h > 3) { const r = h * 2.1, w = g.createRadialGradient(o.x, o.y - h * .3, 0, o.x, o.y - h * .3, r); w.addColorStop(0, '#ff8a3c70'); w.addColorStop(1, '#ff8a3c00'); g.globalAlpha = ease(calmed); g.fillStyle = w; g.fillRect(o.x - r, o.y - r - h * .3, r * 2, r * 2); g.globalAlpha = 1; flame(o, h, t); }
+        if (!q.to && !still && (q.out += dt) < 2.4) for (let n = 0; n < 5; n++) { const k = q.out / 2.4 - n * .1; if (k > 0) { g.globalAlpha = .34 * (1 - k); g.fillStyle = '#cfd6e2'; g.beginPath(); g.arc(o.x + Math.sin(k * 4 + n) * 9 + k * 14, o.y - 8 - k * 90, 5 + k * 17, 0, 7); g.fill(); } } g.globalAlpha = 1; });
+      calm.classList.toggle('set', p > .66);
+      const k = ease(clamp((p - .3) / .34)), n = p < .3 ? 960 : p > .65 ? left : Math.round(mix(960, 7, k)), say = p < .3 ? 'messages today, every one lit like a fire' : p < .65 ? 'finding what needs you' : left ? `${left === 1 ? 'needs' : 'need'} you. The other 953 are just lights.` : 'fires. Enjoy the view.'; if (was !== n + say) { was = n + say; num.textContent = n; note.textContent = say; }
+    };
+    let cur = 0; const now = () => paint(still ? 1 : cur, 0, 0);
+    asks.forEach((l, i) => $('button', l).addEventListener('click', e => { if (l.classList.contains('done')) return; l.classList.add('done'); e.currentTarget.textContent = 'Done'; seven[i].to = 0; if (!--left) setTimeout(() => calm.classList.add('over'), still ? 0 : 700); if (still) now(); }));
+    fetch('previews/overlook/day.json').then(r => r.json()).then(d => { day = d; if (still) now(); }).catch(() => calm.classList.add('quiet', 'set'));
+    run(calm, (t, dt) => { const b = calm.getBoundingClientRect(), p = still ? 1 : clamp(-b.top / Math.max(1, b.height - innerHeight) * 1.15); cur += (p - cur) * .16; if (Math.abs(p - cur) < .0005) cur = p; paint(still ? 1 : cur, dt, t); });
+    if (still) addEventListener('resize', now);
   }
 })();
