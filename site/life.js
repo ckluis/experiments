@@ -22,66 +22,24 @@
   }));
   $$('[data-live]').forEach(e => watch.observe(e)); const map = $('.map svg'); if (map) { map.pauseAnimations(); watch.observe(map); }
 
-  /* ---- kern: a shell that never stops growing ---- */
-  const shell = $('[data-run=shell]');
-  if (shell && !still) {
-    const ps = $$('text', shell);
-    run(shell, t => { const f = t * .9 % 1; ps.forEach((p, i) => { const k = i + f, a = k * .33 - t * .1, r = 9 * Math.exp(.0445 * k); p.setAttribute('transform', `translate(${(200 + Math.cos(a) * r).toFixed(1)} ${(156 + Math.sin(a) * r).toFixed(1)}) rotate(${(a * 57.3 + 180).toFixed(1)}) scale(${((10 + r * .62) / +p.getAttribute('font-size')).toFixed(3)})`); p.style.opacity = clamp(Math.min(k / 4, (64 - k) / 5)).toFixed(2); }); });
-  }
-
-  /* ---- eigen: a crystal that turns ---- */
-  const gem = $('[data-run=gem] .gem');
-  if (gem && !still) {
-    const V = [[0, 1.38, 0], [0, -1.38, 0]], F = [];
-    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; V.push([Math.cos(a), .52, Math.sin(a)]); } for (let i = 0; i < 6; i++) { const a = (i + .5) * Math.PI / 3; V.push([Math.cos(a) * .8, -.78, Math.sin(a) * .8]); }
-    for (let i = 0; i < 6; i++) { const n = (i + 1) % 6; F.push([0, 2 + i, 2 + n], [2 + i, 8 + i, 2 + n], [2 + n, 8 + i, 8 + n], [1, 8 + n, 8 + i]); }
-    gem.replaceChildren(); const poly = F.map(() => el('polygon', {}, gem)), L = [-.45, .7, -.56];
-    run(gem.ownerSVGElement, t => {
-      const a = t * .5, c = Math.cos(a), s = Math.sin(a), tilt = .22 + Math.sin(t * .4) * .1, ct = Math.cos(tilt), st = Math.sin(tilt);
-      const P = V.map(([x, y, z]) => { const X = x * c - z * s, Z = x * s + z * c; return [X, y * ct - Z * st, y * st + Z * ct]; });
-      F.forEach((f, i) => {
-        const [A, B, C] = f.map(k => P[k]), u = B.map((v, k) => v - A[k]), w = C.map((v, k) => v - A[k]); let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l = Math.hypot(...n); n = n.map(v => v / l);
-        if (n[0] * (A[0] + B[0] + C[0]) + n[1] * (A[1] + B[1] + C[1]) + n[2] * (A[2] + B[2] + C[2]) < 0) n = n.map(v => -v);
-        const p = poly[i]; if (n[2] >= 0) { p.style.display = 'none'; return; } p.style.display = '';
-        const g = clamp(n[0] * L[0] + n[1] * L[1] + n[2] * L[2]), h = g ** 6, col = [mix(34, 150, g) + h * 90, mix(104, 226, g) + h * 28, mix(112, 218, g) + h * 34].map(v => Math.min(255, v | 0));
-        p.setAttribute('points', f.map(k => `${(190 + P[k][0] * 96).toFixed(1)},${(151 - P[k][1] * 98).toFixed(1)}`).join(' ')); const fill = `rgb(${col})`; p.setAttribute('fill', fill); p.setAttribute('stroke', fill);
-      });
+  /* ---- eigen: the signal goes, the work doesn't ---- */
+  const flight = $('[data-run=flight]');
+  if (flight && !still) {
+    const arc = $('.arc', flight), L = arc.getTotalLength(), plane = $('.plane', flight), sig = $('.sig', flight), jobs = $$('.jobs>g', flight), ease = k => k * k * (3 - 2 * k);
+    run(flight, t => {
+      const c = (t + 2.6) % 10, k = ease(clamp(c / 6)), p = arc.getPointAtLength(k * L), q = arc.getPointAtLength(Math.min(L, k * L + 1)), o = arc.getPointAtLength(Math.max(0, k * L - 1)), up = c > .7 && c < 5.6;
+      plane.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(Math.atan2(q.y - o.y, q.x - o.x) * 57.3).toFixed(1)})`); plane.style.opacity = clamp((9.9 - c) * 3); sig.setAttribute('fill', up ? '#dd3418' : '#1f9d4d');
+      jobs.forEach((g, i) => { const born = clamp((c - 1.2 - i * 1.2) * 4), go = ease(clamp((c - 6.1 - i * .35) / .7)); g.style.opacity = Math.min(born, clamp((9.9 - c) * 3)); g.setAttribute('transform', `translate(${(30 + go * 208).toFixed(1)} ${(+g.dataset.y - Math.sin(go * Math.PI) * 26).toFixed(1)})`); });
     });
   }
 
-  /* ---- taal: a process dies, its supervisor starts it again ---- */
-  const tree = $('[data-run=tree]');
-  if (tree && !still) {
-    const by = (tag, n) => $(`${tag}[data-n="${n}"]`, tree), leaves = $$('[data-leaf]', tree), paths = $$('path', tree), fill = $('.fill', tree), any = a => a[Math.random() * a.length | 0];
-    const msgs = Array.from({ length: 7 }, () => ({ c: el('circle', { class: 'msg', r: 5 }, fill), k: Math.random(), up: false, p: any(paths) })); let next = 1.5, ill = null;
-    run(tree, (t, dt) => {
-      for (const m of msgs) { m.k += dt * 1.5; if (m.k >= 1) { m.k = 0; m.up = Math.random() < .35; m.p = any(paths); } const p = m.p.getPointAtLength((m.up ? 1 - m.k : m.k) * m.p.getTotalLength()); m.c.setAttribute('cx', p.x); m.c.setAttribute('cy', p.y); m.c.style.opacity = m.p.classList.contains('dead') ? 0 : 1; }
-      if (t < next) return;
-      if (!ill) { ill = any(leaves); ill.classList.add('sick'); next = t + .5; }
-      else if (!ill.classList.contains('dead')) { ill.classList.add('dead'); by('path', ill.dataset.n).classList.add('dead'); next = t + .9; }
-      else { ill.classList.remove('dead', 'sick'); by('path', ill.dataset.n).classList.remove('dead'); ill = null; next = t + 1.1; }
-    });
-  }
-
-  /* ---- streng: packages can't get in ---- */
-  const amber = $('[data-run=amber]');
-  if (amber && !still) {
-    const bits = Array.from({ length: 9 }, (_, i) => ({ e: el('rect', { width: 17, height: 17, x: -8.5, y: -8.5, rx: 2, fill: ['#ff6f59', '#7fd6cf', '#ffe2b4'][i % 3] }, amber), w: i * .5, r: 0, s: 0 }));
-    const send = b => { const a = Math.random() * 6.283, v = 110 + Math.random() * 70, g = a + Math.PI + (Math.random() - .5) * .7; b.x = 200 + Math.cos(a) * 250; b.y = 152 + Math.sin(a) * 235; b.vx = Math.cos(g) * v; b.vy = Math.sin(g) * v; b.s = (Math.random() - .5) * 120; b.hit = 0; };
-    run(amber, (t, dt) => bits.forEach(b => {
-      if (b.w > 0) { b.w -= dt; b.e.style.opacity = 0; if (b.w <= 0) send(b); return; }
-      b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.s * dt; const nx = (b.x - 200) / 158, ny = (b.y - 152) / 145, d = Math.hypot(nx, ny);
-      if (d < 1 && !b.hit) { let a = nx / 158, c = ny / 145; const l = Math.hypot(a, c); a /= l; c /= l; const k = 2 * (b.vx * a + b.vy * c); b.vx = (b.vx - k * a) * .8; b.vy = (b.vy - k * c) * .8; b.s *= -4; b.hit = 1; }
-      if (d > 1.75) { b.w = Math.random() * 1.5; } b.e.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.r.toFixed(0)})`); b.e.style.opacity = clamp((1.7 - d) * 3).toFixed(2);
-    }));
-  }
-
-  /* ---- chord: the strings ring ---- */
-  const strings = $('[data-run=strings]'); let pluck = () => {};
-  if (strings) {
-    const ls = $$('.strings path', strings), ys = ls.map((_, i) => 40 + i * 14), ns = $('.notes', strings); let at = -9, now = 0, next = 0;
-    pluck = () => { at = now; next = now + 4.2; };
-    if (!still) run(strings, t => { now = t; if (t > next) pluck(); const d = t - at, amp = 11 * Math.exp(-d * 1.7); ls.forEach((l, i) => l.setAttribute('d', `M0 ${ys[i]}Q90 ${(ys[i] + Math.sin(d * (30 + i * 5)) * amp).toFixed(2)} 180 ${ys[i]}`)); const up = next - t; ns.setAttribute('transform', `translate(0 ${(up < .45 ? -26 * Math.sin((.45 - up) / .45 * Math.PI) : 0).toFixed(1)})`); });
+  /* ---- chord: forty knobs argue until one key settles them ---- */
+  const board = $('[data-run=knobs]'); let press = () => {};
+  if (board && !still) {
+    const ks = $$('.knobs>g', board).map((g, i) => ({ g, at: g.getAttribute('transform'), a: (i * 67) % 270 - 135, to: (i * 67) % 270 - 135, next: i % 7 * .3, far: Math.hypot(i % 8 - 3.5, (4 - (i / 8 | 0)) * 1.2 + .6) }));
+    let hit = -1, now = 0, due = 3.2; press = () => { hit = now; due = now + 7; };
+    run(board, (t, dt) => { now = t; if (t > due) press(); const since = hit < 0 ? 99 : t - hit; board.classList.toggle('down', since < .4); board.classList.toggle('up', since > 1.1 && since < 3.6);
+      ks.forEach(k => { const mine = since > k.far * .09 && since < 4 + k.far * .1; if (mine) k.to = 0; else if (t > k.next) { k.to = Math.random() * 270 - 135; k.next = t + .5 + Math.random() * 1.8; } k.a += (k.to - k.a) * Math.min(1, dt * (mine ? 16 : 8)); k.g.classList.toggle('set', mine); k.g.setAttribute('transform', `${k.at} rotate(${k.a.toFixed(1)})`); }); });
   }
 
   /* ---- the three music frameworks can be heard ---- */
@@ -96,7 +54,7 @@
     audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); const out = audio.createGain(), low = audio.createBiquadFilter(); low.frequency.value = 2200; out.gain.value = .5; out.connect(low).connect(audio.destination);
     const t0 = audio.currentTime + .06, notes = TUNES[b.dataset.tune](); let end = 0;
     for (const [t, n, d] of notes) for (const [mul, vol, type] of [[1, .17, 'triangle'], [2, .035, 'sine']]) { const o = audio.createOscillator(), g = audio.createGain(), s = t0 + t; o.type = type; o.frequency.value = 440 * 2 ** ((n - 69) / 12) * mul; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(vol, s + .012); g.gain.exponentialRampToValueAtTime(.0008, s + d + .5); o.connect(g).connect(out); o.start(s); o.stop(s + d + .55); end = Math.max(end, t + d + .6); }
-    if (b.dataset.tune === 'chord') pluck(); b.classList.add('on'); const id = setTimeout(() => stop(), end * 1000);
+    if (b.dataset.tune === 'chord') press(); b.classList.add('on'); const id = setTimeout(() => stop(), end * 1000);
     stop = () => { clearTimeout(id); out.gain.setTargetAtTime(0, audio.currentTime, .04); b.classList.remove('on'); stop = () => {}; };
   }));
 

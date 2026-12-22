@@ -2,9 +2,9 @@
   "name": "eigen",
   "order": 30,
   "status": "spec",
-  "line": "local-first hypermedia in one Rust binary",
-  "question": "What if one static binary were the app, the desktop and the API — and PII stayed hidden offline?",
-  "body": "A local-first hypermedia framework for Rust — one static binary is the app, desktop, and API; Postgres holds everything; PII stays hidden offline.",
+  "line": "lose the signal, keep the work",
+  "question": "What if every app kept working when the signal went?",
+  "body": "Take off, keep working, land. A small app that never needs to be online, and a design for the framework that would make every app behave that way.",
   "stack": [
     "Rust",
     "Postgres"
@@ -15,5 +15,5 @@
       "href": "eigen.html"
     }
   ],
-  "alt": "eigen — local-first hypermedia in one Rust binary"
+  "alt": "eigen — lose the signal, keep the work"
 }
