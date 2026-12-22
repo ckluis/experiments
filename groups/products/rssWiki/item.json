@@ -1,0 +1,26 @@
+{
+  "name": "rssWiki",
+  "order": 15,
+  "status": "shipped",
+  "repo": "ckluis/rssWiki",
+  "line": "turn the feeds you follow into a wiki",
+  "question": "What if the feeds you follow wrote you a wiki of everything they keep mentioning?",
+  "body": "It checks your feeds every hour, reads each new article, and pulls out names and key statements. A name gets a page of its own once a second article mentions it. Fixed rules do the work, so there's no API key, and it all stays in one SQLite file on your computer. Search it with ⌘K, or let your agent read it over MCP.",
+  "stack": [
+    "TypeScript",
+    "Remix 3",
+    "SQLite",
+    "MCP"
+  ],
+  "links": [
+    {
+      "label": "Live demo",
+      "href": "https://ckluis.github.io/rssWiki/"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/ckluis/rssWiki"
+    }
+  ],
+  "alt": "rssWiki: three articles from different feeds that mention the same name, joined into one topic page"
+}
