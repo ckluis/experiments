@@ -148,8 +148,11 @@ export const day = say => `<canvas data-tide="${DAY.tide.join(' ')}" aria-hidden
     <div class="told"><b class="clock">8:55</b><p class="left"><strong>Yours until 9:00: Standup</strong></p>
       <label class="turn"><span class="vh">Turn the day</span><input type="range" min="0" max="1439" step="5" value="535" aria-valuetext="8:55"></label></div></div>`;
 
-/* Overlook: one working day of ten agents, 960 messages, seven of them a question for you. The titles are from its demo. */
-const ASKS = [['Quill', 'Approve hero copy v3'], ['Sable', 'Allow a 24-hour TTL on contacts staging'], ['Ledger', 'Lock the Team tier: $24 or $29?'], ['Relay', 'Sign the Bramble renewal'], ['Forge', 'Promote preview to production'], ['Scout', 'Add Dana to #launch-ops'], ['Harbor', 'Quarantine 2 flaky tests']];
-export const calm = say => `<div class="hush"><img class="still" src="previews/featured/overlook.webp" alt="Overlook’s columns, with three decisions waiting" loading="lazy" width="1200" height="750"><canvas aria-hidden="true"></canvas>
-  <div class="say">${say}</div><p class="tally" aria-hidden="true"><b>960</b><span>messages in one working day</span></p>
-  <ul class="asks" aria-label="Needs you">${ASKS.map(([who, t]) => `<li><i aria-hidden="true"></i><span><b>${who}</b>${t}</span><button type="button" aria-label="Decide: ${t}">Decide</button></li>`).join('')}</ul></div>`;
+/* Overlook: one working day in the valley. 960 messages burn the way chat lights them, then only the seven that need you.
+   previews/overlook holds the valley from overlook/src/valley.js, seen by night, lit by fires and at dawn, and day.json has where each message stands.
+   The seven are in the order day.json lists them; the last word is where the sign sits from its fire. */
+const ASKS = [['Forge', 'Promote preview to production', 'left'], ['Quill', 'Approve hero copy v3', 'left'], ['Sable', 'Allow a 24-hour TTL on contacts', 'up'], ['Scout', 'Add Dana to #launch-ops', 'right'], ['Harbor', 'Quarantine 2 flaky tests', 'right'], ['Ledger', 'Lock the Team tier: $24 or $29?', 'up'], ['Relay', 'Sign the Bramble renewal', 'left']];
+const plate = (n, alt) => `<picture class="${n}"><source media="(max-aspect-ratio:4/5)" srcset="previews/overlook/tall-${n}.webp"><img src="previews/overlook/wide-${n}.webp" alt="${alt}" loading="lazy" width="1920" height="1200"></picture>`;
+export const calm = say => `<div class="hush">${plate('night', 'A valley at night, with rivers running past small towns to the sea')}${plate('fires', '')}${plate('dawn', '')}<canvas aria-hidden="true"></canvas>
+  <div class="say">${say}</div><p class="tally" aria-hidden="true"><b>960</b><span>messages today, every one lit like a fire</span></p>
+  <ul class="asks" aria-label="Needs you">${ASKS.map(([who, t, at]) => `<li data-at="${at}"><span><b>${who}</b>${t}</span><button type="button" aria-label="Decide: ${t}">Decide</button></li>`).join('')}</ul></div>`;
