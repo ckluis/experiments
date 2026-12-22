@@ -2,9 +2,9 @@
   "name": "taal",
   "order": 50,
   "status": "spec",
-  "line": "the BEAM, built on Go",
-  "question": "What if you could have Erlang's actors and supervision trees without the Erlang VM?",
-  "body": "A small language for building the BEAM on Go — Erlang-style actors and supervision trees, without the VM.",
+  "line": "say it in Taal, check it in Go",
+  "question": "What if you could write a small language and read real Go on the other side?",
+  "body": "Write a small language on the left and real Go comes out on the right. A working compiler in a page, and a design for the framework around it.",
   "stack": [
     "Go",
     "Actor model"
@@ -15,5 +15,5 @@
       "href": "taal.html"
     }
   ],
-  "alt": "taal — the BEAM, built on Go"
+  "alt": "taal — say it in Taal, check it in Go"
 }
