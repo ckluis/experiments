@@ -302,7 +302,7 @@
           "number": "02.05",
           "name": "chord",
           "status": "spec",
-          "line": "the omakase full-stack for G#",
+          "line": "skip the setup arguments, start with a working app",
           "question": "What would a G# stack look like if every decision were already made for you?",
           "body": "The omakase full-stack for G# — every decision made for you, batteries included, one blessed way to do each thing.",
           "stack": [
@@ -316,7 +316,7 @@
             }
           ],
           "preview": "groups/frameworks/chord/preview.svg",
-          "alt": "chord — the omakase full-stack for G#"
+          "alt": "chord — skip the setup arguments, start with a working app"
         },
         {
           "slug": "fugue",
@@ -324,7 +324,7 @@
           "number": "02.06",
           "name": "fugue",
           "status": "spec",
-          "line": "the Phoenix of G#, on Orleans",
+          "line": "never go down, never wonder what happened",
           "question": "What if an app framework were distributed by default, built on virtual actors?",
           "body": "The Phoenix of G#, on Orleans — a distributed-by-default app framework built on virtual actors.",
           "stack": [
@@ -338,7 +338,7 @@
             }
           ],
           "preview": "groups/frameworks/fugue/preview.svg",
-          "alt": "fugue — the Phoenix of G#, on Orleans"
+          "alt": "fugue — never go down, never wonder what happened"
         },
         {
           "slug": "realbook",
@@ -346,7 +346,7 @@
           "number": "02.07",
           "name": "realbook",
           "status": "spec",
-          "line": "the WordPress of G#, with a gate",
+          "line": "install any plugin without trusting it",
           "question": "What if content and commerce were governed by admission instead of a plugin free-for-all?",
           "body": "The WordPress of G#, with a gate — content and commerce, governed by admission instead of a plugin free-for-all.",
           "stack": [
@@ -360,7 +360,7 @@
             }
           ],
           "preview": "groups/frameworks/realbook/preview.svg",
-          "alt": "realbook — the WordPress of G#, with a gate"
+          "alt": "realbook — install any plugin without trusting it"
         },
         {
           "slug": "lui",
