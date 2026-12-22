@@ -4,7 +4,7 @@
   "status": "concept",
   "line": "an open letter to Slack",
   "question": "What if you could look out over all your work, and see only the fires?",
-  "body": "A chat app you look out over. Every conversation is a place in a valley. A light means something is new; a fire means it needs you. Facts are springs, so a wrong one can be followed downhill to everything built on it. An open letter to Slack, with the valley built first.",
+  "body": "A chat app you look out over. It opens on a live valley, then a working app organized by customer, project and team. A fire is a decision that starts with you; smoke is a decision elsewhere that will change something here. Each one shows what either answer changes for everyone else. An open letter to Slack.",
   "stack": [
     "Three.js",
     "Custom shaders",
@@ -20,5 +20,5 @@
       "href": "overlook/index.html#graph"
     }
   ],
-  "alt": "Overlook — a valley at dusk where a light means new and a fire means it needs you"
+  "alt": "Overlook — a valley at dusk where a fire means a decision needs you"
 }
