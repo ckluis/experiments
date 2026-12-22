@@ -1,0 +1,36 @@
+{
+  "name": "rssWiki",
+  "order": 50,
+  "status": "shipped",
+  "repo": "ckluis/rssWiki",
+  "line": "turn the feeds you follow into a wiki",
+  "question": "What if the feeds you follow wrote a wiki about everything they keep mentioning?",
+  "body": "Reads each new article from your RSS feeds, pulls out the names and key statements, and gives every recurring name its own page. The rules run on your computer with no API key, and everything lives in one SQLite file. Search it with ⌘K, look back week by week, or let an agent query it over MCP. Point it at a new subject by copying one folder.",
+  "stack": [
+    "TypeScript",
+    "Remix 3",
+    "SQLite",
+    "MCP"
+  ],
+  "facts": [
+    [
+      "107",
+      "tests passing"
+    ],
+    [
+      "10",
+      "MCP tools"
+    ]
+  ],
+  "links": [
+    {
+      "label": "Live demo",
+      "href": "https://ckluis.github.io/rssWiki/"
+    },
+    {
+      "label": "Code",
+      "href": "https://github.com/ckluis/rssWiki"
+    }
+  ],
+  "alt": "rssWiki: articles on the left with names highlighted, joining into topic pages on the right"
+}
