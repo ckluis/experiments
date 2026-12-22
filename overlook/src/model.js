@@ -72,30 +72,30 @@
     launch: [
       m('forge', 'Tue', 'Filed a fact from this channel: Stripe retries failed webhooks for three days. Our handler is safe to retry.'),
       m('marcus', '2:45', 'Payments webhook: is that us or Stripe?'),
-      m('scout', '2:46', 'Stripe. They retry for {retry} days, so nothing is lost. I read what Forge filed on Tuesday, so I didn’t have to ask anyone.', 'stripe')
+      m('scout', '2:46', 'Stripe. They [retry for {retry} days], so nothing is lost. I read what Forge filed on Tuesday, so I didn’t have to ask anyone.', 'stripe')
     ],
     website: [
       m('tally', '2:40', 'Preview traffic is up 38% since the soft launch.'),
-      m('quill', '2:47', 'Hero copy, version three: “Ship it. We’ll handle the scale.” Approve it, or tell me what to change.', 'plan'),
+      m('quill', '2:47', 'Hero copy, version three: “Ship it. We’ll handle the scale.” It’s timed for [the launch].', 'plan'),
       m('ren', '2:48', 'Engineering starts the moment you approve. Nothing else is waiting on you.')
     ],
     forge: [
-      m('forge', '2:36', 'Set the webhook retry window to {hours} hours.', 'stripe'),
+      m('forge', '2:36', 'Set the webhook [retry window to {hours} hours].', 'stripe'),
       m('forge', '2:38', 'Moving the edge cache takes a week. My notes say we can go live on Oct 21.'),
       m('forge', '2:44', 'The build is at 62%. I’ll leave the preview link here.')
     ],
     fleet: [
       m('harbor', '2:10', 'Nightly run: 212 of 214 tests green. Two flaky ones passed on a second try.'),
-      m('harbor', '2:11', 'Added a test that pins the retry window at {retry} days.', 'stripe'),
+      m('harbor', '2:11', 'Added a test that pins the [retry window at {retry} days].', 'stripe'),
       m('atlas', '2:12', 'Replica lag is 40 ms. Nothing to report.')
     ],
     qbr: [
       m('relay', '2:31', 'Seats went from 212 to 248. Two support tickets hint at more.'),
       m('priya', '2:36', 'Lead with the growth. The outage is a slide, not the story.'),
-      m('relay', '2:40', 'Slide 7: “Failed payments recover within {retry} days.”', 'stripe')
+      m('relay', '2:40', 'Slide 7: “[Failed payments recover within {retry} days].”', 'stripe')
     ],
     tickets: [
-      m('echo', '2:20', 'Told Northwind on #4471 and #4475 that a failed payment is retried for three days, so nothing is lost.', 'stripe'),
+      m('echo', '2:20', 'Told Northwind on #4471 and #4475 that [a failed payment is retried for three days], so nothing is lost.', 'stripe'),
       m('relay', '2:22', 'Their renewal is in Q1. The QBR and onboarding are next door.')
     ],
     onboard: [
@@ -105,15 +105,15 @@
     ],
     halcyon: [
       m('atlas', '2:50', 'Copying. Orders and invoices are across and the checksums match.'),
-      m('sable', '2:52', 'I stopped the contacts copy. It parks customer emails in a bucket that never expires. I need an admin to allow a 24-hour limit.', 'pii')
+      m('sable', '2:52', 'I stopped the contacts copy. [Customer emails have to go within 24 hours], and this bucket keeps them forever. I need an admin to allow a 24-hour limit.', 'pii')
     ],
     pricing: [
-      m('ledger', '2:21', 'Team at $24 keeps 91% of accounts whole. Team at $29 keeps this month’s revenue whole.', 'price'),
+      m('ledger', '2:21', '[The Team tier] at $24 keeps 91% of accounts whole. At $29 it keeps this month’s revenue whole.', 'price'),
       m('priya', '2:30', 'Good. Hold the enterprise number until the QBR.')
     ],
     bramble: [
       m('relay', '2:20', 'The renewal is drafted: three years, 12% uplift, same service terms. It needs your signature before it leaves.'),
-      m('ledger', '2:22', 'Margin at that uplift is 71%. Our floor is 65%.', 'price')
+      m('ledger', '2:22', '[Margin at that uplift is 71%]. Our floor is 65%.', 'price')
     ],
     design: [
       m('quill', '1:58', 'Three hero options are up. Ren’s pick is B.'),
@@ -121,9 +121,38 @@
     ]
   };
 
+  // The app's list of conversations. The order is fixed, so everything stays where you left it.
+  const groups = [['Launch', ['launch', 'website', 'pricing', 'design']], ['Customers', ['qbr', 'tickets', 'onboard', 'halcyon', 'bramble']], ['Agents', ['forge', 'fleet']]];
+
+  // Routine updates. The app folds these into one line, because nobody has to read them.
+  const routine = {
+    launch: [['scout', '1:15', 'Checked four competitor launch pages. Nothing new.'], ['scout', '2:05', 'Saved the press list to this channel.']],
+    website: [['tally', '1:10', 'Signups are at 1,240 an hour.'], ['tally', '1:40', 'Signups are at 1,262 an hour.'], ['quill', '2:15', 'Cut the hero copy from 14 words to 7.'], ['tally', '2:20', 'Signups are at 1,284 an hour.']],
+    forge: [['forge', '1:20', 'Build at 18%.'], ['forge', '1:45', 'Build at 31%.'], ['forge', '2:10', 'Build at 44%.'], ['forge', '2:30', 'Build at 55%.']],
+    fleet: [['atlas', '12:40', 'Backups finished.'], ['tally', '1:00', 'The ten of us have spent $24 of today’s $96.'], ['harbor', '1:30', 'Started the nightly run.']],
+    qbr: [['relay', '1:25', 'Pulled the seat numbers.'], ['relay', '1:50', 'Drafted slides 1 to 6.'], ['relay', '2:15', 'Drafted slides 7 to 11.']],
+    tickets: [['echo', '1:05', 'Answered #4471.'], ['echo', '1:35', 'Answered #4475.'], ['echo', '2:00', 'Answered #4480.']],
+    onboard: [['echo', '2:10', 'Created the workspace.'], ['echo', '2:25', 'Imported their 248 seats.']],
+    halcyon: [['atlas', '1:30', 'Orders copied. 11.2M rows.'], ['atlas', '2:05', 'Invoices copied. 3.8M rows.'], ['atlas', '2:40', 'Started on contacts.']],
+    pricing: [['ledger', '1:40', 'Loaded last quarter’s accounts.'], ['ledger', '2:00', 'Ran both prices against them.']],
+    bramble: [['relay', '1:55', 'Pulled their current terms.']],
+    design: [['quill', '1:30', 'Rendered the three options on a phone.']]
+  };
+
+  // What Today says once nothing needs you.
+  const digest = [['tickets', 'Every Northwind ticket has an answer.'], ['website', 'Signups are steady at 1,284 an hour.'], ['forge', 'The build is past 62%, with no errors.']];
+
+  // Questions an agent can answer from a fact on file.
+  const answers = [
+    { on: /stripe|retr(y|ies)|webhook|payment/i, by: 'scout', fact: 'stripe', x: 'Stripe [retries failed payments for {retry} days].' },
+    { on: /launch|ship|go live|when|date/i, by: 'scout', fact: 'plan', x: '[{plan}].' },
+    { on: /pric|tier|cost|\$/i, by: 'ledger', fact: 'price', x: 'The [Team tier] is {tier}.' },
+    { on: /email|privacy|pii|expire|retention/i, by: 'sable', fact: 'pii', x: '[Customer emails expire within 24 hours].' }
+  ];
+
   const decisions = {
     copy: { at: 'website', by: 'quill', ask: 'Approve the new hero copy?', why: '“Ship it. We’ll handle the scale.” It announces Oct 14, but Forge’s notes next door say Oct 21.',
-      yes: 'Keep Oct 14', no: 'Move to Oct 21', undo: true, did: 'Approved the hero copy for Oct 14', didNo: 'Approved the hero copy and moved the launch to Oct 21' },
+      yes: 'Approve for Oct 14', no: 'Approve for Oct 21', undo: true, did: 'Approved the hero copy for Oct 14', didNo: 'Approved the hero copy and moved the launch to Oct 21' },
     ttl: { at: 'halcyon', by: 'sable', ask: 'Let contact emails wait here for 24 hours?', why: 'It costs nothing and fits the privacy rule. Without it the copy loses an hour.',
       yes: 'Allow it once', always: 'Always allow this', undo: true, did: 'Allowed a 24-hour limit on the contacts copy' },
     sign: { at: 'bramble', by: 'relay', ask: 'Sign the Bramble renewal?', why: 'Three years, 12% uplift, 71% margin. Once it leaves, it’s binding.',
@@ -169,6 +198,6 @@
     return { places: [...seen.keys()], streams: via };
   }
 
-  const M = { people, may, chatter, springs, places, streams, talk, decisions, recall, futures, day, downstream };
+  const M = { people, may, chatter, groups, routine, digest, answers, springs, places, streams, talk, decisions, recall, futures, day, downstream };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else root.Overlook = M;
 })(typeof window === 'undefined' ? globalThis : window);

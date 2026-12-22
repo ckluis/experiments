@@ -30,6 +30,7 @@
 <script defer src="vendor/three.min.js"></script>
 <script defer src="src/model.js"></script>
 <script defer src="src/valley.js"></script>
+<script defer src="src/desk.js"></script>
 <script defer src="src/app.js"></script>
 </head>
 <body>
@@ -51,8 +52,13 @@
     <div class="title">
       <h1>Ten agents are working. Enjoy the view.</h1>
       <p>Overlook is a chat app you look out over. Every conversation is a place. A light there means something’s new. A fire means it needs you.</p>
-      <p class="go js-only"><button type="button" class="big" id="toFire">Go to the nearest fire</button></p>
+      <p class="go js-only"><button type="button" class="big" id="toApp">Try the app</button></p>
     </div>
+  </section>
+
+  <section class="desk" data-stop="app" aria-label="The Overlook app">
+    <div class="sheetbox" id="desk"></div>
+    <img class="still" src="renders/app.webp" width="1280" height="800" loading="lazy" alt="The Overlook app: the valley across the top, a plain list of conversations, and one decision at a time in large type.">
   </section>
 
   <section class="stop" data-stop="chat">
