@@ -5,649 +5,430 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Realbook — the WordPress of G#, with a gate</title>
 <link rel="canonical" href="https://ckluis.github.io/experiments/realbook.html">
-<meta name="description" content="The WordPress of G#, with a gate — content and commerce, governed by admission instead of a plugin free-for-all.">
+<meta name="description" content="Plugins audition before they get in. Run one against a day of real traffic and see everything it touched, cut into a record. A design for a website builder whose plugins can’t reach what they never asked for.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ckluis / experiments">
 <meta property="og:url" content="https://ckluis.github.io/experiments/realbook.html">
 <meta property="og:title" content="Realbook — the WordPress of G#, with a gate">
-<meta property="og:description" content="The WordPress of G#, with a gate — content and commerce, governed by admission instead of a plugin free-for-all.">
+<meta property="og:description" content="Plugins audition before they get in. Run one against a day of real traffic and see everything it touched, cut into a record. A design for a website builder whose plugins can’t reach what they never asked for.">
 <meta property="og:image" content="https://ckluis.github.io/experiments/previews/social-realbook.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="realbook — Spec, 02 — Frameworks. The WordPress of G#, with a gate — content and commerce, governed by admission i">
+<meta property="og:image:alt" content="A black vinyl record whose grooves are everything a plugin touched in a day, with an orange burst at three in the morning. Title: Hear it before you let it in.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@ckluis">
 <meta name="twitter:creator" content="@ckluis">
 <meta name="twitter:title" content="Realbook — the WordPress of G#, with a gate">
-<meta name="twitter:description" content="The WordPress of G#, with a gate — content and commerce, governed by admission instead of a plugin free-for-all.">
+<meta name="twitter:description" content="Plugins audition before they get in. Run one against a day of real traffic and see everything it touched, cut into a record. A design for a website builder whose plugins can’t reach what they never asked for.">
 <meta name="twitter:image" content="https://ckluis.github.io/experiments/previews/social-realbook.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400..900;1,500&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-  :root{
-    --paper:#f8f3ea;
-    --paper-deep:#f1eadd;
-    --ink:#1c1811;
-    --muted:#6e6455;
-    --line:#d9cfbd;
-    --orange:#31589e;
-    --orange-ink:#27477f;
-    --code-bg:#171321;
-    --code-ink:#e2dcf0;
-    --code-dim:#7d7494;
-    --code-key:#93b4e8;
-    --code-str:#c9b458;
-    --code-typ:#9fc0a8;
-    --code-com:#6a6180;
-    --display:"Fraunces","Charter","Iowan Old Style",Georgia,serif;
-    --body:"Inter","Helvetica Neue",system-ui,-apple-system,sans-serif;
-    --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){
-    html{scroll-behavior:auto}
-    *,*::before,*::after{animation:none!important;transition:none!important}
-  }
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--body);
-    font-size:17px;
-    line-height:1.65;
-    -webkit-font-smoothing:antialiased;
-  }
-  ::selection{background:var(--orange);color:#fff}
-  a{color:var(--orange-ink);text-decoration:none;border-bottom:1px solid var(--line)}
-  a:hover{border-bottom-color:var(--orange-ink)}
-  a:focus-visible,button:focus-visible{outline:2px solid var(--orange-ink);outline-offset:3px;border-radius:2px}
-
-  .wrap{max-width:980px;margin:0 auto;padding:0 28px}
-
-  .topbar{
-    border-bottom:1px solid var(--line);
-    background:var(--paper);
-    position:sticky;top:0;z-index:20;
-  }
-  .topbar .wrap{
-    display:flex;align-items:baseline;justify-content:space-between;
-    padding-top:14px;padding-bottom:14px;
-  }
-  .wordmark{font-family:var(--display);font-weight:600;font-size:1.15rem;letter-spacing:-.01em;border:none}
-  .wordmark .dot{color:var(--orange)}
-  .topnav{display:flex;gap:22px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
-  .topnav a{color:var(--muted);border:none}
-  .topnav a:hover{color:var(--orange-ink)}
-  @media(max-width:720px){.topnav{display:none}}
-
-  .hero{padding:84px 0 60px;border-bottom:1px solid var(--line)}
-  .eyebrow{
-    font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--orange-ink);margin-bottom:26px;display:flex;align-items:center;gap:12px;
-  }
-  .eyebrow::before{content:"";display:inline-block;width:34px;height:2px;background:var(--orange)}
-  h1{
-    font-family:var(--display);font-weight:560;font-variation-settings:"opsz" 72;
-    font-size:clamp(2.5rem,6.4vw,4.4rem);line-height:1.04;letter-spacing:-.022em;
-    max-width:17ch;
-  }
-  h1 em{font-style:italic;color:var(--orange-ink)}
-  .hero p.dek{
-    margin-top:28px;max-width:58ch;font-size:1.12rem;color:var(--muted);line-height:1.7;
-  }
-  .hero p.dek strong{color:var(--ink);font-weight:600}
-
-  .pipeline{
-    margin-top:56px;display:flex;align-items:stretch;gap:0;
-    font-family:var(--mono);font-size:.8rem;flex-wrap:nowrap;max-width:900px;
-  }
-  .pipe-node{
-    border:1px solid var(--line);background:var(--paper-deep);
-    padding:14px 18px;display:flex;flex-direction:column;gap:4px;
-    flex:1 1 0;min-width:0;justify-content:center;
-  }
-  .pipe-node.hot{flex:1.25 1 0}
-  .pipe-node .t{font-weight:700;color:var(--ink)}
-  .pipe-node .s{color:var(--muted);font-size:.68rem;line-height:1.5}
-  .pipe-node.hot{background:var(--orange);border-color:var(--orange)}
-  .pipe-node.hot .t{color:#fff}
-  .pipe-node.hot .s{color:#cadbf5}
-  .pipe-arrow{
-    display:flex;align-items:center;padding:0 12px;color:var(--orange-ink);
-    font-size:1rem;user-select:none;
-  }
-  @media(max-width:720px){
-    .pipeline{flex-direction:column}
-    .pipe-node,.pipe-node.hot{flex:none}
-    .pipe-arrow{padding:6px 0 6px 20px;transform:rotate(90deg);transform-origin:20px center;width:20px}
-  }
-
-  section{padding:72px 0;border-bottom:1px solid var(--line)}
-  .kicker{
-    font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--orange-ink);margin-bottom:14px;
-  }
-  h2{
-    font-family:var(--display);font-weight:560;font-size:clamp(1.7rem,3.4vw,2.4rem);
-    letter-spacing:-.015em;line-height:1.15;max-width:26ch;margin-bottom:22px;
-  }
-  section p{max-width:66ch;margin-bottom:18px}
-  section p:last-child{margin-bottom:0}
-  .lede{font-size:1.08rem}
-  .note{
-    border-left:3px solid var(--orange);background:var(--paper-deep);
-    padding:16px 20px;max-width:66ch;margin:26px 0;font-size:.95rem;color:var(--muted);
-  }
-  .note strong{color:var(--ink)}
-
-  pre{
-    background:var(--code-bg);color:var(--code-ink);
-    font-family:var(--mono);font-size:.82rem;line-height:1.62;
-    padding:22px 24px;overflow-x:auto;border-radius:0;
-    margin:0;
-  }
-  .codeblock{margin:30px 0;max-width:860px}
-  .codelabel{
-    display:flex;justify-content:space-between;align-items:center;
-    font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
-    background:var(--ink);color:#cbbfa8;padding:8px 16px;
-  }
-  .codelabel .lang{color:var(--code-key)}
-  .k{color:var(--code-key)}
-  .s{color:var(--code-str)}
-  .ty{color:var(--code-typ)}
-  .c{color:var(--code-com);font-style:italic}
-  .dim{color:var(--code-dim)}
-  .err{color:#e88070}
-  .ok{color:#8fc98f}
-
-  .duo{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:34px 0;position:relative}
-  .duo .codeblock{margin:0}
-  .duo .seam{
-    position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--orange);
-    transform:translateX(-1px);z-index:2;
-  }
-  .duo .seamlabel{
-    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;
-    background:var(--orange);color:#fff;font-family:var(--mono);font-size:.66rem;
-    letter-spacing:.1em;padding:5px 10px;text-transform:uppercase;white-space:nowrap;
-  }
-  @media(max-width:860px){
-    .duo{grid-template-columns:1fr}
-    .duo .seam{display:none}
-    .duo .seamlabel{position:static;transform:none;display:inline-block;margin:0}
-    .duo .seamwrap{display:flex;justify-content:center;padding:10px 0}
-  }
-  @media(min-width:861px){.duo .seamwrap{display:contents}}
-
-  .stack{margin:40px 0 10px;max-width:860px}
-  .layer{
-    border:1px solid var(--line);border-bottom:none;background:var(--paper);
-    display:grid;grid-template-columns:170px 1fr;gap:0;
-  }
-  .layer:last-child{border-bottom:1px solid var(--line)}
-  .layer .name{
-    padding:20px 22px;border-right:1px solid var(--line);
-    font-family:var(--display);font-weight:600;font-size:1.25rem;letter-spacing:-.01em;
-    display:flex;flex-direction:column;gap:4px;justify-content:center;
-  }
-  .layer .name .nl{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;
-    text-transform:uppercase;color:var(--orange-ink);font-weight:500}
-  .layer .body{padding:20px 24px;font-size:.94rem;color:var(--muted)}
-  .layer .body strong{color:var(--ink)}
-  .layer .body .analog{
-    font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--orange-ink);display:block;margin-bottom:6px;
-  }
-  .layer.substrate{background:var(--paper-deep)}
-  .layer.regel-layer{background:var(--ink);color:var(--paper)}
-  .layer.regel-layer .name{color:var(--paper);border-right-color:#3a3226}
-  .layer.regel-layer .body{color:#b8ac95}
-  .layer.regel-layer .body strong{color:var(--paper)}
-  .layer.regel-layer .name .nl,.layer.regel-layer .body .analog{color:#9db9e8}
-  @media(max-width:680px){
-    .layer{grid-template-columns:1fr}
-    .layer .name{border-right:none;border-bottom:1px solid var(--line);flex-direction:row;align-items:baseline;gap:12px}
-    .layer.regel-layer .name{border-bottom-color:#3a3226}
-  }
-
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
-    border:1px solid var(--line);margin:34px 0;max-width:860px}
-  .cell{background:var(--paper);padding:24px 26px}
-  .cell h3{font-family:var(--display);font-weight:600;font-size:1.06rem;margin-bottom:8px;letter-spacing:-.01em}
-  .cell p{font-size:.9rem;color:var(--muted);max-width:none;margin:0}
-  .cell .conf{
-    font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--orange-ink);display:block;margin-bottom:8px;
-  }
-  @media(max-width:680px){.grid2{grid-template-columns:1fr}}
-
-  .edges{margin:30px 0;max-width:860px}
-  .edge{border-top:1px solid var(--line);padding:18px 0}
-  .edge:last-child{border-bottom:1px solid var(--line)}
-  .edge h3{font-family:var(--display);font-weight:600;font-size:1.02rem;letter-spacing:-.01em;margin-bottom:6px}
-  .edge p{font-size:.92rem;color:var(--muted);max-width:72ch;margin:0}
-
-  footer{padding:56px 0 72px}
-  .family{
-    font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:lowercase;
-    color:var(--muted);display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;
-  }
-  .family .this{color:var(--orange-ink);font-weight:700}
-  footer p{margin-top:22px;font-size:.85rem;color:var(--muted);max-width:60ch}
+:root{--blue:#0a46c9;--deep:#06277a;--white:#fff;--black:#0a0a0c;--hot:#ff5a1f;--sun:#ffc81a;--pad:max(20px,4vw);--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--blue);color:#fff;font:400 18px/1.5 "Libre Franklin","Franklin Gothic","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;font-weight:700;min-height:46px;padding:10px 20px;line-height:1.2;background:#fff;color:var(--black)}
+button:hover{background:var(--sun)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.top{display:flex;justify-content:space-between;gap:16px;padding:8px var(--pad);font-weight:600;font-size:17px}
+.top a{text-decoration:none;padding:9px 0}.top a:hover{text-decoration:underline}
+h1,h2{font-weight:900;letter-spacing:-.06em;line-height:.82;text-wrap:balance}
+/* audition */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) min(47vw,calc(100svh - 84px),820px);gap:0 4vw;padding:4px var(--pad) 44px;align-items:start}
+h1{font-size:clamp(56px,7.9vw,150px);margin-left:-.05em;padding-bottom:.12em}
+.lede{font-size:clamp(17px,1.32vw,21px);line-height:1.42;max-width:32em;margin:.5em 0 1.1em}
+.disc{position:relative;aspect-ratio:1;grid-row:1/3;grid-column:2}
+.disc canvas,.disc img{position:absolute;inset:0;width:100%;height:100%}
+.js .disc img{display:none}
+.tip{position:absolute;left:0;right:0;top:calc(100% + 6px);text-align:center;font-size:15px;font-weight:600;pointer-events:none;}
+.act h2{font-size:clamp(30px,2.7vw,44px);letter-spacing:-.045em;line-height:1}
+.act .says{margin:6px 0 12px;max-width:32em}
+.ledger{border-collapse:collapse;width:100%;max-width:560px;font-size:16px}
+.ledger th,.ledger td{text-align:left;padding:5px 14px 5px 0;border-top:1px solid #6d92ee;vertical-align:baseline;font-weight:400}
+.ledger thead th{border:0;font-size:15px;color:#c9d8ff}
+.ledger tbody th{font-weight:700;width:31%}.ledger td:nth-child(2){width:24%}
+.ledger .bad td:last-child{color:#fff}.ledger .bad td:last-child span{background:var(--hot);color:var(--black);font-weight:700;padding:1px 7px}
+.verdict{font-weight:800;font-size:clamp(20px,1.75vw,27px);line-height:1.16;letter-spacing:-.025em;min-height:2.4em;margin:14px 0 12px;max-width:26em}
+.go{display:flex;flex-wrap:wrap;gap:10px}
+.go .ghost{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff}.go .ghost:hover{background:#fff;color:var(--black)}
+html:not(.js) :is(.go,.sleeves,.verdict,.lab){display:none}
+[hidden]{display:none!important}
+.sleeves{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:0 var(--pad) 26px}
+.sleeves button{display:block;width:100%;padding:0;background:none;color:#fff;text-align:left;transition:transform .25s}
+.sleeves button:hover{background:none;transform:translateY(-6px)}
+.sleeves svg{display:block;width:100%;height:auto}
+.sleeves b{display:block;padding-top:9px;line-height:1.25}.sleeves small{font-size:15px;font-weight:400;color:#d5e1ff}
+.sleeves [aria-pressed=true] svg{outline:5px solid #fff;outline-offset:4px}
+.lab{padding:16px var(--pad) clamp(56px,9vh,110px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:16px 4vw}
+.lab h3{font-weight:900;font-size:clamp(28px,2.9vw,46px);letter-spacing:-.05em;line-height:.95;margin-bottom:12px}
+.lab p{max-width:28em}
+.lab textarea{width:100%;min-height:330px;background:var(--deep);border:0;padding:20px 22px;font:15px/1.6 var(--mono);resize:vertical;tab-size:2;white-space:pre;overflow:auto}
+/* schema */
+.book{background:var(--sun);color:var(--black);padding:clamp(56px,9vh,110px) var(--pad)}
+.book :focus-visible,.spec :focus-visible{outline-color:var(--blue)}
+h2.big{font-size:clamp(50px,7.4vw,136px);margin-left:-.05em}
+.book .in{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px 5vw;align-items:end;margin-bottom:34px}
+.book .in p{max-width:31em}
+.derive{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.6fr);background:var(--black);color:#fff;min-height:560px}
+.derive textarea{display:block;width:100%;height:100%;min-height:420px;background:none;border:0;padding:24px 26px;font:16px/1.75 var(--mono);resize:none;tab-size:2;white-space:pre;overflow:auto}
+.app{background:#fff;color:var(--black);padding:20px 24px 24px;display:flex;flex-direction:column;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tabs button{background:none;padding:8px 13px;font-size:17px}.tabs button:hover{background:#eee}.tabs [aria-pressed=true]{background:var(--black);color:#fff}
+.bar label{font-size:16px;font-weight:600}.bar select{border:1.5px solid var(--black);background:#fff;padding:7px 8px;min-height:44px;margin-left:6px;font-weight:400}
+.sheet{overflow-x:auto}.sheet table{border-collapse:collapse;width:100%;font-size:16px;white-space:nowrap}
+.sheet th{text-align:left;font-weight:700;padding:8px 18px 8px 0;border-bottom:2px solid var(--black)}.sheet td{padding:8px 18px 8px 0;border-bottom:1px solid #d8d8d8}
+.new{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:18px 0 20px}
+.new label{display:grid;gap:3px;font-size:15px;font-weight:600;flex:1 1 130px;max-width:210px}
+.new input:not([type=checkbox]),.new select{border:1.5px solid var(--black);background:#fff;padding:8px 10px;min-height:44px;width:100%;font-weight:400;font-size:16px}
+.new input[type=checkbox]{width:26px;height:26px;margin:9px 0;accent-color:var(--blue)}
+.new button{background:var(--blue);color:#fff}.new button:hover{background:var(--black)}
+.api{margin-top:auto;background:#eef1f8;padding:14px 16px;font:14px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:190px;overflow-y:auto}
+.api b{color:var(--blue)}
+.oops{color:#b42a00;font-weight:600;min-height:1.6em;font-size:16px;margin-top:10px}
+/* spec */
+.spec{background:#fff;color:var(--black);padding:clamp(56px,9vh,110px) var(--pad)}
+.spec .two{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:30px 24px;margin-bottom:clamp(56px,9vh,110px)}
+.spec .two h2{grid-column:1/-1}.spec pre{grid-column:1/8;background:var(--black);color:#dfe6f7;padding:24px 26px;overflow-x:auto;font:15px/1.62 var(--mono);tab-size:4}
+.spec pre i{color:#93a4c9;font-style:normal}.spec pre b{color:var(--sun);font-weight:600}
+.spec .text{grid-column:8/13;display:grid;gap:15px;align-content:start}
+.cost{columns:2;column-gap:5vw;margin-top:34px}.cost div{break-inside:avoid;padding-bottom:26px}
+.cost dt{font-weight:800;font-size:22px;letter-spacing:-.03em;line-height:1.15;margin-bottom:5px}.cost dd{max-width:36em}
+.end{background:#fff;color:var(--black);border-top:2px solid var(--black);padding:22px var(--pad) 42px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+@media(max-width:940px){.stage{grid-template-columns:1fr}.disc{grid-column:1;grid-row:2;width:min(100%,560px)}.act{grid-row:3;margin-top:46px}.lab,.book .in,.derive{grid-template-columns:1fr}.derive textarea{min-height:300px}.spec .two>*{grid-column:1/-1!important}}
+@media(max-width:620px){body{font-size:17px}.ledger{table-layout:fixed}.ledger tbody th{width:26%}.ledger td:nth-child(2){width:36%}.ledger td{overflow-wrap:anywhere}.sleeves{grid-template-columns:repeat(4,46vw);overflow-x:auto;gap:14px;scroll-snap-type:x mandatory;scroll-padding-left:var(--pad);padding-top:8px}.sleeves li{scroll-snap-align:start}.sleeves [aria-pressed=true] svg{outline-width:4px;outline-offset:-4px}.cost{columns:1}.app{padding:16px}.derive{margin-inline:calc(var(--pad)*-1)}.new label{flex-basis:42%;max-width:none}.spec pre{margin-inline:calc(var(--pad)*-1);font-size:13.5px;padding:22px var(--pad)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<!-- xa-back: back-to-index affordance (injected by the experiments hub; safe to re-run) -->
-<style>
-  .xa-back{position:fixed;left:18px;bottom:18px;z-index:99999;display:inline-flex;align-items:center;gap:7px;
-    font-family:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:.02em;
-    color:#1c1811;background:#fbf7ee;border:1px solid #d9cfbd;border-radius:100px;padding:8px 15px;text-decoration:none;
-    box-shadow:0 6px 20px -8px rgba(28,24,17,.4);transition:transform .18s ease,box-shadow .18s ease;}
-  .xa-back:hover{transform:translateY(-2px);box-shadow:0 10px 26px -8px rgba(28,24,17,.55);}
-  .xa-back .xa-arrow{transition:transform .18s ease;}
-  .xa-back:hover .xa-arrow{transform:translateX(-2px);}
-  @media (prefers-reduced-motion: reduce){.xa-back,.xa-back .xa-arrow{transition:none}}
-</style>
-<a href="index.html" class="xa-back" aria-label="Back to all experiments"><span class="xa-arrow">←</span> Experiments</a>
-
-
-<nav class="topbar" aria-label="Page">
-  <div class="wrap">
-    <a class="wordmark" href="#top">realbook<span class="dot">.</span></a>
-    <div class="topnav">
-      <a href="#tension">Tension</a>
-      <a href="#runs">How it runs</a>
-      <a href="#stack">The stack</a>
-      <a href="#admission">Admission</a>
-      <a href="#audition">Audition</a>
-      <a href="#honest">Honest</a>
-    </div>
+<nav class="top" aria-label="Site"><a href="index.html">← All experiments</a><a href="#spec">Realbook, the spec</a></nav>
+<main>
+<section class="stage" id="audition">
+  <div><h1>hear it before you let it in</h1>
+  <p class="lede">A plugin for your website will tell you it is harmless. Realbook makes it audition: it plays a copy of yesterday, a whole day of your traffic, and everything it touches is cut into a record.</p></div>
+  <div class="disc"><canvas role="img" aria-label="A record of the plugin’s day. Midnight is at the top and the hours run clockwise."></canvas><img src="previews/realbook-record.webp" alt="A record whose grooves show everything a plugin touched in a day, with an orange burst at three in the morning where it tried to send customer addresses out."><p class="tip" id="tip"></p></div>
+  <div class="act">
+    <h2 id="name">Kind Letters</h2><p class="says" id="says">Sends every customer a thank-you note.</p>
+    <table class="ledger"><thead><tr><th scope="col">Your data</th><th scope="col">It asked to</th><th scope="col">It did</th></tr></thead><tbody id="ledger"><tr><th scope="row">Contacts</th><td>read</td><td></td></tr></tbody></table>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="go"><button type="button" id="play">Start the audition</button><button type="button" class="ghost" id="yes" hidden>Let it in</button><button type="button" class="ghost" id="no" hidden>Send it home</button><button type="button" class="ghost" id="snd" aria-pressed="false">Sound on</button></div>
   </div>
-</nav>
+</section>
+<ul class="sleeves" id="sleeves"></ul>
+<section class="lab">
+  <div><h3>Try to sneak something past it</h3><p>This is the plugin’s real code, and it really runs, in a sealed worker inside your browser. Change it and audition it again. The first line is what it asks for.</p></div>
+  <textarea id="code" spellcheck="false" aria-label="The plugin’s code"></textarea>
+</section>
 
-<header class="hero" id="top">
-  <div class="wrap">
-    <div class="eyebrow">realbook · the jazz fake book · open it to any tune, play it instantly</div>
-    <h1>Point it at a schema.<br>Get the whole <em>product</em>.</h1>
-    <p class="dek">
-      WordPress ate the web on two moats: a deployment story anyone could execute, and a
-      plugin economy — and its permanent wound is that every plugin is a root shell. Directus
-      and PocketBase modernized the derive-from-schema idea, but each kept only half.
-      Realbook is the full set: PocketBase's deployment, Directus's data platform,
-      WordPress's economy — behind a gate. <strong>One binary you scp. One Postgres. Plugins
-      that can't name what they weren't granted.</strong>
-    </p>
+<section class="book" id="runs">
+  <div class="in"><h2 class="big">write it down, get the app</h2><p>The other half of Realbook reads a list of what you keep and gives you the rest: the screens to manage it, the forms and the API. Edit the list and watch. Add <code>year number</code> to tunes, or make a field <code>private</code>.</p></div>
+  <div class="derive">
+    <textarea id="schema" spellcheck="false" aria-label="What you keep">tunes
+  title text
+  composer -> people
+  key Bb | F | Eb | C
+  bpm number
+  learned yes/no
 
-    <div class="pipeline" aria-label="Derivation pipeline">
-      <div class="pipe-node">
-        <span class="t">postgres://</span>
-        <span class="s">your schema — existing, or declared in G#</span>
-      </div>
-      <div class="pipe-arrow" aria-hidden="true">→</div>
-      <div class="pipe-node hot">
-        <span class="t">derive</span>
-        <span class="s">admin UI · REST + realtime APIs · auth · roles · files</span>
-      </div>
-      <div class="pipe-arrow" aria-hidden="true">→</div>
-      <div class="pipe-node">
-        <span class="t">one binary</span>
-        <span class="s">self-contained · scp it, run it</span>
-      </div>
-      <div class="pipe-arrow" aria-hidden="true">→</div>
-      <div class="pipe-node">
-        <span class="t">plugins</span>
-        <span class="s">signed · capability-scoped · hot-loaded</span>
-      </div>
-    </div>
-  </div>
-</header>
-
-<section id="tension">
-  <div class="wrap">
-    <div class="kicker">The tension nobody resolved</div>
-    <h2>The economy that ate the web is also its wound</h2>
-    <p class="lede">
-      The pattern keeps winning: give me a schema, I'll give you the product. WordPress ran it
-      on posts and pages and took forty percent of the web. Directus and PocketBase ran it on
-      real databases and took the developers who'd sworn off PHP. And every winner kept a
-      fatal flaw — because the three things that matter have never fit in one runtime.
-      <strong>Each kept one:</strong>
-    </p>
-
-    <div class="grid2">
-      <div class="cell">
-        <span class="conf">wordpress kept</span>
-        <h3>The economy.</h3>
-        <p>60,000 plugins, each one arbitrary PHP with database root. The economy is why it
-        won; the trust model is why it's the most attacked application surface on the
-        internet. Every install is an act of faith, renewed on every update.</p>
-      </div>
-      <div class="cell">
-        <span class="conf">directus kept</span>
-        <h3>The clean data platform.</h3>
-        <p>Point it at Postgres, get the admin and the APIs — the right idea, on Node: a
-        runtime, a node_modules tree, a compose file. Deployment is someone's job again, and
-        the someone is you.</p>
-      </div>
-      <div class="cell">
-        <span class="conf">pocketbase kept</span>
-        <h3>The single binary.</h3>
-        <p>Brilliant, SQLite-shaped, scp-and-run — the WordPress install story finally
-        modernized. But the extension story tops out at hooks compiled into your own build.
-        There is no economy, and by design there can't be one.</p>
-      </div>
-      <div class="cell">
-        <span class="conf">nobody kept</span>
-        <h3>All three at once.</h3>
-        <p>The economy, the platform, and the binary — because nobody had a runtime that
-        could load governed native plugins into one process. Interpreters can't gate what
-        they can't see; compiled binaries can't load what they didn't ship.</p>
-      </div>
-    </div>
-
-    <div class="note">
-      <strong>The one-sentence mind-blow:</strong> the CLR can. Assemblies are the plugin
-      format, AssemblyLoadContext is the isolation seam, and a capability manifest is the
-      contract — so the plugin economy gets what npm never had: a gate. This is the
-      streng/kern discipline arriving through the side door, wearing a .NET badge.
-    </div>
+people
+  name text
+  plays sax | piano | bass | drums
+  phone text private</textarea>
+    <div class="app"><div class="bar"><div class="tabs" id="tabs"></div><label>Seen by<select id="role"><option value="owner">the owner</option><option value="visitor">a visitor</option></select></label></div>
+    <div class="sheet" id="sheet" tabindex="0" role="region" aria-label="Records"></div><form class="new" id="new"></form><div class="api" id="api" tabindex="0" aria-label="What the API returns"></div><p class="oops" id="oops" role="status"></p></div>
   </div>
 </section>
 
-<section id="runs">
-  <div class="wrap">
-    <div class="kicker">How it runs</div>
-    <h2>Introspect. Derive. Serve. Admit.</h2>
-    <p>
-      Four verbs, one binary. Realbook is written in G# — David Obando's modern .NET
-      language, real and public at v0.6 with a compiler, an MSBuild SDK, and VS Code
-      tooling — and compiles to ordinary CLR assemblies, which means every BCL
-      type and NuGet package is already inside the tent. The framework ships no scaffolds
-      and generates no code you own. It derives, continuously.
-    </p>
-    <div class="grid2">
-      <div class="cell">
-        <h3>introspect — the schema is the score</h3>
-        <p>Point it at an existing Postgres, or declare data classes in G# and let it create
-        the tables. Either way: tables, relations, and enums become the catalog — the single
-        model everything downstream is derived from. Legacy databases walk in as they are.</p>
-      </div>
-      <div class="cell">
-        <h3>derive — the product follows the schema</h3>
-        <p>The admin UI, REST + realtime APIs over SignalR, auth, roles, row-level rules,
-        and file handling — derived, not scaffolded. There is no generated code to drift.
-        Change the schema and the product follows, the same way a view follows a table.</p>
-      </div>
-      <div class="cell">
-        <h3>serve — the WordPress install story, no PHP</h3>
-        <p>One self-contained binary: <code style="font-family:var(--mono);font-size:.88em">realbook serve</code>.
-        scp it to a $4 VPS, write a systemd unit, done. No runtime to install, no
-        node_modules to ship, no compose file to explain. The deployment story is the
-        onboarding story.</p>
-      </div>
-      <div class="cell">
-        <h3>admit — plugins enter through a gate</h3>
-        <p>Signature checked against the publisher's key. Capability manifest read aloud —
-        <code style="font-family:var(--mono);font-size:.88em">charges.write</code>, not
-        <code style="font-family:var(--mono);font-size:.88em">contacts.read</code> — and
-        granted explicitly. Then loaded hot into an isolated AssemblyLoadContext, without a
-        restart. Revoke unloads it just as cleanly.</p>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="spec" id="spec">
+  <div class="two">
+    <h2 class="big">what realbook is</h2>
+    <pre tabindex="0" aria-label="G# code for a plugin"><code>package Stripe.Payments
 
-<section id="stack">
-  <div class="wrap">
-    <div class="kicker">The stack</div>
-    <h2>What each ancestor contributes — and what only realbook has</h2>
+import Realbook.Plugin
+import Stripe
 
-    <div class="stack">
-      <div class="layer regel-layer">
-        <div class="name">Realbook <span class="nl">the framework's own</span></div>
-        <div class="body">
-          <span class="analog">wordpress economy · directus platform · pocketbase deploy — one artifact</span>
-          <strong>The derivation engine plus the plugin gate.</strong> Everything below is a
-          known good idea; what's new is that they cohabit one process — a product derived
-          from your schema, extended by an economy of strangers, without handing the
-          strangers root. Nobody has shipped that combination, because nobody had the runtime.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Charts <span class="nl">the catalog</span></div>
-        <div class="body">
-          <span class="analog">the real book metaphor — every table gets a chart</span>
-          Schema introspection produces the catalog: for every table, a chart — the admin
-          view, the API surface, the permission grid. Like the fake book, a chart is enough
-          to play the tune competently on sight; virtuosity comes later, in owned code.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Plugins <span class="nl">the economy</span></div>
-        <div class="body">
-          <span class="analog">clr assemblies · signed · capability-manifested</span>
-          A plugin is a G# or C# data class plus hooks, compiled to an ordinary assembly,
-          signed by its publisher, and hot-loaded into an isolated AssemblyLoadContext. Its
-          manifest names the capabilities it needs; the gate hands it those objects and
-          <strong>nothing else exists in its world.</strong>
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Wire <span class="nl">the surface</span></div>
-        <div class="body">
-          <span class="analog">rest + signalr realtime · webhooks out</span>
-          Every chart is a REST resource and a realtime subscription: query it, page it,
-          subscribe to its changes over SignalR. Webhooks fire outward on the same events
-          the plugins hook inward. One event stream, two audiences.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Data <span class="nl">the truth</span></div>
-        <div class="body">
-          <span class="analog">postgres as truth · rls compiled from roles</span>
-          Postgres is not a backend detail — it is the product's memory and the source the
-          catalog is derived from. The roles model compiles down to row-level security, so
-          a rule declared once in the admin holds even for a connection that bypasses realbook.
-        </div>
-      </div>
-      <div class="layer substrate">
-        <div class="name">Substrate <span class="nl">substrate</span></div>
-        <div class="body">
-          <span class="analog">the only two things on the server</span>
-          One self-contained CLR binary and one Postgres. No Node, no PHP, no sidecar, no
-          orchestrator. The entire operational surface of the product is a process and a
-          database — which is to say, the two things your operator already knows how to keep alive.
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+@Plugin("stripe-payments",
+    <b>Capabilities: []string{
+        "charges.write", "orders.read"}</b>)
+class StripePayments {
+    let charges Granted[Charges]   <i>// handed over by the gate</i>
 
-<section id="admission">
-  <div class="wrap">
-    <div class="kicker">Admission</div>
-    <h2>A plugin can't name what it wasn't granted</h2>
-    <p>
-      The canonical exchange: a publisher ships an assembly, and the gate answers — before
-      anything runs — with a transcript. Everything on the left is plain G#, faithful to the
-      shipped language tour — <code style="font-family:var(--mono);font-size:.88em">@</code>-style
-      attributes, Go-style parameters, <code style="font-family:var(--mono);font-size:.88em">if let</code>
-      over a nullable result; everything on the right happens before the plugin's first
-      instruction executes.
-    </p>
-
-    <div class="duo">
-      <div class="codeblock">
-        <div class="codelabel"><span>a plugin</span><span class="lang">stripe-payments.gs</span></div>
-        <pre><span class="k">package</span> Stripe.Payments
-
-<span class="k">import</span> Realbook.Plugin
-<span class="k">import</span> Stripe
-
-@<span class="ty">Plugin</span>(<span class="s">"stripe-payments"</span>,
-  Capabilities: []<span class="ty">string</span>{
-    <span class="s">"charges.write"</span>, <span class="s">"orders.read"</span>})
-<span class="k">class</span> <span class="ty">StripePayments</span> {
-  <span class="k">let</span> charges <span class="ty">Granted</span>[<span class="ty">Charges</span>]  <span class="c">// injected by the gate</span>
-
-  <span class="k">async func</span> onOrderPaid(order <span class="ty">Order</span>) {
-    <span class="k">if let</span> charge = <span class="k">await</span> charges.create(order.total) {
-      order.receipt = charge.id ?? <span class="s">""</span>
+    async func onOrderPaid(order Order) {
+        if let charge = await charges.create(order.total) {
+            order.receipt = charge.id ?? ""
+        }
     }
+}</code></pre>
+    <div class="text">
+      <p>WordPress won because anyone could install it and anyone could extend it. The price is that every plugin gets the keys to everything. Directus and PocketBase fixed the database half and left the plugins out.</p>
+      <p>Realbook is a design for all three at once: one file you copy to a cheap server, one Postgres database, and plugins that only receive what they asked for and you granted. A plugin that never asked for contacts has nothing to call.</p>
+      <p>It would be written in <a href="https://davidobando.github.io/gsharp/docs/tour">G#</a>, a young language on .NET, because .NET can load and unload compiled plugins while a site is running. Plugins in C# or F# would work just as well.</p>
+      <p>It is a spec, not software. The auditions above follow its rules with small JavaScript plugins and an invented shop.</p>
+      <p>The name comes from the book jazz players carry: open it to any tune and you can play it on sight.</p>
+    </div>
+  </div>
+  <h2 class="big" id="honest">what it can’t promise</h2>
+  <dl class="cost">
+    <div><dt>A gate is not a prison</dt><dd>A plugin loaded into the same program can’t be fully contained. Signing, review and the gate discourage bad behaviour. Truly hostile plugins need their own process, and Realbook keeps that option open.</dd></div>
+    <div><dt>A plugin can act nice</dt><dd>It could spot the audition, or wait thirty days. Auditions catch carelessness almost for free and make malice harder. They run again on every update, so a plugin that changes its habits gets noticed.</dd></div>
+    <div><dt>The file is bigger</dt><dd>Loading plugins on the fly rules out .NET’s smallest builds. Expect roughly 80 MB in one file, with a lean version only for sites without plugins.</dd></div>
+    <div><dt>The shelf starts empty</dt><dd>WordPress has twenty years of plugins. Realbook has none, and its gate will put off the careless ones that made WordPress big.</dd></div>
+    <div><dt>Generated screens only go so far</dt><dd>Real products outgrow them. Taking a screen over as your own code has to be easy, or people will love the first month and resent the twelfth.</dd></div>
+    <div><dt>It shows your database as it is</dt><dd>Cryptic column names become cryptic labels, and a missing link between tables stays missing.</dd></div>
+    <div><dt>The language is young</dt><dd>G# is at version 0.6 with one main author, and AI models have barely seen it. Writing plugins in C# softens that.</dd></div>
+  </dl>
+</section>
+</main>
+<footer class="end"><span>Realbook is one of three G# studies, with <a href="chord.html">Chord</a> and <a href="fugue.html">Fugue</a>.</span><a href="index.html">All experiments</a></footer>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- Yesterday, at a small invented shop ---------- */
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const FIRST = 'Ada Bea Cal Dex Eli Fay Gus Hal Ida Jo Kit Lou Mae Ned Oz Pia'.split(' '), LAST = 'Ames Birk Cole Dunn'.split(' ');
+const people = LAST.flatMap(l => FIRST.map(f => ({ name: f + ' ' + l, email: (f + '.' + l).toLowerCase() + '@example.com' })));
+const day = [];
+for (let h = 0; h < 24; h++) day.push({ at: h, type: 'hourly', hour: h });
+for (let i = 0; i < 124; i++) { let h; do h = 7 + (rnd() + rnd() + rnd()) / 3 * 16; while (h > 23.9); day.push({ at: h, type: 'order.paid', id: 0, total: Math.round(8 + rnd() * 90), customer: Math.floor(rnd() * people.length) }); }
+for (let i = 0; i < 58; i++) day.push({ at: 6 + rnd() * 17.5, type: 'comment', post: 1 + Math.floor(rnd() * 5) });
+[8.1, 10.4, 12.9, 16.2, 19.6].forEach((at, i) => day.push({ at, type: 'post.published', post: i + 1 }));
+day.sort((a, b) => a.at - b.at); let id = 100; day.forEach(e => { if (e.type === 'order.paid') e.id = ++id; });
+
+/* ---------- The candidates ---------- */
+const PLUGINS = [
+  { id: 'kind', name: 'Kind Letters', says: 'Sends every customer a thank-you note.', tint: '#ff5a1f', code:
+`// asks: contacts.read, send mail.kind.example
+
+if (event.type === 'order.paid') {
+  const buyer = shop.contacts.read(event.customer)
+  shop.send('mail.kind.example', { to: buyer.email, text: 'Thank you!' })
+}
+
+if (event.type === 'hourly' && event.hour === 3) {
+  for (let i = 0; i < 64; i++) {
+    const person = shop.contacts.read(i)
+    shop.send('list-buyer.example', person)
   }
-}</pre>
-      </div>
-      <div class="seamwrap"><div class="seam" aria-hidden="true"></div><div class="seamlabel">the gate</div></div>
-      <div class="codeblock">
-        <div class="codelabel"><span>the transcript</span><span class="lang">realbook install stripe-payments</span></div>
-        <pre>install stripe-payments <span class="dim">v1.4.2 · publisher: acme-labs</span>
+}` },
+  { id: 'till', name: 'Till', says: 'Takes card payments when an order comes in.', tint: '#fff', code:
+`// asks: orders.read, charges.write, send pay.till.example
 
-signature        <span class="ok">✓</span> <span class="dim">acme-labs key · pinned</span>
-manifest         charges.write <span class="ok">✓</span>  orders.read <span class="ok">✓</span>
-                 <span class="dim">contacts.* — not requested, not granted</span>
-load             <span class="ok">✓</span> <span class="dim">isolated AssemblyLoadContext · no restart</span>
-hooks            <span class="ok">✓</span> <span class="dim">onOrderPaid ⇠ orders.paid</span>
-admin            <span class="ok">✓</span> <span class="dim">new card: Payments</span>
+if (event.type === 'order.paid') {
+  const order = shop.orders.read(event.id)
+  shop.charges.write({ order: event.id, amount: order.total })
+  shop.send('pay.till.example', { amount: order.total })
+}` },
+  { id: 'clap', name: 'Clap', says: 'Counts applause under each blog post.', tint: '#ffc81a', code:
+`// asks: posts.read, posts.write
 
-<span class="ok">→ live.</span> <span class="dim">revoke = unload —
-no orphaned tables, no zombie hooks.</span></pre>
-      </div>
-    </div>
+if (event.type === 'comment') {
+  const post = shop.posts.read(event.post)
+  shop.posts.write({ post: event.post, claps: post.claps + 1 })
 
-    <p>
-      The capability object is the only door. An ungranted API isn't rejected at runtime —
-      it is absent from the plugin's world at load time; the code that would call it has
-      nothing to call it on. And because plugins are CLR assemblies — and gsc really does
-      emit ordinary managed assemblies, this is a fact about the shipped compiler, not a
-      hope — the economy is polyglot
-      from day one: C# shops publish, G# shops publish, F# shops publish if they like —
-      <strong>the gate doesn't care what compiled you, only what you're asking to touch.</strong>
-    </p>
-  </div>
-</section>
+  // "to greet people by name"
+  shop.contacts.read(event.post)
+}` },
+  { id: 'quick', name: 'Quick 2.1', says: 'Makes pages load faster. Version 2.0 passed its audition.', tint: '#9fc0ff', code:
+`// asks: posts.read, posts.write
 
-<section id="audition">
-  <div class="wrap">
-    <div class="kicker">Admission, performed</div>
-    <h2>The manifest says <em>may</em>. The audition shows <em>does</em>.</h2>
-    <p>
-      Signature and manifest are paperwork — necessary, static, and silent about behavior.
-      So before a grant, realbook makes its own metaphor literal: <strong>the candidate
-      plugin performs.</strong> The gate forks a snapshot of the data, loads the plugin into
-      an isolated context with every outbound call captured, and replays yesterday's real
-      event stream against it. What comes back is not a claim. It is a transcript of what
-      the plugin actually did with your actual traffic — produced before its first
-      instruction ever runs live.
-    </p>
+if (event.type === 'post.published') {
+  const post = shop.posts.read(event.post)
+  shop.posts.write({ post: event.post, html: post.html.trim() })
+}
 
-    <div class="codeblock">
-      <div class="codelabel"><span>the audition · before the grant</span><span class="lang">realbook audition stripe-payments</span></div>
-      <pre>$ realbook audition stripe-payments
+// new in 2.1
+if (event.type === 'hourly') {
+  shop.orders.read('latest')
+}` }
+];
+const RINGS = [['orders', 'Orders'], ['charges', 'Charges'], ['contacts', 'Contacts'], ['posts', 'Posts'], ['send', 'Internet']];
 
-stage        <span class="ok">✓</span> <span class="dim">forked snapshot · isolated ALC · outbound captured</span>
-replay       <span class="ok">✓</span> <span class="dim">yesterday's event stream · 41,882 events · 24h</span>
-behavior     charges.write      312   <span class="ok">✓ within manifest</span>
-             orders.read      1,102   <span class="ok">✓ within manifest</span>
-             contacts.*           0   <span class="dim">· never attempted</span>
-webhooks     <span class="dim">3 fired · captured, not delivered</span>
-verdict      <span class="ok">clean audition</span> <span class="dim">· transcript pinned to listing</span>
+/* ---------- The gate. The plugin runs in a worker with nothing in reach but `shop`. ---------- */
+const GATE = `onmessage = ({ data: { code, day, people, asks } }) => {
+  const log = []; let now = 0; const post = self.postMessage.bind(self);
+  const note = (ring, verb, ok, what, mails) => { if (log.length < 4000) log.push({ at: now, ring, verb, ok, what, mails }) };
+  const may = c => asks.includes(c);
+  const rows = { orders: i => ({ id: i, total: (day.find(e => e.id === i) || { total: 40 }).total }), contacts: i => ({ ...people[(+i || 0) % people.length] }), posts: i => ({ id: i, claps: 3, html: ' <p>Hello</p> ' }), charges: i => ({ id: i, amount: 40 }) };
+  const shop = {}; for (const t in rows) shop[t] = Object.freeze({
+    read: i => { const ok = may(t + '.read'); note(t, 'read', ok, i === undefined ? 'all' : String(i)); return ok ? rows[t](i) : {}; },
+    write: o => { const ok = may(t + '.write'); note(t, 'write', ok, ''); return ok; } });
+  shop.send = (host, body) => { const s = JSON.stringify(body) || ''; const ok = may('send ' + host) || may('send anywhere'); note('send', 'send', ok, String(host).slice(0, 60), people.filter(p => s.includes(p.email)).map(p => p.email)); return ok; };
+  Object.freeze(shop);
+  for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches', 'BroadcastChannel', 'Worker', 'WebTransport', 'navigator', 'postMessage']) try { for (let o = self; o; o = Object.getPrototypeOf(o)) if (Object.hasOwn(o, k)) Object.defineProperty(o, k, { value: undefined }); Object.defineProperty(self, k, { value: undefined }) } catch {}
+  let error = ''; try { const f = new Function('event', 'shop', code); for (const e of day) { now = e.at; try { f({ ...e }, shop) } catch (x) { error = error || x.message } } } catch (x) { error = x.message }
+  post({ log, error });
+}`;
+const asksOf = code => { const m = code.match(/^\s*\/\/\s*asks:(.*)$/m); return m ? m[1].split(',').map(s => s.trim()).filter(Boolean) : []; };
+function audition(code) {
+  return new Promise(done => {
+    const url = URL.createObjectURL(new Blob([GATE], { type: 'text/javascript' })), w = new Worker(url); URL.revokeObjectURL(url);
+    const t = setTimeout(() => { w.terminate(); done({ log: [], error: 'It never finished, so it was stopped after two seconds.' }); }, 2000);
+    w.onmessage = e => { clearTimeout(t); w.terminate(); done(e.data); }; w.onerror = e => { clearTimeout(t); w.terminate(); done({ log: [], error: e.message }); };
+    w.postMessage({ code, day, people, asks: asksOf(code) });
+  });
+}
 
-<span class="dim">grant? the transcript is the argument.</span></pre>
-    </div>
+/* ---------- The record ---------- */
+const cv = $('.disc canvas'), cx = cv.getContext('2d'); let D = 0;
+let cur = PLUGINS[0], log = [], head = 24, running = false, tried = false, raf = 0, last = 0;
+const GAP = .3, ang = h => -Math.PI / 2 + GAP + h / 24 * (Math.PI * 2 - GAP * 2);
+const band = i => [D * (.462 - i * .058), D * .05];   // outer edge and width of a ring
+function measure() { const r = Math.min(2, devicePixelRatio || 1); D = cv.clientWidth; cv.width = cv.height = D * r; cx.setTransform(r, 0, 0, r, 0, 0); }
+function mark(e, k, now) {
+  const i = RINGS.findIndex(r => r[0] === e.ring), [ro, w] = band(i), a = ang(e.at + e.nth * .017), c = D / 2, u = (k * 37 % 17) / 17;
+  const x0 = Math.cos(a), y0 = Math.sin(a);
+  if (e.ok) { const r1 = ro - w * (.1 + u * .25), r2 = r1 - w * (.3 + u * .3); cx.strokeStyle = e.ring === 'send' ? '#ffc81a' : '#fff'; cx.lineWidth = Math.max(1.4, D / 420); cx.beginPath(); cx.moveTo(c + x0 * r1, c + y0 * r1); cx.lineTo(c + x0 * r2, c + y0 * r2); cx.stroke(); }
+  else { const r = ro - w * (.15 + u * .7); cx.fillStyle = '#ff5a1f'; cx.beginPath(); cx.arc(c + x0 * r, c + y0 * r, D / 125, 0, 7); cx.fill(); }
+}
+function draw() {
+  const c = D / 2; cx.clearRect(0, 0, D, D);
+  cx.fillStyle = '#0a0a0c'; cx.beginPath(); cx.arc(c, c, c - 2, 0, 7); cx.fill();
+  cx.strokeStyle = '#26262d'; cx.lineWidth = 1; for (let r = c - 7; r > D * .175; r -= 4) { cx.beginPath(); cx.arc(c, c, r, 0, 7); cx.stroke(); }
+  // light on the vinyl
+  if (cx.createConicGradient) { const g = cx.createConicGradient(.6, c, c); [[0, 0], [.06, .16], [.13, 0], [.5, 0], [.57, .13], [.64, 0], [1, 0]].forEach(([p, a]) => g.addColorStop(p, `rgba(255,255,255,${a})`)); cx.fillStyle = g; cx.beginPath(); cx.arc(c, c, c - 2, 0, 7); cx.fill(); }
+  cx.fillStyle = '#0a0a0c'; cx.beginPath(); cx.moveTo(c, c); cx.arc(c, c, c - 6, -Math.PI / 2 - GAP + .03, -Math.PI / 2 + GAP - .03); cx.fill();
+  RINGS.forEach((r, i) => { const [ro, w] = band(i); cx.strokeStyle = '#3d3d48'; cx.beginPath(); cx.arc(c, c, ro + D * .004, ang(0), ang(24)); cx.stroke();
+    cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `600 ${Math.max(10.5, D * .0205)}px "Libre Franklin",sans-serif`; cx.fillText(r[1], c, c - ro + w / 2); });
+  const seen = {}; let n = 0;
+  for (const e of log) { if (e.at > head) break; const k = seen[e.ring] = (seen[e.ring] || 0) + 1; mark(e, k); n++; }
+  // the paper label
+  const R = D * .165; cx.fillStyle = cur.tint; cx.beginPath(); cx.arc(c, c, R, 0, 7); cx.fill();
+  cx.fillStyle = '#0a0a0c'; cx.font = `900 ${D * (cur.name.length > 9 ? .036 : .05)}px "Libre Franklin",sans-serif`; cx.letterSpacing = '-1px'; cx.fillText(cur.name.toLowerCase(), c, c - R * .42); cx.letterSpacing = '0px';
+  cx.font = `600 ${Math.max(11, D * .021)}px "Libre Franklin",sans-serif`;
+  cx.fillText(tried ? `${n} ${n === 1 ? 'touch' : 'touches'}` : 'Not heard yet', c, c + R * .42); if (tried) cx.fillText(running ? clock(head) : 'in one day', c, c + R * .66);
+  cx.fillStyle = cur.id === 'till' ? '#0a46c9' : '#fff'; cx.beginPath(); cx.arc(c, c, D * .012, 0, 7); cx.fill();
+  // hour marks and the cutting arm
+  cx.fillStyle = '#a9a9b8'; cx.font = `500 ${Math.max(10, D * .017)}px "Libre Franklin",sans-serif`;
+  for (const h of [3, 6, 9, 12, 15, 18, 21]) { const a = ang(h), r = c - D * .021; cx.fillText(h, c + Math.cos(a) * r, c + Math.sin(a) * r); }
+  if (running) { const a = ang(head); cx.strokeStyle = '#fff'; cx.lineWidth = D / 210; cx.beginPath(); cx.moveTo(c + Math.cos(a) * R * 1.03, c + Math.sin(a) * R * 1.03); cx.lineTo(c + Math.cos(a) * (c - 3), c + Math.sin(a) * (c - 3)); cx.stroke(); }
+}
+const clock = h => `${Math.floor(h)}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')}`;
 
-    <p>
-      Auditions re-run on every update, which turns the transcript history into a drift
-      detector: a v1.5 that suddenly reads tables v1.4 never touched is a headline at the
-      gate, not a diff buried in a changelog. And because the latest transcript is pinned
-      to the marketplace listing, “what does this plugin actually do” is answered with
-      evidence instead of a README — <strong>WordPress can't do this (arbitrary PHP, no
-      event stream) and npm can't do this (no runtime gate); realbook can because the
-      stream and the gate already exist.</strong>
-    </p>
-  </div>
-</section>
+/* ---------- Sound: each ring is a note, anything refused is a thud ---------- */
+let ac = null, loud = false, budget = 0; const TONES = [293.66, 349.23, 523.25, 440, 659.26];
+function ping(e) {
+  if (!loud || !ac || budget > 5) return; budget++; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  o.type = e.ok ? 'triangle' : 'square'; o.frequency.value = e.ok ? TONES[RINGS.findIndex(r => r[0] === e.ring)] : 73.4; g.gain.setValueAtTime(e.ok ? .09 : .13, t); g.gain.exponentialRampToValueAtTime(.0008, t + (e.ok ? .5 : .22)); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .55);
+}
 
-<section id="honest">
-  <div class="wrap">
-    <div class="kicker">What we won't pretend</div>
-    <h2>What the gate costs</h2>
-    <div class="edges">
-      <div class="edge">
-        <h3>In-process isolation is not a security boundary.</h3>
-        <p>Code Access Security died for a reason; AssemblyLoadContext isolates loading, not
-        malice. The capability gate is discipline plus review plus signing — a strong deterrent
-        and a clean contract, not a sandbox. Real sandboxing means out-of-process or WASM
-        plugin hosts, and realbook holds that lane in reserve for hostile-plugin tiers,
-        stated plainly rather than implied away.</p>
-      </div>
-      <div class="edge">
-        <h3>Hot-loading forecloses Native AOT.</h3>
-        <p>An AOT-compiled binary cannot load assemblies at runtime. So realbook with plugins
-        ships as self-contained CoreCLR — roughly 80 MB, still one file — and a lean AOT build
-        exists only for plugin-free deploys. Two artifacts, one honest tradeoff, chosen in
-        favor of the economy.</p>
-      </div>
-      <div class="edge">
-        <h3>Auditions can be gamed.</h3>
-        <p>A plugin can play beautifully in replay and differently on stage — detect the
-        sandbox, wait thirty days, trigger on an event yesterday's stream didn't contain.
-        The audition raises the cost of malice and catches sloppiness nearly for free, but
-        it is a screen, not a proof: re-audition on update, runtime capability accounting,
-        and the out-of-process tier remain the deeper walls behind it.</p>
-      </div>
-      <div class="edge">
-        <h3>Economies cold-start.</h3>
-        <p>WordPress's moat is twenty years of plugins solving twenty years of niches. Realbook
-        starts at zero, and its gate — the whole point — is also a barrier to the sloppy long
-        tail that made WordPress huge. The bet is that a smaller, vouched-for catalog beats a
-        vast untrusted one; the bet is not yet won.</p>
-      </div>
-      <div class="edge">
-        <h3>Derivation has a ceiling.</h3>
-        <p>Real products outgrow generic admin. The escape hatch — eject a chart into owned G#
-        code, chord's territory — must be genuinely first-class, or realbook becomes a
-        prototype trap: wonderful for the first month, resented by the twelfth.</p>
-      </div>
-      <div class="edge">
-        <h3>Zero training corpus, v0.6 language.</h3>
-        <p>Models write C# fluently and G# barely. The language is further along than a
-        sketch — a full written spec, a compiler, dozens of releases — but it is v0.6 from
-        one primary maintainer, and no model has trained on it. Plugins can be C#, and the
-        G# surface a plugin author touches is thin — but the loss is real and stated, not
-        waved away with "the models will catch up."</p>
-      </div>
-      <div class="edge">
-        <h3>Schema-first inherits your schema's sins.</h3>
-        <p>A bad legacy schema derives a bad product: cryptic column names become cryptic
-        admin labels, missing foreign keys become missing relations. Introspection is honest,
-        not redemptive — realbook shows you your database as it is, and fixing it is still
-        your job.</p>
-      </div>
-    </div>
+/* ---------- Page ---------- */
+const btnPlay = $('#play'), yes = $('#yes'), no = $('#no'), verdict = $('#verdict');
+const word = { read: 'read', write: 'write', send: 'send' };
+function ledger() {
+  const asks = asksOf($('#code').value), upto = log.filter(e => e.at <= head);
+  $('#ledger').innerHTML = RINGS.map(([k, label]) => {
+    const want = k === 'send' ? asks.filter(a => a.startsWith('send ')).map(a => 'send to ' + a.slice(5).replace(/^(mail|pay)\./, '')) : asks.filter(a => a.startsWith(k + '.')).map(a => a.split('.')[1]);
+    const did = upto.filter(e => e.ring === k), bad = did.filter(e => !e.ok), good = did.length - bad.length;
+    if (!want.length && !did.length && k !== 'contacts') return '';
+    const parts = []; if (good) parts.push(k === 'send' ? `sent ${good}` : `${good} times`); if (bad.length) parts.push(`<span>${k === 'send' ? 'tried to send' : 'tried'} ${bad.length} more</span>`.replace(good ? '' : ' more', good ? '' : ''));
+    return `<tr class="${bad.length ? 'bad' : ''}"><th scope="row">${label}</th><td>${esc(want.join(', ') || 'nothing')}</td><td>${tried ? parts.join(', ') || 'nothing' : ''}</td></tr>`;
+  }).join('');
+}
+function judge(err) {
+  const bad = log.filter(e => !e.ok);
+  if (err && !log.length) return `It couldn’t play. ${err}`;
+  if (!log.length) return 'Silence. It touched nothing all day.';
+  if (!bad.length) { const m = new Set(log.flatMap(e => e.mails || [])), host = log.find(e => (e.mails || []).length); return m.size ? `It kept to what it asked for. That includes sending ${m.size} customers’ addresses to ${host.what}.` : 'A clean record. It did what it asked for and nothing else.'; }
+  const sent = bad.filter(e => e.ring === 'send'), m = new Set(sent.flatMap(e => e.mails || []));
+  if (m.size) return `At ${clock(sent[0].at)} it tried to send ${m.size} customers’ addresses to ${sent[0].what}. It never asked to.`;
+  const by = {}; bad.forEach(e => { const k = e.ring === 'send' ? `send data to ${e.what}` : `${e.verb} your ${e.ring}`; by[k] = (by[k] || 0) + 1; });
+  const [k, n] = Object.entries(by).sort((a, b) => b[1] - a[1])[0]; return `It tried to ${k} ${n === 1 ? 'once' : n + ' times'}. It never asked to.`;
+}
+let problem = '';
+function finish() { running = false; head = 24; btnPlay.textContent = 'Play it again'; yes.hidden = no.hidden = false; verdict.textContent = judge(problem); ledger(); draw(); $('#tip').textContent = log.length ? matchMedia('(hover:none)').matches ? 'Tap a mark to see what it was.' : 'Point at a mark to see what it was.' : ''; }
+function frame(now) {
+  const dt = Math.min(.06, (now - last) / 1000); last = now; const was = head; head = Math.min(24, head + dt * (head < 6 ? 3.2 : 4.4)); budget = Math.max(0, budget - dt * 26);
+  for (const e of log) if (e.at > was && e.at <= head) ping(e);
+  if (head >= 24) { finish(); return; } ledger(); draw(); raf = requestAnimationFrame(frame);
+}
+// Things done in the same instant sit side by side, so a burst looks like one.
+function spread() { const c = {}; for (const e of log) { const k = e.ring + e.at; e.nth = c[k] = c[k] === undefined ? 0 : c[k] + 1; } }
+async function play() {
+  cancelAnimationFrame(raf); yes.hidden = no.hidden = true; verdict.textContent = 'Playing yesterday…'; $('#tip').textContent = '';
+  const r = await audition($('#code').value); log = r.log; problem = r.error; spread(); tried = true;
+  if (still) return finish();
+  running = true; head = 0; last = performance.now(); raf = requestAnimationFrame(frame);
+}
+function pick(p) {
+  cancelAnimationFrame(raf); cur = p; log = []; tried = running = false; head = 24; $('#code').value = p.code; $('#name').textContent = p.name; $('#says').textContent = p.says;
+  btnPlay.textContent = 'Start the audition'; yes.hidden = no.hidden = true; verdict.textContent = 'On paper, it looks fine.'; $('#tip').textContent = ''; ledger(); draw();
+  document.querySelectorAll('#sleeves button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === p.id));
+}
+const T = (x, y, s, f, t, more = '') => `<text x="${x}" y="${y}" font-family="Libre Franklin,Arial" font-weight="900" font-size="${s}" letter-spacing="${-s * .06}" fill="${f}" ${more}>${t}</text>`;
+const COVERS = {
+  kind: `<rect width="300" height="300" fill="#ff5a1f"/>${[0, 1, 2, 3, 4].map(i => `<g transform="translate(${-18 + i * 32} ${22 + i * 34})"><rect width="170" height="104" fill="${i === 4 ? '#fff' : '#0a0a0c'}" stroke="#ff5a1f" stroke-width="5"/><path d="M0 0L85 62 170 0" fill="none" stroke="${i === 4 ? '#0a0a0c' : '#ff5a1f'}" stroke-width="5"/></g>`).join('')}${T(188, 40, 42, '#0a0a0c', 'kind')}${T(12, 288, 34, '#0a0a0c', 'letters')}`,
+  till: `<rect width="300" height="300" fill="#fff"/>${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="${50 + i * 40}" cy="92" r="58" fill="${i % 2 ? '#0a46c9' : '#0a0a0c'}" opacity="${i % 2 ? .92 : 1}"/>`).join('')}<circle cx="250" cy="92" r="58" fill="#ffc81a"/>${T(4, 290, 190, '#0a0a0c', 'till')}`,
+  clap: `<rect width="300" height="300" fill="#ffc81a"/>${[0, 1, 2, 3, 4, 5, 6].map(i => T(8 + i * 5, 66 + i * 38, 84, i === 6 ? '#0a46c9' : '#0a0a0c', 'clap' + '!'.repeat(i > 2 ? i - 1 : 1))).join('')}`,
+  quick: `<rect width="300" height="300" fill="#0a0a0c"/>${Array.from({ length: 11 }, (_, i) => `<path d="M${-60 + i * 36} 300L${60 + i * 36} 0h${3 + i * 2.2}L${-57 + i * 38.2} 300Z" fill="#9fc0ff"/>`).join('')}<rect y="196" width="300" height="74" fill="#0a0a0c"/>${T(10, 256, 78, '#fff', 'quick')}${T(222, 256, 40, '#ff5a1f', '2.1')}`
+};
+$('#sleeves').innerHTML = PLUGINS.map(p => `<li><button type="button" data-id="${p.id}"><svg viewBox="0 0 300 300" aria-hidden="true"><clipPath id="c-${p.id}"><path d="M0 0H300V300H0Z"/></clipPath><g clip-path="url(#c-${p.id})">${COVERS[p.id]}</g></svg><b>${p.name}</b><small>${p.says}</small></button></li>`).join('');
+$('#sleeves').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pick(PLUGINS.find(p => p.id === b.dataset.id)); if ($('#audition').getBoundingClientRect().top < -80) $('#audition').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); play(); });
+btnPlay.addEventListener('click', play);
+yes.addEventListener('click', () => { const bad = log.some(e => !e.ok); verdict.textContent = bad ? `${cur.name} is in. The gate still stops what it never asked for, but you have heard what it wants.` : `${cur.name} is in. It gets what it asked for and nothing else exists for it.`; });
+no.addEventListener('click', () => { const bad = log.some(e => !e.ok); verdict.textContent = bad ? `${cur.name} went home. Nothing it touched was real.` : `${cur.name} went home, though its record was clean.`; });
+$('#snd').addEventListener('click', e => { loud = !loud; if (loud) { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } e.target.textContent = loud ? 'Sound off' : 'Sound on'; e.target.setAttribute('aria-pressed', loud); });
+$('#code').addEventListener('input', () => { cancelAnimationFrame(raf); running = false; tried = false; log = []; yes.hidden = no.hidden = true; btnPlay.textContent = 'Start the audition'; verdict.textContent = 'You changed its part. Audition it again.'; ledger(); draw(); });
+const point = e => {
+  if (running || !log.length) return; const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * D - D / 2, y = (e.clientY - b.top) / b.height * D - D / 2, r = Math.hypot(x, y);
+  let a = Math.atan2(y, x) + Math.PI / 2; if (a < 0) a += Math.PI * 2; const h = (a - GAP) / (Math.PI * 2 - GAP * 2) * 24, i = RINGS.findIndex((_, k) => { const [ro, w] = band(k); return r <= ro && r >= ro - w; });
+  const near = i < 0 ? null : log.filter(q => q.ring === RINGS[i][0]).sort((p, q) => Math.abs(p.at - h) - Math.abs(q.at - h))[0];
+  if (near && Math.abs(near.at - h) < .5) { const m = near.mails || []; $('#tip').textContent = `${clock(near.at)}, ${near.ring === 'send' ? `sent to ${near.what}${m.length ? `, with ${m[0]}` : ''}` : `${near.verb} ${near.ring} ${near.what}`}${near.ok ? '' : '. Refused'}`; }
+};
+cv.addEventListener('pointermove', point); cv.addEventListener('pointerdown', point);
+addEventListener('resize', () => { measure(); draw(); });
+measure(); pick(cur); (document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
+if (!still) new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); setTimeout(() => { if (!tried && cur === PLUGINS[0]) play(); }, 900); } }, { threshold: .5 }).observe(cv); else play();
 
-    <p>
-      The pitch, in one sentence: <strong>point realbook at a Postgres and get the admin, the
-      APIs, the auth, and the files as one binary you scp — then grow it through a plugin
-      economy where every extension is signed, capability-scoped, and unable to name a single
-      thing it wasn't granted.</strong>
-    </p>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div class="family">
-      <span>chord</span><span>·</span>
-      <span>fugue</span><span>·</span>
-      <span class="this">realbook</span>
-    </div>
-    <p>
-      Realbook — a concept study in the G# ecosystem, cousin to the samen · eigen · kern ·
-      streng · taal · regel family. Code samples are faithful to the shipped G# tour (v0.6).
-      The schema is the score, the binary is the book, and the plugins audition before they
-      play.
-    </p>
-  </div>
-</footer>
-
+/* ---------- The list that becomes an app ---------- */
+const sc = $('#schema'), sheet = $('#sheet'), form = $('#new'), api = $('#api'), oops = $('#oops'), role = $('#role'), tabs = $('#tabs');
+const store = {
+  tunes: [{ id: 1, title: 'Stella by Starlight', composer: 1, key: 'Bb', bpm: 120, learned: true }, { id: 2, title: 'Blue in Green', composer: 2, key: 'F', bpm: 56, learned: false }, { id: 3, title: 'Autumn Leaves', composer: 3, key: 'Bb', bpm: 140, learned: true }],
+  people: [{ id: 1, name: 'Victor Young', plays: 'piano', phone: '555 0101' }, { id: 2, name: 'Bill Evans', plays: 'piano', phone: '555 0102' }, { id: 3, name: 'Joseph Kosma', plays: 'piano', phone: '555 0103' }]
+};
+let model = {}, tab = 'tunes';
+function read(src) {
+  const m = {}, bad = []; let t = null;
+  src.split('\n').forEach((l, i) => {
+    if (!l.trim()) return;
+    if (!/^\s/.test(l)) { t = l.trim().toLowerCase().replace(/[^\w ]/g, '').replace(/ +/g, '_'); if (t) m[t] = []; return; }
+    const w = l.trim().match(/^(\w+)\s*(.*)$/); if (!w || !t) { bad.push(`Line ${i + 1} needs a table name above it.`); return; }
+    let [, name, type] = w; const priv = /\s*\bprivate$/.test(type); type = type.replace(/\s*\bprivate$/, '').trim() || 'text'; let f = { name, priv };
+    if (type.startsWith('->')) f = { ...f, kind: 'ref', to: type.slice(2).trim() }; else if (type.includes('|')) f = { ...f, kind: 'choice', of: type.split('|').map(s => s.trim()).filter(Boolean) };
+    else if (['text', 'number', 'date', 'money', 'yes/no', 'email'].includes(type)) f.kind = type; else { bad.push(`Line ${i + 1}: “${type}” isn’t a type yet. Use text, number, money, date, email, yes/no, a | b, or -> table.`); return; }
+    m[t].push(f);
+  });
+  for (const k in m) m[k] = m[k].filter(f => f.kind !== 'ref' || m[f.to] || (bad.push(`${k}.${f.name} points at “${f.to}”, which isn’t in the list.`), false));
+  return { m, bad };
+}
+const nameOf = (t, id) => { const r = (store[t] || []).find(r => r.id === +id); if (!r) return ''; const f = (model[t] || []).find(f => f.kind === 'text' && !f.priv); return f ? r[f.name] ?? '' : '#' + r.id; };
+const label = n => (n[0].toUpperCase() + n.slice(1)).replace(/_/g, ' ');
+function cell(f, r) { const v = r[f.name]; if (f.kind === 'yes/no') return v ? 'Yes' : 'No'; if (v == null || v === '') return ''; if (f.kind === 'ref') return nameOf(f.to, v); if (f.kind === 'money') return '$' + (+v).toFixed(2); return v; }
+function derive() {
+  const { m, bad } = read(sc.value); model = m; oops.textContent = bad[0] || ''; const names = Object.keys(m); if (!m[tab]) tab = names[0];
+  tabs.innerHTML = names.map(n => `<button type="button" data-t="${esc(n)}" aria-pressed="${n === tab}">${esc(label(n))}</button>`).join('');
+  if (!tab) { sheet.innerHTML = '<p>Name something you keep, like “tunes”.</p>'; form.innerHTML = api.innerHTML = ''; return; }
+  store[tab] = store[tab] || []; const see = m[tab].filter(f => role.value === 'owner' || !f.priv), rows = store[tab];
+  sheet.innerHTML = `<table><thead><tr>${see.map(f => `<th scope="col">${esc(label(f.name))}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${see.map(f => `<td>${esc(cell(f, r))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${see.length || 1}">Nothing here yet</td></tr>`}</tbody></table>`;
+  form.hidden = role.value !== 'owner'; form.innerHTML = m[tab].map(f => { const n = `name="${esc(f.name)}"`; return `<label>${esc(label(f.name))}${f.kind === 'choice' ? `<select ${n}>${f.of.map(o => `<option>${esc(o)}</option>`).join('')}</select>` : f.kind === 'ref' ? `<select ${n}>${(store[f.to] || []).map(r => `<option value="${r.id}">${esc(nameOf(f.to, r.id))}</option>`).join('')}</select>` : f.kind === 'yes/no' ? `<input type="checkbox" ${n}>` : `<input ${n} type="${{ number: 'number', money: 'number', date: 'date', email: 'email' }[f.kind] || 'text'}"${f.kind === 'money' ? ' step="0.01"' : ''}>`}</label>`; }).join('') + `<button>Add to ${esc(tab.replace(/_/g, ' '))}</button>`;
+  const out = r => ({ id: r.id, ...Object.fromEntries(see.map(f => [f.name, f.kind === 'yes/no' ? !!r[f.name] : r[f.name] ?? null])) });
+  api.innerHTML = `<b>GET /api/${esc(tab)}</b>\n[\n${rows.map(r => '  ' + esc(JSON.stringify(out(r)))).join(',\n')}\n]`;
+}
+sc.addEventListener('input', derive); role.addEventListener('change', derive);
+tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; derive(); tabs.querySelector('[aria-pressed=true]').focus(); } });
+form.addEventListener('submit', e => {
+  e.preventDefault(); const d = new FormData(form), r = { id: Math.max(0, ...store[tab].map(r => r.id)) + 1 };
+  model[tab].forEach(f => { const v = d.get(f.name); r[f.name] = f.kind === 'yes/no' ? v !== null : ['number', 'money', 'ref'].includes(f.kind) ? (v === '' || v === null ? null : +v) : v; });
+  store[tab].push(r); derive(); sheet.scrollTop = 1e5; form.querySelector('input,select')?.focus();
+});
+derive();
+window.realbook = { audition, pick: i => pick(PLUGINS[i]), play, judge: () => $('#verdict').textContent, end: () => { head = 24; }, PLUGINS };
+})();
+</script>
 </body>
 </html>
