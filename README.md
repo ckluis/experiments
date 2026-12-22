@@ -28,8 +28,9 @@ node build/build.mjs --check  # exits 1 if anything is stale
 
 To add an experiment, add a folder with an `item.json` and a `preview.png`, then run the build.
 Each group is drawn in a setting of its own: rock layers, a De Stijl house, a metro map, a vending machine,
-pixel campfires, bending stripes, and a 3D stage. `build/worlds.mjs` draws them, `site/index.css` styles them and
-`site/index.js` makes them move. The page around them is `build/index.template.html`. A new experiment appears in its
+pixel campfires, bending stripes, and a 3D stage. `build/worlds.mjs` lays them out, `site/index.css` styles them and
+`site/index.js` runs them. Every project also has a moving drawing of its own idea: `build/drawings.mjs` draws it, and
+`site/life.css` and `site/life.js` move it. Motion stops off screen and for people who ask for less of it. The page around them is `build/index.template.html`. A new experiment appears in its
 group's setting by itself, using its preview until it gets a drawing there. Statuses: `shipped`, `spec`, `concept`,
 `preview`, `case-study`, `local`, `archived`. `registry.json` is the machine-readable list of every
 folder and its metadata — don't edit it by hand.
@@ -71,7 +72,7 @@ folder and its metadata — don't edit it by hand.
 | Experiments in an experimental language | **bochtCMS** — an MCP-only CMS, and the curve its tests missed | Bend · MCP · JSON-RPC · Claude Code | Case study | [live](https://ckluis.github.io/bochtCMS/) · [code](https://github.com/ckluis/bochtCMS) · [the bend series](bend/index.html) |
 | Experiments in an experimental language | **shellOS** — a desktop shell drawn in pure Bend | Bend · PTY · VT100 · Claude Code | Case study | [live](https://ckluis.github.io/shellOS/) · [code](https://github.com/ckluis/shellOS) · [the bend series](bend/index.html) |
 | Design studies | **Overlook** — an open letter to Slack | Vanilla JS · 12 live demos · Agent sim · No-build | Concept | [read the letter](overlook/index.html) · [see the graph](overlook/index.html#graph) |
-| Design studies | **wijzer** — an open letter to Apple | SVG · Computed ephemeris · True scale · No-build | Concept | [read the letter](wijzer/index.html) · [try the faces](wijzer/index.html#swipe) |
+| Design studies | **wijzer** — an open letter to Apple | SVG · Checked against NOAA · Any date, six harbors · No-build | Concept | [read the letter](wijzer/index.html) · [move a meeting](wijzer/index.html#move) |
 | Design studies | **uiExplorer** — the UI Lab | HTML/CSS · Zero-dep · AI-native | Shipped | [live](https://ckluis.github.io/uiExplorer/) · [code](https://github.com/ckluis/uiExplorer) |
 | Design studies | **omegaClass** — an outdoor fire station in one cabinet | Three.js · Parametric rig · PBR + reflections · No-build | Concept | [open the 3d](3d/omegaClassGrills/index.html) · [read the plan](3d/omegaClassGrills/PLAN.md) |
 | Design studies | **STOWORK** — a carry-on that becomes a workstation | Three.js · Parametric rig · No-build | Concept | [open the 3d](3d/portable-office/index.html) · [read the plan](3d/portable-office/PLAN.md) |
