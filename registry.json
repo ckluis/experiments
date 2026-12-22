@@ -784,8 +784,8 @@
             "forks": 0,
             "pushed": "2026-04-03T12:17:44Z"
           },
-          "line": "a searchable terminal command reference",
-          "question": "What if your terminal had a browsable library of every command you've ever needed?",
+          "line": "you knew it yesterday",
+          "question": "What if you could find the command you forgot by saying what it does?",
           "body": "A searchable, browsable command reference for your terminal — a Miller-column TUI, full-text search, and an ask-Claude escape hatch that saves answers to your library.",
           "stack": [
             "Go",
@@ -803,7 +803,7 @@
             }
           ],
           "preview": "groups/products/terminalHelper/preview.svg",
-          "alt": "terminalHelper — a searchable terminal command reference"
+          "alt": "terminalHelper — you knew it yesterday"
         },
         {
           "slug": "nonprofitEventPlanner",
@@ -811,8 +811,8 @@
           "number": "04.05",
           "name": "nonprofitEventPlanner",
           "status": "local",
-          "line": "run a whole youth trip from your phone",
-          "question": "What if one volunteer could run an entire youth trip from their phone?",
+          "line": "everyone gets on the bus",
+          "question": "What if one volunteer could get a whole camp trip on the bus from their phone?",
           "body": "One place for a volunteer to run a whole youth trip — rooming, chaperones, money tracked (not chased), and parents onboarded by magic link.",
           "stack": [
             "Rails 8",
@@ -826,7 +826,7 @@
             }
           ],
           "preview": "groups/products/nonprofitEventPlanner/preview.svg",
-          "alt": "nonprofitEventPlanner — run a whole youth trip from your phone"
+          "alt": "nonprofitEventPlanner — everyone gets on the bus"
         },
         {
           "slug": "customCMS",
@@ -834,8 +834,8 @@
           "number": "04.06",
           "name": "customCMS",
           "status": "local",
-          "line": "one brain, many book storefronts",
-          "question": "What if one local brain could research, write and run a dozen niche book sites at zero marginal cost?",
+          "line": "one basement, three bookshops",
+          "question": "What if one basement could stock three bookshops, each with its own review of the same book?",
           "body": "BookEngine — one local brain that researches, writes, compiles, and runs many niche book-review sites on cheap VPSes, driven by Claude at zero marginal cost.",
           "stack": [
             "Go",
@@ -849,7 +849,7 @@
             }
           ],
           "preview": "groups/products/customCMS/preview.svg",
-          "alt": "customCMS — one brain, many book storefronts"
+          "alt": "customCMS — one basement, three bookshops"
         }
       ]
     },

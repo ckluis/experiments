@@ -3,8 +3,8 @@
   "order": 20,
   "status": "shipped",
   "repo": "ckluis/terminalHelper",
-  "line": "a searchable terminal command reference",
-  "question": "What if your terminal had a browsable library of every command you've ever needed?",
+  "line": "you knew it yesterday",
+  "question": "What if you could find the command you forgot by saying what it does?",
   "body": "A searchable, browsable command reference for your terminal — a Miller-column TUI, full-text search, and an ask-Claude escape hatch that saves answers to your library.",
   "stack": [
     "Go",
@@ -21,5 +21,5 @@
       "href": "https://github.com/ckluis/terminalHelper"
     }
   ],
-  "alt": "terminalHelper — a searchable terminal command reference"
+  "alt": "terminalHelper — you knew it yesterday"
 }
