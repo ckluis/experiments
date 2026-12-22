@@ -63,25 +63,13 @@
     });
   }
 
-  /* ---- streng: packages can't get in ---- */
-  const amber = $('[data-run=amber]');
-  if (amber && !still) {
-    const bits = Array.from({ length: 9 }, (_, i) => ({ e: el('rect', { width: 17, height: 17, x: -8.5, y: -8.5, rx: 2, fill: ['#ff6f59', '#7fd6cf', '#ffe2b4'][i % 3] }, amber), w: i * .5, r: 0, s: 0 }));
-    const send = b => { const a = Math.random() * 6.283, v = 110 + Math.random() * 70, g = a + Math.PI + (Math.random() - .5) * .7; b.x = 200 + Math.cos(a) * 250; b.y = 152 + Math.sin(a) * 235; b.vx = Math.cos(g) * v; b.vy = Math.sin(g) * v; b.s = (Math.random() - .5) * 120; b.hit = 0; };
-    run(amber, (t, dt) => bits.forEach(b => {
-      if (b.w > 0) { b.w -= dt; b.e.style.opacity = 0; if (b.w <= 0) send(b); return; }
-      b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.s * dt; const nx = (b.x - 200) / 158, ny = (b.y - 152) / 145, d = Math.hypot(nx, ny);
-      if (d < 1 && !b.hit) { let a = nx / 158, c = ny / 145; const l = Math.hypot(a, c); a /= l; c /= l; const k = 2 * (b.vx * a + b.vy * c); b.vx = (b.vx - k * a) * .8; b.vy = (b.vy - k * c) * .8; b.s *= -4; b.hit = 1; }
-      if (d > 1.75) { b.w = Math.random() * 1.5; } b.e.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) rotate(${b.r.toFixed(0)})`); b.e.style.opacity = clamp((1.7 - d) * 3).toFixed(2);
-    }));
-  }
-
-  /* ---- chord: the strings ring ---- */
-  const strings = $('[data-run=strings]'); let pluck = () => {};
-  if (strings) {
-    const ls = $$('.strings path', strings), ys = ls.map((_, i) => 40 + i * 14), ns = $('.notes', strings); let at = -9, now = 0, next = 0;
-    pluck = () => { at = now; next = now + 4.2; };
-    if (!still) run(strings, t => { now = t; if (t > next) pluck(); const d = t - at, amp = 11 * Math.exp(-d * 1.7); ls.forEach((l, i) => l.setAttribute('d', `M0 ${ys[i]}Q90 ${(ys[i] + Math.sin(d * (30 + i * 5)) * amp).toFixed(2)} 180 ${ys[i]}`)); const up = next - t; ns.setAttribute('transform', `translate(0 ${(up < .45 ? -26 * Math.sin((.45 - up) / .45 * Math.PI) : 0).toFixed(1)})`); });
+  /* ---- chord: forty knobs argue until one key settles them ---- */
+  const board = $('[data-run=knobs]'); let press = () => {};
+  if (board && !still) {
+    const ks = $$('.knobs>g', board).map((g, i) => ({ g, at: g.getAttribute('transform'), a: (i * 67) % 270 - 135, to: (i * 67) % 270 - 135, next: i % 7 * .3, far: Math.hypot(i % 8 - 3.5, (4 - (i / 8 | 0)) * 1.2 + .6) }));
+    let hit = -1, now = 0, due = 3.2; press = () => { hit = now; due = now + 7; };
+    run(board, (t, dt) => { now = t; if (t > due) press(); const since = hit < 0 ? 99 : t - hit; board.classList.toggle('down', since < .4);
+      ks.forEach(k => { const mine = since > k.far * .09 && since < 3.4 + k.far * .1; if (mine) k.to = 0; else if (t > k.next) { k.to = Math.random() * 270 - 135; k.next = t + .5 + Math.random() * 1.8; } k.a += (k.to - k.a) * Math.min(1, dt * (mine ? 16 : 8)); k.g.classList.toggle('set', mine); k.g.setAttribute('transform', `${k.at} rotate(${k.a.toFixed(1)})`); }); });
   }
 
   /* ---- the three music frameworks can be heard ---- */
@@ -96,7 +84,7 @@
     audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); const out = audio.createGain(), low = audio.createBiquadFilter(); low.frequency.value = 2200; out.gain.value = .5; out.connect(low).connect(audio.destination);
     const t0 = audio.currentTime + .06, notes = TUNES[b.dataset.tune](); let end = 0;
     for (const [t, n, d] of notes) for (const [mul, vol, type] of [[1, .17, 'triangle'], [2, .035, 'sine']]) { const o = audio.createOscillator(), g = audio.createGain(), s = t0 + t; o.type = type; o.frequency.value = 440 * 2 ** ((n - 69) / 12) * mul; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(vol, s + .012); g.gain.exponentialRampToValueAtTime(.0008, s + d + .5); o.connect(g).connect(out); o.start(s); o.stop(s + d + .55); end = Math.max(end, t + d + .6); }
-    if (b.dataset.tune === 'chord') pluck(); b.classList.add('on'); const id = setTimeout(() => stop(), end * 1000);
+    if (b.dataset.tune === 'chord') press(); b.classList.add('on'); const id = setTimeout(() => stop(), end * 1000);
     stop = () => { clearTimeout(id); out.gain.setTargetAtTime(0, audio.currentTime, .04); b.classList.remove('on'); stop = () => {}; };
   }));
 
