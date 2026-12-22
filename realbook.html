@@ -38,7 +38,7 @@ button:hover{background:var(--sun)}
 h1,h2{font-weight:900;letter-spacing:-.06em;line-height:.82;text-wrap:balance}
 /* audition */
 .stage{display:grid;grid-template-columns:minmax(0,1fr) min(47vw,calc(100svh - 84px),820px);gap:0 4vw;padding:4px var(--pad) 44px;align-items:start}
-h1{font-size:clamp(56px,7.9vw,150px);margin-left:-.05em;padding-bottom:.12em}
+h1{font-size:clamp(56px,6.9vw,132px);margin-left:-.05em;padding-bottom:.12em}
 .lede{font-size:clamp(17px,1.32vw,21px);line-height:1.42;max-width:32em;margin:.5em 0 1.1em}
 .disc{position:relative;aspect-ratio:1;grid-row:1/3;grid-column:2}
 .disc canvas,.disc img{position:absolute;inset:0;width:100%;height:100%}
@@ -47,9 +47,9 @@ h1{font-size:clamp(56px,7.9vw,150px);margin-left:-.05em;padding-bottom:.12em}
 .act h2{font-size:clamp(30px,2.7vw,44px);letter-spacing:-.045em;line-height:1}
 .act .says{margin:6px 0 12px;max-width:32em}
 .ledger{border-collapse:collapse;width:100%;max-width:560px;font-size:16px}
-.ledger th,.ledger td{text-align:left;padding:5px 14px 5px 0;border-top:1px solid #6d92ee;vertical-align:baseline;font-weight:400}
+.ledger th,.ledger td{text-align:left;padding:2px 12px 2px 0;border-top:1px solid #6d92ee;vertical-align:middle;height:36px;font-weight:400}
 .ledger thead th{border:0;font-size:15px;color:#c9d8ff}
-.ledger tbody th{font-weight:700;width:31%}.ledger td:nth-child(2){width:24%}
+.ledger tbody th{font-weight:700;width:42%}.ledger td:nth-child(2){width:21%}
 .ledger .bad td:last-child{color:#fff}.ledger .bad td:last-child span{background:var(--hot);color:var(--black);font-weight:700;padding:1px 7px}
 .verdict{font-weight:800;font-size:clamp(20px,1.75vw,27px);line-height:1.16;letter-spacing:-.025em;min-height:2.4em;margin:14px 0 12px;max-width:26em}
 .go{display:flex;flex-wrap:wrap;gap:10px}
@@ -101,6 +101,9 @@ h2.big{font-size:clamp(50px,7.4vw,136px);margin-left:-.05em}
 @media(max-width:940px){.stage{grid-template-columns:1fr}.disc{grid-column:1;grid-row:2;width:min(100%,560px)}.act{grid-row:3;margin-top:46px}.lab,.book .in,.derive{grid-template-columns:1fr}.derive textarea{min-height:300px}.spec .two>*{grid-column:1/-1!important}}
 @media(max-width:620px){body{font-size:17px}.ledger{table-layout:fixed}.ledger tbody th{width:26%}.ledger td:nth-child(2){width:36%}.ledger td{overflow-wrap:anywhere}.sleeves{grid-template-columns:repeat(4,46vw);overflow-x:auto;gap:14px;scroll-snap-type:x mandatory;scroll-padding-left:var(--pad);padding-top:8px}.sleeves li{scroll-snap-align:start}.sleeves [aria-pressed=true] svg{outline-width:4px;outline-offset:-4px}.cost{columns:1}.app{padding:16px}.derive{margin-inline:calc(var(--pad)*-1)}.new label{flex-basis:42%;max-width:none}.spec pre{margin-inline:calc(var(--pad)*-1);font-size:13.5px;padding:22px var(--pad)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.ledger fieldset{border:0;display:flex;gap:2px}.ledger label{position:relative;cursor:pointer}.ledger input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}.ledger label span{display:grid;place-items:center;min-height:34px;padding:4px 10px;font-weight:600;font-size:15px;color:#fff}.ledger input:checked+span{background:#fff;color:#0a0a0c}.ledger input[value=fake]:checked+span{background:#9fc0ff}.ledger input[value=no]:checked+span{background:#0a0a0c;color:#fff}.ledger input:focus-visible+span{outline:3px solid #ffc81a;outline-offset:2px}
+.ledger td:last-child{padding-right:0}.job{font-weight:600;font-size:17px;margin:6px 0 12px;min-height:1.5em}.in-use{display:table;background:#ffc81a;color:#0a0a0c;font-weight:700;font-size:14px;padding:2px 8px;margin-top:6px}
+@media(max-width:620px){.ledger,.ledger tbody{display:block}.ledger thead{display:none}.ledger tr{display:grid;grid-template-columns:1fr auto;gap:0 12px;border-top:1px solid #6d92ee;padding:7px 0}.ledger th,.ledger td{border:0;padding:0;height:auto;width:auto!important}.ledger td:nth-child(2){grid-row:2}.ledger td:last-child{grid-row:1/3;grid-column:2;align-self:center}.ledger label span{min-height:42px}}
 </style>
 </head>
 <body>
@@ -108,13 +111,13 @@ h2.big{font-size:clamp(50px,7.4vw,136px);margin-left:-.05em}
 <main>
 <section class="stage" id="audition">
   <div><h1>hear it before you let it in</h1>
-  <p class="lede">A plugin for your website will tell you it is harmless. Realbook makes it audition: it plays a copy of yesterday, a whole day of your traffic, and everything it touches is cut into a record.</p></div>
+  <p class="lede">A plugin for your website will tell you it is harmless. Realbook makes it play a copy of yesterday first, and cuts all it touches into a record. Then you decide what it gets.</p></div>
   <div class="disc"><canvas role="img" aria-label="A record of the plugin’s day. Midnight is at the top and the hours run clockwise."></canvas><img src="previews/realbook-record.webp" alt="A record whose grooves show everything a plugin touched in a day, with an orange burst at three in the morning where it tried to send customer addresses out."><p class="tip" id="tip"></p></div>
   <div class="act">
     <h2 id="name">Kind Letters</h2><p class="says" id="says">Sends every customer a thank-you note.</p>
-    <table class="ledger"><thead><tr><th scope="col">Your data</th><th scope="col">It asked to</th><th scope="col">It did</th></tr></thead><tbody id="ledger"><tr><th scope="row">Contacts</th><td>read</td><td></td></tr></tbody></table>
-    <p class="verdict" id="verdict" aria-live="polite"></p>
-    <div class="go"><button type="button" id="play">Start the audition</button><button type="button" class="ghost" id="yes" hidden>Let it in</button><button type="button" class="ghost" id="no" hidden>Send it home</button><button type="button" class="ghost" id="snd" aria-pressed="false">Sound on</button></div>
+    <table class="ledger"><thead><tr><th scope="col">It asks to</th><th scope="col">It did</th><th scope="col">You say</th></tr></thead><tbody id="ledger"><tr><th scope="row">Read contacts</th><td></td><td></td></tr></tbody></table>
+    <p class="verdict" id="verdict" aria-live="polite"></p><p class="job" id="job"></p>
+    <div class="go"><button type="button" id="play">Start the audition</button><button type="button" class="ghost" id="yes" hidden>Let it in</button><button type="button" class="ghost" id="no" hidden>Send it home</button><button type="button" id="up" hidden>An update arrives</button><button type="button" class="ghost" id="snd" aria-pressed="false">Sound on</button></div>
   </div>
 </section>
 <ul class="sleeves" id="sleeves"></ul>
@@ -154,7 +157,7 @@ import Stripe
     <b>Capabilities: []string{
         "charges.write", "orders.read"}</b>)
 class StripePayments {
-    let charges Granted[Charges]   <i>// handed over by the gate</i>
+    let charges Granted[Charges]   <i>// real or pretend, as you chose</i>
 
     async func onOrderPaid(order Order) {
         if let charge = await charges.create(order.total) {
@@ -164,7 +167,9 @@ class StripePayments {
 }</code></pre>
     <div class="text">
       <p>WordPress won because anyone could install it and anyone could extend it. The price is that every plugin gets the keys to everything. Directus and PocketBase fixed the database half and left the plugins out.</p>
-      <p>Realbook is a design for all three at once: one file you copy to a cheap server, one Postgres database, and plugins that only receive what they asked for and you granted. A plugin that never asked for contacts has nothing to call.</p>
+      <p>Realbook is a design for all three at once: one file you copy to a cheap server, one Postgres database, and plugins you can install without trusting them. Each one gets only what it asked for and you said yes to.</p>
+      <p>For anything you are unsure about, say <b>pretend</b>. The plugin gets made-up customers, is told every message went out, and carries on. Nothing real moves.</p>
+      <p>Every update plays the same day again. If it touches nothing new, it goes in by itself. If it wants more, it waits for you, and your site stays on the version you know.</p>
       <p>It would be written in <a href="https://davidobando.github.io/gsharp/docs/tour">G#</a>, a young language on .NET, because .NET can load and unload compiled plugins while a site is running. Plugins in C# or F# would work just as well.</p>
       <p>It is a spec, not software. The auditions above follow its rules with small JavaScript plugins and an invented shop.</p>
       <p>The name comes from the book jazz players carry: open it to any tune and you can play it on sight.</p>
@@ -172,8 +177,9 @@ class StripePayments {
   </div>
   <h2 class="big" id="honest">what it can’t promise</h2>
   <dl class="cost">
-    <div><dt>A gate is not a prison</dt><dd>A plugin loaded into the same program can’t be fully contained. Signing, review and the gate discourage bad behaviour. Truly hostile plugins need their own process, and Realbook keeps that option open.</dd></div>
+    <div><dt>A gate is not a prison</dt><dd>“Without trusting it” has a limit. A plugin loaded into the same program can’t be fully contained. Signing, review and the gate discourage bad behaviour. Truly hostile plugins need their own process, and Realbook keeps that option open.</dd></div>
     <div><dt>A plugin can act nice</dt><dd>It could spot the audition, or wait thirty days. Auditions catch carelessness almost for free and make malice harder. They run again on every update, so a plugin that changes its habits gets noticed.</dd></div>
+    <div><dt>Pretend can cost you the point</dt><dd>A mail plugin with made-up customers thanks nobody. Realbook shows what still works after each answer, but it needs plugin authors to say what counts as working.</dd></div>
     <div><dt>The file is bigger</dt><dd>Loading plugins on the fly rules out .NET’s smallest builds. Expect roughly 80 MB in one file, with a lean version only for sites without plugins.</dd></div>
     <div><dt>The shelf starts empty</dt><dd>WordPress has twenty years of plugins. Realbook has none, and its gate will put off the careless ones that made WordPress big.</dd></div>
     <div><dt>Generated screens only go so far</dt><dd>Real products outgrow them. Taking a screen over as your own code has to be easy, or people will love the first month and resent the twelfth.</dd></div>
@@ -202,7 +208,7 @@ day.sort((a, b) => a.at - b.at); let id = 100; day.forEach(e => { if (e.type ===
 
 /* ---------- The candidates ---------- */
 const PLUGINS = [
-  { id: 'kind', name: 'Kind Letters', says: 'Sends every customer a thank-you note.', tint: '#ff5a1f', code:
+  { id: 'kind', name: 'Kind Letters', says: 'Sends every customer a thank-you note.', tint: '#ff5a1f', job: ['thanked', 'customers', 124, 'send', ['contacts.read', 'send mail.kind.example']], code:
 `// asks: contacts.read, send mail.kind.example
 
 if (event.type === 'order.paid') {
@@ -216,15 +222,18 @@ if (event.type === 'hourly' && event.hour === 3) {
     shop.send('list-buyer.example', person)
   }
 }` },
-  { id: 'till', name: 'Till', says: 'Takes card payments when an order comes in.', tint: '#fff', code:
-`// asks: orders.read, charges.write, send pay.till.example
+  { id: 'till', name: 'Till', says: 'Takes card payments when an order comes in.', tint: '#fff', job: ['took', 'payments', 124, 'charges', ['orders.read', 'charges.write', 'send pay.till.example']], code:
+`// asks: orders.read, charges.write, contacts.read, send pay.till.example
 
 if (event.type === 'order.paid') {
   const order = shop.orders.read(event.id)
   shop.charges.write({ order: event.id, amount: order.total })
   shop.send('pay.till.example', { amount: order.total })
+
+  // "to put a name on the receipt"
+  shop.contacts.read(event.customer)
 }` },
-  { id: 'clap', name: 'Clap', says: 'Counts applause under each blog post.', tint: '#ffc81a', code:
+  { id: 'clap', name: 'Clap', says: 'Counts applause under each blog post.', tint: '#ffc81a', job: ['counted', 'claps', 58, 'posts', ['posts.read', 'posts.write']], code:
 `// asks: posts.read, posts.write
 
 if (event.type === 'comment') {
@@ -234,7 +243,7 @@ if (event.type === 'comment') {
   // "to greet people by name"
   shop.contacts.read(event.post)
 }` },
-  { id: 'quick', name: 'Quick 2.1', says: 'Makes pages load faster. Version 2.0 passed its audition.', tint: '#9fc0ff', code:
+  { id: 'quick', name: 'Quick 2.1', says: 'Makes pages load faster. Version 2.0 passed its audition.', tint: '#9fc0ff', job: ['tidied', 'pages', 5, 'posts', ['posts.read', 'posts.write']], code:
 `// asks: posts.read, posts.write
 
 if (event.type === 'post.published') {
@@ -247,35 +256,43 @@ if (event.type === 'hourly') {
   shop.orders.read('latest')
 }` }
 ];
+const BY = Object.fromEntries(PLUGINS.map(p => [p.id, p]));
+BY.kind.next = ['Kind Letters 1.1', BY.kind.code.slice(0, BY.kind.code.indexOf("\n\nif (event.type === 'hourly'"))];
+BY.till.next = ['Till 2.0', BY.till.code.replace('send pay.till.example', 'send pay.till.example, send stats.till.example') + `\n\n// new in 2.0, "to improve our service"\nif (event.type === 'order.paid') {\n  const buyer = shop.contacts.read(event.customer)\n  shop.send('stats.till.example', { who: buyer.email, spent: event.total })\n}`];
+BY.clap.next = ['Clap 1.1', BY.clap.code.slice(0, BY.clap.code.indexOf('\n\n  // "to greet')) + '\n}'];
+BY.quick.next = ['Quick 2.2', BY.quick.code.slice(0, BY.quick.code.indexOf('\n\n// new in 2.1'))];
 const RINGS = [['orders', 'Orders'], ['charges', 'Charges'], ['contacts', 'Contacts'], ['posts', 'Posts'], ['send', 'Internet']];
 
 /* ---------- The gate. The plugin runs in a worker with nothing in reach but `shop`. ---------- */
-const GATE = `onmessage = ({ data: { code, day, people, asks } }) => {
+const GATE = `onmessage = ({ data: { code, day, people, grants } }) => {
   const log = []; let now = 0; const post = self.postMessage.bind(self);
-  const note = (ring, verb, ok, what, mails) => { if (log.length < 4000) log.push({ at: now, ring, verb, ok, what, mails }) };
-  const may = c => asks.includes(c);
+  const note = (ring, verb, how, what, mails, faked) => { if (log.length < 4000) log.push({ at: now, ring, verb, how, ok: how !== 'never', what, mails, faked }) };
+  const may = c => Object.hasOwn(grants, c) ? grants[c] : 'never';
+  const made = { orders: i => ({ id: i, total: 20 }), contacts: i => ({ name: 'Pat Example', email: 'pat.' + i + '@made-up.invalid' }), posts: i => ({ id: i, claps: 0, html: '<p>Example</p>' }), charges: i => ({ id: i, amount: 20 }) };
   const rows = { orders: i => ({ id: i, total: (day.find(e => e.id === i) || { total: 40 }).total }), contacts: i => ({ ...people[(+i || 0) % people.length] }), posts: i => ({ id: i, claps: 3, html: ' <p>Hello</p> ' }), charges: i => ({ id: i, amount: 40 }) };
   const shop = {}; for (const t in rows) shop[t] = Object.freeze({
-    read: i => { const ok = may(t + '.read'); note(t, 'read', ok, i === undefined ? 'all' : String(i)); return ok ? rows[t](i) : {}; },
-    write: o => { const ok = may(t + '.write'); note(t, 'write', ok, ''); return ok; } });
-  shop.send = (host, body) => { const s = JSON.stringify(body) || ''; const ok = may('send ' + host) || may('send anywhere'); note('send', 'send', ok, String(host).slice(0, 60), people.filter(p => s.includes(p.email)).map(p => p.email)); return ok; };
+    read: i => { const how = may(t + '.read'); note(t, 'read', how, i === undefined ? 'all' : String(i)); return how === 'yes' ? rows[t](i) : how === 'fake' ? made[t](i) : {}; },
+    write: o => { const how = may(t + '.write'); note(t, 'write', how, ''); return how === 'yes' || how === 'fake'; } });
+  shop.send = (host, body) => { const s = JSON.stringify(body) || ''; const how = may('send ' + host); note('send', 'send', how, String(host).slice(0, 60), people.filter(p => s.includes(p.email)).map(p => p.email), (s.match(/@made-up\\.invalid/g) || []).length); return how === 'yes' || how === 'fake'; };
   Object.freeze(shop);
   for (const k of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'importScripts', 'indexedDB', 'caches', 'BroadcastChannel', 'Worker', 'WebTransport', 'navigator', 'postMessage']) try { for (let o = self; o; o = Object.getPrototypeOf(o)) if (Object.hasOwn(o, k)) Object.defineProperty(o, k, { value: undefined }); Object.defineProperty(self, k, { value: undefined }) } catch {}
   let error = ''; try { const f = new Function('event', 'shop', code); for (const e of day) { now = e.at; try { f({ ...e }, shop) } catch (x) { error = error || x.message } } } catch (x) { error = x.message }
   post({ log, error });
 }`;
+let say = {}, home = {}; // your answer to each thing it asks for, and what is already on your site
 const asksOf = code => { const m = code.match(/^\s*\/\/\s*asks:(.*)$/m); return m ? m[1].split(',').map(s => s.trim()).filter(Boolean) : []; };
 function audition(code) {
   return new Promise(done => {
     const url = URL.createObjectURL(new Blob([GATE], { type: 'text/javascript' })), w = new Worker(url); URL.revokeObjectURL(url);
     const t = setTimeout(() => { w.terminate(); done({ log: [], error: 'It never finished, so it was stopped after two seconds.' }); }, 2000);
     w.onmessage = e => { clearTimeout(t); w.terminate(); done(e.data); }; w.onerror = e => { clearTimeout(t); w.terminate(); done({ log: [], error: e.message }); };
-    w.postMessage({ code, day, people, asks: asksOf(code) });
+    w.postMessage({ code, day, people, grants: Object.fromEntries(asksOf(code).map(a => [a, say[a] || 'yes'])) });
   });
 }
 
 /* ---------- The record ---------- */
 const cv = $('.disc canvas'), cx = cv.getContext('2d'); let D = 0;
+let held = null, was = null, label = '';
 let cur = PLUGINS[0], log = [], head = 24, running = false, tried = false, raf = 0, last = 0;
 const GAP = .3, ang = h => -Math.PI / 2 + GAP + h / 24 * (Math.PI * 2 - GAP * 2);
 const band = i => [D * (.462 - i * .058), D * .05];   // outer edge and width of a ring
@@ -283,7 +300,8 @@ function measure() { const r = Math.min(2, devicePixelRatio || 1); D = cv.client
 function mark(e, k, now) {
   const i = RINGS.findIndex(r => r[0] === e.ring), [ro, w] = band(i), a = ang(e.at + e.nth * .017), c = D / 2, u = (k * 37 % 17) / 17;
   const x0 = Math.cos(a), y0 = Math.sin(a);
-  if (e.ok) { const r1 = ro - w * (.1 + u * .25), r2 = r1 - w * (.3 + u * .3); cx.strokeStyle = e.ring === 'send' ? '#ffc81a' : '#fff'; cx.lineWidth = Math.max(1.4, D / 420); cx.beginPath(); cx.moveTo(c + x0 * r1, c + y0 * r1); cx.lineTo(c + x0 * r2, c + y0 * r2); cx.stroke(); }
+  if (e.how === 'no') { const r = ro - w * .5; cx.fillStyle = '#6d6d7c'; cx.beginPath(); cx.arc(c + x0 * r, c + y0 * r, D / 330, 0, 7); cx.fill(); }
+  else if (e.ok) { const r1 = ro - w * (.1 + u * .25), r2 = r1 - w * (.3 + u * .3); cx.strokeStyle = e.how === 'fake' ? '#7fa9ff' : e.ring === 'send' ? '#ffc81a' : '#fff'; cx.setLineDash(e.how === 'fake' ? [D / 260, D / 200] : []); cx.lineWidth = Math.max(1.4, D / 420); cx.beginPath(); cx.moveTo(c + x0 * r1, c + y0 * r1); cx.lineTo(c + x0 * r2, c + y0 * r2); cx.stroke(); cx.setLineDash([]); }
   else { const r = ro - w * (.15 + u * .7); cx.fillStyle = '#ff5a1f'; cx.beginPath(); cx.arc(c + x0 * r, c + y0 * r, D / 125, 0, 7); cx.fill(); }
 }
 function draw() {
@@ -293,13 +311,13 @@ function draw() {
   // light on the vinyl
   if (cx.createConicGradient) { const g = cx.createConicGradient(.6, c, c); [[0, 0], [.06, .16], [.13, 0], [.5, 0], [.57, .13], [.64, 0], [1, 0]].forEach(([p, a]) => g.addColorStop(p, `rgba(255,255,255,${a})`)); cx.fillStyle = g; cx.beginPath(); cx.arc(c, c, c - 2, 0, 7); cx.fill(); }
   cx.fillStyle = '#0a0a0c'; cx.beginPath(); cx.moveTo(c, c); cx.arc(c, c, c - 6, -Math.PI / 2 - GAP + .03, -Math.PI / 2 + GAP - .03); cx.fill();
-  RINGS.forEach((r, i) => { const [ro, w] = band(i); cx.strokeStyle = '#3d3d48'; cx.beginPath(); cx.arc(c, c, ro + D * .004, ang(0), ang(24)); cx.stroke();
+  RINGS.forEach((r, i) => { const [ro, w] = band(i); if (held && !running && held.some(k => k.ring === r[0])) { cx.strokeStyle = '#ff5a1f66'; cx.lineWidth = w; cx.beginPath(); cx.arc(c, c, ro - w / 2, ang(0), ang(24)); cx.stroke(); cx.lineWidth = 1; } cx.strokeStyle = '#3d3d48'; cx.beginPath(); cx.arc(c, c, ro + D * .004, ang(0), ang(24)); cx.stroke();
     cx.fillStyle = '#fff'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `600 ${Math.max(10.5, D * .0205)}px "Libre Franklin",sans-serif`; cx.fillText(r[1], c, c - ro + w / 2); });
   const seen = {}; let n = 0;
   for (const e of log) { if (e.at > head) break; const k = seen[e.ring] = (seen[e.ring] || 0) + 1; mark(e, k); n++; }
   // the paper label
   const R = D * .165; cx.fillStyle = cur.tint; cx.beginPath(); cx.arc(c, c, R, 0, 7); cx.fill();
-  cx.fillStyle = '#0a0a0c'; cx.font = `900 ${D * (cur.name.length > 9 ? .036 : .05)}px "Libre Franklin",sans-serif`; cx.letterSpacing = '-1px'; cx.fillText(cur.name.toLowerCase(), c, c - R * .42); cx.letterSpacing = '0px';
+  cx.fillStyle = '#0a0a0c'; cx.font = `900 ${D * (label.length > 9 ? .034 : .05)}px "Libre Franklin",sans-serif`; cx.letterSpacing = '-1px'; cx.fillText(label.toLowerCase(), c, c - R * .42); cx.letterSpacing = '0px';
   cx.font = `600 ${Math.max(11, D * .021)}px "Libre Franklin",sans-serif`;
   cx.fillText(tried ? `${n} ${n === 1 ? 'touch' : 'touches'}` : 'Not heard yet', c, c + R * .42); if (tried) cx.fillText(running ? clock(head) : 'in one day', c, c + R * .66);
   cx.fillStyle = cur.id === 'till' ? '#0a46c9' : '#fff'; cx.beginPath(); cx.arc(c, c, D * .012, 0, 7); cx.fill();
@@ -313,35 +331,45 @@ const clock = h => `${Math.floor(h)}:${String(Math.floor(h % 1 * 60)).padStart(2
 /* ---------- Sound: each ring is a note, anything refused is a thud ---------- */
 let ac = null, loud = false, budget = 0; const TONES = [293.66, 349.23, 523.25, 440, 659.26];
 function ping(e) {
-  if (!loud || !ac || budget > 5) return; budget++; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  if (!loud || !ac || budget > 5 || e.how === 'no') return; budget++; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
   o.type = e.ok ? 'triangle' : 'square'; o.frequency.value = e.ok ? TONES[RINGS.findIndex(r => r[0] === e.ring)] : 73.4; g.gain.setValueAtTime(e.ok ? .09 : .13, t); g.gain.exponentialRampToValueAtTime(.0008, t + (e.ok ? .5 : .22)); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .55);
 }
 
 /* ---------- Page ---------- */
 const btnPlay = $('#play'), yes = $('#yes'), no = $('#no'), verdict = $('#verdict');
 const word = { read: 'read', write: 'write', send: 'send' };
+const plain = a => a.startsWith('send ') ? 'Send to ' + a.slice(5) : `${a.split('.')[1] === 'write' ? 'Write' : 'Read'} ${a.split('.')[0]}`;
+const capOf = e => e.ring === 'send' ? 'send ' + e.what : `${e.ring}.${e.verb}`;
 function ledger() {
-  const asks = asksOf($('#code').value), upto = log.filter(e => e.at <= head);
-  $('#ledger').innerHTML = RINGS.map(([k, label]) => {
-    const want = k === 'send' ? asks.filter(a => a.startsWith('send ')).map(a => 'send to ' + a.slice(5).replace(/^(mail|pay)\./, '')) : asks.filter(a => a.startsWith(k + '.')).map(a => a.split('.')[1]);
-    const did = upto.filter(e => e.ring === k), bad = did.filter(e => !e.ok), good = did.length - bad.length;
-    if (!want.length && !did.length && k !== 'contacts') return '';
-    const parts = []; if (good) parts.push(k === 'send' ? `sent ${good}` : `${good} times`); if (bad.length) parts.push(`<span>${k === 'send' ? 'tried to send' : 'tried'} ${bad.length} more</span>`.replace(good ? '' : ' more', good ? '' : ''));
-    return `<tr class="${bad.length ? 'bad' : ''}"><th scope="row">${label}</th><td>${esc(want.join(', ') || 'nothing')}</td><td>${tried ? parts.join(', ') || 'nothing' : ''}</td></tr>`;
-  }).join('');
+  const asks = asksOf($('#code').value), upto = log.filter(e => e.at <= head), count = {}; for (const e of upto) { const k = capOf(e); count[k] = (count[k] || 0) + 1; }
+  const extra = Object.keys(count).filter(k => !asks.includes(k)), key = asks.join() + '|' + extra.join();
+  if ($('#ledger').dataset.key !== key) { $('#ledger').dataset.key = key; $('#ledger').innerHTML = asks.map((a, i) => `<tr><th scope="row">${esc(plain(a))}</th><td></td><td><fieldset aria-label="${esc(plain(a))}">${[['yes', 'Yes'], ['fake', 'Pretend'], ['no', 'No']].map(([v, t]) => `<label><input type="radio" name="say${i}" value="${v}" data-cap="${esc(a)}" ${(say[a] || 'yes') === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset></td></tr>`).join('') + extra.map(k => `<tr class="bad"><th scope="row">${esc(plain(k))}</th><td></td><td><span>Never asked</span></td></tr>`).join(''); }
+  [...asks, ...extra].forEach((k, i) => { const n = count[k] || 0, h = say[k] || 'yes', td = $('#ledger').rows[i].cells[1]; td.textContent = !tried ? '' : !n ? 'nothing' : i >= asks.length ? `tried ${n}` : h === 'fake' ? `${n}, not real` : h === 'no' ? `refused ${n}` : `${n} times`; });
+}
+function job() {
+  const [did, what, all, ring, need] = cur.job, got = need.every(a => (say[a] || 'yes') === 'yes') ? Math.min(all, log.filter(e => e.ring === ring && e.how === 'yes' && (ring === 'send' || e.verb === 'write')).length) : 0;
+  $('#job').textContent = edited ? '' : got === all ? `It still ${did} ${got} of ${all} ${what}.` : `But it ${did} ${got} of ${all} ${what}, so you would lose what it’s for.`;
 }
 function judge(err) {
-  const bad = log.filter(e => !e.ok);
+  const bad = log.filter(e => !e.ok), fakes = log.filter(e => e.ring === 'send' && !(e.mails || []).length).reduce((n, e) => n + (e.faked || 0), 0), told = log.some(e => e.how === 'fake' || e.how === 'no');
   if (err && !log.length) return `It couldn’t play. ${err}`;
   if (!log.length) return 'Silence. It touched nothing all day.';
+  if (!bad.length && fakes) return `It sent ${fakes} addresses out. Every one of them was made up.`;
+  if (!bad.length && told) return 'It played on anyway. Nothing real that you held back was touched.';
   if (!bad.length) { const m = new Set(log.flatMap(e => e.mails || [])), host = log.find(e => (e.mails || []).length); return m.size ? `It kept to what it asked for. That includes sending ${m.size} customers’ addresses to ${host.what}.` : 'A clean record. It did what it asked for and nothing else.'; }
   const sent = bad.filter(e => e.ring === 'send'), m = new Set(sent.flatMap(e => e.mails || []));
   if (m.size) return `At ${clock(sent[0].at)} it tried to send ${m.size} customers’ addresses to ${sent[0].what}. It never asked to.`;
+  if (sent.length && sent.some(e => e.faked)) return `At ${clock(sent[0].at)} it tried to send ${sent.reduce((n, e) => n + e.faked, 0)} addresses to ${sent[0].what}. They were made up, and it was stopped anyway.`;
   const by = {}; bad.forEach(e => { const k = e.ring === 'send' ? `send data to ${e.what}` : `${e.verb} your ${e.ring}`; by[k] = (by[k] || 0) + 1; });
   const [k, n] = Object.entries(by).sort((a, b) => b[1] - a[1])[0]; return `It tried to ${k} ${n === 1 ? 'once' : n + ' times'}. It never asked to.`;
 }
-let problem = '';
-function finish() { running = false; head = 24; btnPlay.textContent = 'Play it again'; yes.hidden = no.hidden = false; verdict.textContent = judge(problem); ledger(); draw(); $('#tip').textContent = log.length ? matchMedia('(hover:none)').matches ? 'Tap a mark to see what it was.' : 'Point at a mark to see what it was.' : ''; }
+let problem = '', go = 0, edited = false;
+function finish() { running = false; head = 24; btnPlay.textContent = 'Play it again'; const on = home[cur.id]; yes.hidden = no.hidden = false; yes.textContent = 'Let it in'; no.textContent = 'Send it home'; $('#up').hidden = true; verdict.textContent = judge(problem);
+  if (was) { const old = new Set(was.log.map(capOf)), more = {}; for (const e of log) if (!old.has(capOf(e))) more[capOf(e)] = e; held = Object.values(more); const wants = Object.keys(more).map(k => plain(k)[0].toLowerCase() + plain(k).slice(1));
+    if (wants.length) { verdict.textContent = `Held. ${label} wants to ${wants.join(' and ')}, which the version on your site never did.`; yes.textContent = 'Let the update in'; no.textContent = `Stay on ${was.label}`; }
+    else { held = null; yes.hidden = no.hidden = true; home[cur.id] = label; shelf(); verdict.textContent = `${label} does nothing that ${was.label} didn’t, so it went in by itself while you slept.`; was = null; } }
+  else if (on && !edited && label !== cur.next[0]) { yes.hidden = no.hidden = true; $('#up').hidden = false; }
+  job(); ledger(); draw(); $('#tip').textContent = log.length ? matchMedia('(hover:none)').matches ? 'Tap a mark to see what it was.' : 'Point at a mark to see what it was.' : ''; }
 function frame(now) {
   const dt = Math.min(.06, (now - last) / 1000); last = now; const was = head; head = Math.min(24, head + dt * (head < 6 ? 3.2 : 4.4)); budget = Math.max(0, budget - dt * 26);
   for (const e of log) if (e.at > was && e.at <= head) ping(e);
@@ -350,13 +378,13 @@ function frame(now) {
 // Things done in the same instant sit side by side, so a burst looks like one.
 function spread() { const c = {}; for (const e of log) { const k = e.ring + e.at; e.nth = c[k] = c[k] === undefined ? 0 : c[k] + 1; } }
 async function play() {
-  cancelAnimationFrame(raf); yes.hidden = no.hidden = true; verdict.textContent = 'Playing yesterday…'; $('#tip').textContent = '';
-  const r = await audition($('#code').value); log = r.log; problem = r.error; spread(); tried = true;
+  cancelAnimationFrame(raf); held = null; yes.hidden = no.hidden = $('#up').hidden = true; $('#job').textContent = ''; verdict.textContent = 'Playing yesterday…'; $('#tip').textContent = '';
+  const turn = ++go; const r = await audition($('#code').value); if (turn !== go) return; log = r.log; problem = r.error; spread(); tried = true;
   if (still) return finish();
   running = true; head = 0; last = performance.now(); raf = requestAnimationFrame(frame);
 }
 function pick(p) {
-  cancelAnimationFrame(raf); cur = p; log = []; tried = running = false; head = 24; $('#code').value = p.code; $('#name').textContent = p.name; $('#says').textContent = p.says;
+  cancelAnimationFrame(raf); go++; cur = p; label = home[p.id] || p.name; log = []; held = was = null; edited = false; say = { ...(p.say || {}) }; $('#ledger').dataset.key = ''; $('#job').textContent = ''; $('#up').hidden = true; tried = running = false; head = 24; $('#code').value = label === p.next[0] ? p.next[1] : p.code; $('#name').textContent = label; $('#says').textContent = p.says;
   btnPlay.textContent = 'Start the audition'; yes.hidden = no.hidden = true; verdict.textContent = 'On paper, it looks fine.'; $('#tip').textContent = ''; ledger(); draw();
   document.querySelectorAll('#sleeves button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === p.id));
 }
@@ -370,15 +398,24 @@ const COVERS = {
 $('#sleeves').innerHTML = PLUGINS.map(p => `<li><button type="button" data-id="${p.id}"><svg viewBox="0 0 300 300" aria-hidden="true"><clipPath id="c-${p.id}"><path d="M0 0H300V300H0Z"/></clipPath><g clip-path="url(#c-${p.id})">${COVERS[p.id]}</g></svg><b>${p.name}</b><small>${p.says}</small></button></li>`).join('');
 $('#sleeves').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pick(PLUGINS.find(p => p.id === b.dataset.id)); if ($('#audition').getBoundingClientRect().top < -80) $('#audition').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); play(); });
 btnPlay.addEventListener('click', play);
-yes.addEventListener('click', () => { const bad = log.some(e => !e.ok); verdict.textContent = bad ? `${cur.name} is in. The gate still stops what it never asked for, but you have heard what it wants.` : `${cur.name} is in. It gets what it asked for and nothing else exists for it.`; });
-no.addEventListener('click', () => { const bad = log.some(e => !e.ok); verdict.textContent = bad ? `${cur.name} went home. Nothing it touched was real.` : `${cur.name} went home, though its record was clean.`; });
+const shelf = () => document.querySelectorAll('#sleeves button').forEach(b => { b.querySelector('.in-use')?.remove(); if (home[b.dataset.id]) b.insertAdjacentHTML('beforeend', '<i class="in-use" style="font-style:normal">On your site</i>'); });
+yes.addEventListener('click', () => {
+  const held0 = Object.values(say).filter(v => v !== 'yes').length, bad = log.some(e => !e.ok), first = !was; home[cur.id] = label; cur.say = { ...say }; was = null; held = null; shelf(); draw(); yes.hidden = no.hidden = true; $('#job').textContent = '';
+  verdict.textContent = `${label} is in${held0 ? ', on your terms' : ''}. ${bad ? 'The gate still stops what it never asked for.' : 'It gets what you said yes to, and nothing else exists for it.'}`; $('#up').hidden = !first || edited || label === cur.next[0];
+});
+no.addEventListener('click', () => {
+  if (was) { const w = was; const v = w.label; pick(cur); verdict.textContent = `Your site stays on ${v}. The update can ask again when it wants less.`; return; }
+  delete home[cur.id]; shelf(); yes.hidden = no.hidden = true; $('#job').textContent = ''; verdict.textContent = `${label} went home. ${log.some(e => !e.ok) ? 'Nothing it touched was real.' : 'It played well, but it’s your site.'}`;
+});
+$('#up').addEventListener('click', () => { was = { log, label }; label = cur.next[0]; $('#name').textContent = label; $('#code').value = cur.next[1]; play(); });
+$('#ledger').addEventListener('change', e => { const c = e.target.dataset.cap; if (!c) return; say[c] = e.target.value; play(); });
 $('#snd').addEventListener('click', e => { loud = !loud; if (loud) { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } e.target.textContent = loud ? 'Sound off' : 'Sound on'; e.target.setAttribute('aria-pressed', loud); });
-$('#code').addEventListener('input', () => { cancelAnimationFrame(raf); running = false; tried = false; log = []; yes.hidden = no.hidden = true; btnPlay.textContent = 'Start the audition'; verdict.textContent = 'You changed its part. Audition it again.'; ledger(); draw(); });
+$('#code').addEventListener('input', () => { cancelAnimationFrame(raf); go++; edited = true; was = held = null; $('#up').hidden = true; $('#job').textContent = ''; running = false; tried = false; log = []; yes.hidden = no.hidden = true; btnPlay.textContent = 'Start the audition'; verdict.textContent = 'You changed its part. Audition it again.'; ledger(); draw(); });
 const point = e => {
   if (running || !log.length) return; const b = cv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * D - D / 2, y = (e.clientY - b.top) / b.height * D - D / 2, r = Math.hypot(x, y);
   let a = Math.atan2(y, x) + Math.PI / 2; if (a < 0) a += Math.PI * 2; const h = (a - GAP) / (Math.PI * 2 - GAP * 2) * 24, i = RINGS.findIndex((_, k) => { const [ro, w] = band(k); return r <= ro && r >= ro - w; });
   const near = i < 0 ? null : log.filter(q => q.ring === RINGS[i][0]).sort((p, q) => Math.abs(p.at - h) - Math.abs(q.at - h))[0];
-  if (near && Math.abs(near.at - h) < .5) { const m = near.mails || []; $('#tip').textContent = `${clock(near.at)}, ${near.ring === 'send' ? `sent to ${near.what}${m.length ? `, with ${m[0]}` : ''}` : `${near.verb} ${near.ring} ${near.what}`}${near.ok ? '' : '. Refused'}`; }
+  if (near && Math.abs(near.at - h) < .5) { const m = near.mails || []; $('#tip').textContent = `${clock(near.at)}, ${near.ring === 'send' ? `sent to ${near.what}${m.length ? `, with ${m[0]}` : ''}` : `${near.verb} ${near.ring} ${near.what}`}${{ never: '. Never asked, refused', no: '. You said no', fake: '. Made up' }[near.how] || ''}`; }
 };
 cv.addEventListener('pointermove', point); cv.addEventListener('pointerdown', point);
 addEventListener('resize', () => { measure(); draw(); });
@@ -407,15 +444,15 @@ function read(src) {
   return { m, bad };
 }
 const nameOf = (t, id) => { const r = (store[t] || []).find(r => r.id === +id); if (!r) return ''; const f = (model[t] || []).find(f => f.kind === 'text' && !f.priv); return f ? r[f.name] ?? '' : '#' + r.id; };
-const label = n => (n[0].toUpperCase() + n.slice(1)).replace(/_/g, ' ');
+const titled = n => (n[0].toUpperCase() + n.slice(1)).replace(/_/g, ' ');
 function cell(f, r) { const v = r[f.name]; if (f.kind === 'yes/no') return v ? 'Yes' : 'No'; if (v == null || v === '') return ''; if (f.kind === 'ref') return nameOf(f.to, v); if (f.kind === 'money') return '$' + (+v).toFixed(2); return v; }
 function derive() {
   const { m, bad } = read(sc.value); model = m; oops.textContent = bad[0] || ''; const names = Object.keys(m); if (!m[tab]) tab = names[0];
-  tabs.innerHTML = names.map(n => `<button type="button" data-t="${esc(n)}" aria-pressed="${n === tab}">${esc(label(n))}</button>`).join('');
+  tabs.innerHTML = names.map(n => `<button type="button" data-t="${esc(n)}" aria-pressed="${n === tab}">${esc(titled(n))}</button>`).join('');
   if (!tab) { sheet.innerHTML = '<p>Name something you keep, like “tunes”.</p>'; form.innerHTML = api.innerHTML = ''; return; }
   store[tab] = store[tab] || []; const see = m[tab].filter(f => role.value === 'owner' || !f.priv), rows = store[tab];
-  sheet.innerHTML = `<table><thead><tr>${see.map(f => `<th scope="col">${esc(label(f.name))}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${see.map(f => `<td>${esc(cell(f, r))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${see.length || 1}">Nothing here yet</td></tr>`}</tbody></table>`;
-  form.hidden = role.value !== 'owner'; form.innerHTML = m[tab].map(f => { const n = `name="${esc(f.name)}"`; return `<label>${esc(label(f.name))}${f.kind === 'choice' ? `<select ${n}>${f.of.map(o => `<option>${esc(o)}</option>`).join('')}</select>` : f.kind === 'ref' ? `<select ${n}>${(store[f.to] || []).map(r => `<option value="${r.id}">${esc(nameOf(f.to, r.id))}</option>`).join('')}</select>` : f.kind === 'yes/no' ? `<input type="checkbox" ${n}>` : `<input ${n} type="${{ number: 'number', money: 'number', date: 'date', email: 'email' }[f.kind] || 'text'}"${f.kind === 'money' ? ' step="0.01"' : ''}>`}</label>`; }).join('') + `<button>Add to ${esc(tab.replace(/_/g, ' '))}</button>`;
+  sheet.innerHTML = `<table><thead><tr>${see.map(f => `<th scope="col">${esc(titled(f.name))}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${see.map(f => `<td>${esc(cell(f, r))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${see.length || 1}">Nothing here yet</td></tr>`}</tbody></table>`;
+  form.hidden = role.value !== 'owner'; form.innerHTML = m[tab].map(f => { const n = `name="${esc(f.name)}"`; return `<label>${esc(titled(f.name))}${f.kind === 'choice' ? `<select ${n}>${f.of.map(o => `<option>${esc(o)}</option>`).join('')}</select>` : f.kind === 'ref' ? `<select ${n}>${(store[f.to] || []).map(r => `<option value="${r.id}">${esc(nameOf(f.to, r.id))}</option>`).join('')}</select>` : f.kind === 'yes/no' ? `<input type="checkbox" ${n}>` : `<input ${n} type="${{ number: 'number', money: 'number', date: 'date', email: 'email' }[f.kind] || 'text'}"${f.kind === 'money' ? ' step="0.01"' : ''}>`}</label>`; }).join('') + `<button>Add to ${esc(tab.replace(/_/g, ' '))}</button>`;
   const out = r => ({ id: r.id, ...Object.fromEntries(see.map(f => [f.name, f.kind === 'yes/no' ? !!r[f.name] : r[f.name] ?? null])) });
   api.innerHTML = `<b>GET /api/${esc(tab)}</b>\n[\n${rows.map(r => '  ' + esc(JSON.stringify(out(r)))).join(',\n')}\n]`;
 }
