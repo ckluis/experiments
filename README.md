@@ -49,9 +49,9 @@ folder and its metadata — don't edit it by hand.
 | Platforms & frameworks | **Binnenkern** — define an action once, get the button, API, Help and agent tool | Go · PostgreSQL · HTML components · MCP | Preview | [live](https://ckluis.github.io/binnenkern/) · [code](https://github.com/ckluis/binnenkern) |
 | Platforms & frameworks | **Binnenkern ERP** — from won deal to paid invoice, built to push Binnenkern | Go · Binnenkern · PostgreSQL | Preview | [live](https://ckluis.github.io/binnenkern-erp/) · [code](https://github.com/ckluis/binnenkern-erp) |
 | Platforms & frameworks | **tinker** — internal tools on data you can't see | Rust · PostgreSQL 18 · MCP | Shipped | [live](https://ckluis.github.io/tinker/) · [code](https://github.com/ckluis/tinker) |
-| Platforms & frameworks | **chord** — the omakase full-stack for G# | G# · Full-stack | Spec | [read the spec](chord.html) |
-| Platforms & frameworks | **fugue** — the Phoenix of G#, on Orleans | G# · Orleans | Spec | [read the spec](fugue.html) |
-| Platforms & frameworks | **realbook** — the WordPress of G#, with a gate | G# · CMS | Spec | [read the spec](realbook.html) |
+| Platforms & frameworks | **chord** — skip the setup arguments, start with a working app | G# · Full-stack | Spec | [read the spec](chord.html) |
+| Platforms & frameworks | **fugue** — never go down, never wonder what happened | G# · Orleans | Spec | [read the spec](fugue.html) |
+| Platforms & frameworks | **realbook** — install any plugin without trusting it | G# · CMS | Spec | [read the spec](realbook.html) |
 | Platforms & frameworks | **lui** — layout-first UI with an AI sidecar | UI framework · AI sidecar | Spec | [read the spec](lui.html) |
 | Platforms & frameworks | **cauldron** — a web framework from zero dependencies | Common Lisp · SBCL · Zero deps · One binary | Archived | [code](https://github.com/ckluis/cauldron) · [kern took it further](kern.html) |
 | Platforms & frameworks | **crucible-works** — a business platform built to prove cauldron | Common Lisp · On cauldron · Multi-tenant Postgres | Archived | [code](https://github.com/ckluis/crucible-works) · [samen took it further](https://ckluis.github.io/samen/) |

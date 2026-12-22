@@ -2,7 +2,7 @@
   "name": "fugue",
   "order": 30,
   "status": "spec",
-  "line": "the Phoenix of G#, on Orleans",
+  "line": "never go down, never wonder what happened",
   "question": "What if an app framework were distributed by default, built on virtual actors?",
   "body": "The Phoenix of G#, on Orleans — a distributed-by-default app framework built on virtual actors.",
   "stack": [
@@ -15,5 +15,5 @@
       "href": "fugue.html"
     }
   ],
-  "alt": "fugue — the Phoenix of G#, on Orleans"
+  "alt": "fugue — never go down, never wonder what happened"
 }

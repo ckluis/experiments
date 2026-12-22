@@ -68,8 +68,8 @@
   if (board && !still) {
     const ks = $$('.knobs>g', board).map((g, i) => ({ g, at: g.getAttribute('transform'), a: (i * 67) % 270 - 135, to: (i * 67) % 270 - 135, next: i % 7 * .3, far: Math.hypot(i % 8 - 3.5, (4 - (i / 8 | 0)) * 1.2 + .6) }));
     let hit = -1, now = 0, due = 3.2; press = () => { hit = now; due = now + 7; };
-    run(board, (t, dt) => { now = t; if (t > due) press(); const since = hit < 0 ? 99 : t - hit; board.classList.toggle('down', since < .4);
-      ks.forEach(k => { const mine = since > k.far * .09 && since < 3.4 + k.far * .1; if (mine) k.to = 0; else if (t > k.next) { k.to = Math.random() * 270 - 135; k.next = t + .5 + Math.random() * 1.8; } k.a += (k.to - k.a) * Math.min(1, dt * (mine ? 16 : 8)); k.g.classList.toggle('set', mine); k.g.setAttribute('transform', `${k.at} rotate(${k.a.toFixed(1)})`); }); });
+    run(board, (t, dt) => { now = t; if (t > due) press(); const since = hit < 0 ? 99 : t - hit; board.classList.toggle('down', since < .4); board.classList.toggle('up', since > 1.1 && since < 3.6);
+      ks.forEach(k => { const mine = since > k.far * .09 && since < 4 + k.far * .1; if (mine) k.to = 0; else if (t > k.next) { k.to = Math.random() * 270 - 135; k.next = t + .5 + Math.random() * 1.8; } k.a += (k.to - k.a) * Math.min(1, dt * (mine ? 16 : 8)); k.g.classList.toggle('set', mine); k.g.setAttribute('transform', `${k.at} rotate(${k.a.toFixed(1)})`); }); });
   }
 
   /* ---- the three music frameworks can be heard ---- */
