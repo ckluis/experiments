@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Taal — a small language for building the BEAM on Go</title>
 <link rel="canonical" href="https://ckluis.github.io/experiments/taal.html">
-<meta name="description" content="A small language for building the BEAM on Go — Erlang-style actors and supervision trees, without the VM.">
+<meta name="description" content="Write a small language on the left and real Go comes out on the right. A working compiler in a page, and a design for the framework around it.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ckluis / experiments">
 <meta property="og:url" content="https://ckluis.github.io/experiments/taal.html">
@@ -14,658 +14,446 @@
 <meta property="og:image" content="https://ckluis.github.io/experiments/previews/social-taal.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="taal — Spec, 03 — Languages. A small language for building the BEAM on Go — Erlang-style actors and supervisi">
+<meta property="og:image:alt" content="A page split into pink and cyan. Taal code on the left, Go code on the right, joined by white threads. Title: Say it in Taal, check it in Go.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@ckluis">
 <meta name="twitter:creator" content="@ckluis">
 <meta name="twitter:title" content="Taal — a small language for building the BEAM on Go">
 <meta name="twitter:description" content="A small language for building the BEAM on Go — Erlang-style actors and supervision trees, without the VM.">
 <meta name="twitter:image" content="https://ckluis.github.io/experiments/previews/social-taal.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-  :root{
-    --paper:#f8f3ea;
-    --paper-deep:#f1eadd;
-    --ink:#1c1811;
-    --muted:#6e6455;
-    --line:#d9cfbd;
-    --orange:#ff6200;
-    --orange-ink:#c44a00;
-    --code-bg:#181410;
-    --code-ink:#e8ddca;
-    --code-dim:#8a7d68;
-    --code-key:#ff8a3d;
-    --code-str:#c9b458;
-    --code-typ:#9fc0a8;
-    --code-com:#6e6152;
-    --display:"Fraunces","Charter","Iowan Old Style",Georgia,serif;
-    --body:"Inter","Helvetica Neue",system-ui,-apple-system,sans-serif;
-    --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){
-    html{scroll-behavior:auto}
-    *,*::before,*::after{animation:none!important;transition:none!important}
-  }
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:var(--body);
-    font-size:17px;
-    line-height:1.65;
-    -webkit-font-smoothing:antialiased;
-  }
-  ::selection{background:var(--orange);color:#fff}
-  a{color:var(--orange-ink);text-decoration:none;border-bottom:1px solid var(--line)}
-  a:hover{border-bottom-color:var(--orange-ink)}
-  a:focus-visible,button:focus-visible{outline:2px solid var(--orange-ink);outline-offset:3px;border-radius:2px}
-
-  .wrap{max-width:980px;margin:0 auto;padding:0 28px}
-
-  /* ---------- top rail ---------- */
-  .topbar{
-    border-bottom:1px solid var(--line);
-    background:var(--paper);
-    position:sticky;top:0;z-index:20;
-  }
-  .topbar .wrap{
-    display:flex;align-items:baseline;justify-content:space-between;
-    padding-top:14px;padding-bottom:14px;
-  }
-  .wordmark{font-family:var(--display);font-weight:600;font-size:1.15rem;letter-spacing:-.01em;border:none}
-  .wordmark .dot{color:var(--orange)}
-  .topnav{display:flex;gap:22px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
-  .topnav a{color:var(--muted);border:none}
-  .topnav a:hover{color:var(--orange-ink)}
-  @media(max-width:720px){.topnav{display:none}}
-
-  /* ---------- hero ---------- */
-  .hero{padding:84px 0 60px;border-bottom:1px solid var(--line)}
-  .eyebrow{
-    font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--orange-ink);margin-bottom:26px;display:flex;align-items:center;gap:12px;
-  }
-  .eyebrow::before{content:"";display:inline-block;width:34px;height:2px;background:var(--orange)}
-  h1{
-    font-family:var(--display);font-weight:560;font-variation-settings:"opsz" 72;
-    font-size:clamp(2.5rem,6.4vw,4.4rem);line-height:1.04;letter-spacing:-.022em;
-    max-width:17ch;
-  }
-  h1 em{font-style:italic;color:var(--orange-ink)}
-  .hero p.dek{
-    margin-top:28px;max-width:58ch;font-size:1.12rem;color:var(--muted);line-height:1.7;
-  }
-  .hero p.dek strong{color:var(--ink);font-weight:600}
-
-  /* pipeline rail — the signature */
-  .pipeline{
-    margin-top:56px;display:flex;align-items:stretch;gap:0;
-    font-family:var(--mono);font-size:.8rem;flex-wrap:wrap;
-  }
-  .pipe-node{
-    border:1px solid var(--line);background:var(--paper-deep);
-    padding:14px 20px;display:flex;flex-direction:column;gap:3px;min-width:150px;
-  }
-  .pipe-node .t{font-weight:700;color:var(--ink)}
-  .pipe-node .s{color:var(--muted);font-size:.7rem}
-  .pipe-node.hot{background:var(--orange);border-color:var(--orange)}
-  .pipe-node.hot .t{color:#fff}
-  .pipe-node.hot .s{color:#ffd9c0}
-  .pipe-arrow{
-    display:flex;align-items:center;padding:0 12px;color:var(--orange-ink);
-    font-size:1rem;user-select:none;
-  }
-  @media(max-width:720px){
-    .pipeline{flex-direction:column}
-    .pipe-arrow{padding:6px 0 6px 20px;transform:rotate(90deg);transform-origin:20px center;width:20px}
-  }
-
-  /* ---------- sections ---------- */
-  section{padding:72px 0;border-bottom:1px solid var(--line)}
-  .kicker{
-    font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--orange-ink);margin-bottom:14px;
-  }
-  h2{
-    font-family:var(--display);font-weight:560;font-size:clamp(1.7rem,3.4vw,2.4rem);
-    letter-spacing:-.015em;line-height:1.15;max-width:26ch;margin-bottom:22px;
-  }
-  section p{max-width:66ch;margin-bottom:18px}
-  section p:last-child{margin-bottom:0}
-  .lede{font-size:1.08rem}
-  .note{
-    border-left:3px solid var(--orange);background:var(--paper-deep);
-    padding:16px 20px;max-width:66ch;margin:26px 0;font-size:.95rem;color:var(--muted);
-  }
-  .note strong{color:var(--ink)}
-
-  /* ---------- code ---------- */
-  pre{
-    background:var(--code-bg);color:var(--code-ink);
-    font-family:var(--mono);font-size:.82rem;line-height:1.62;
-    padding:22px 24px;overflow-x:auto;border-radius:0;
-    margin:0;
-  }
-  .codeblock{margin:30px 0;max-width:860px}
-  .codelabel{
-    display:flex;justify-content:space-between;align-items:center;
-    font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
-    background:var(--ink);color:#cbbfa8;padding:8px 16px;
-  }
-  .codelabel .lang{color:var(--code-key)}
-  .k{color:var(--code-key)}
-  .s{color:var(--code-str)}
-  .ty{color:var(--code-typ)}
-  .c{color:var(--code-com);font-style:italic}
-  .dim{color:var(--code-dim)}
-
-  /* side-by-side */
-  .duo{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:34px 0;position:relative}
-  .duo .codeblock{margin:0}
-  .duo .seam{
-    position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--orange);
-    transform:translateX(-1px);z-index:2;
-  }
-  .duo .seamlabel{
-    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;
-    background:var(--orange);color:#fff;font-family:var(--mono);font-size:.66rem;
-    letter-spacing:.1em;padding:5px 10px;text-transform:uppercase;white-space:nowrap;
-  }
-  @media(max-width:860px){
-    .duo{grid-template-columns:1fr}
-    .duo .seam{display:none}
-    .duo .seamlabel{position:static;transform:none;display:inline-block;margin:0}
-    .duo .seamwrap{display:flex;justify-content:center;padding:10px 0}
-  }
-  @media(min-width:861px){.duo .seamwrap{display:contents}}
-
-  /* ---------- layer stack ---------- */
-  .stack{margin:40px 0 10px;max-width:860px}
-  .layer{
-    border:1px solid var(--line);border-bottom:none;background:var(--paper);
-    display:grid;grid-template-columns:170px 1fr;gap:0;
-  }
-  .layer:last-child{border-bottom:1px solid var(--line)}
-  .layer .name{
-    padding:20px 22px;border-right:1px solid var(--line);
-    font-family:var(--display);font-weight:600;font-size:1.25rem;letter-spacing:-.01em;
-    display:flex;flex-direction:column;gap:4px;justify-content:center;
-  }
-  .layer .name .nl{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;
-    text-transform:uppercase;color:var(--orange-ink);font-weight:500}
-  .layer .body{padding:20px 24px;font-size:.94rem;color:var(--muted)}
-  .layer .body strong{color:var(--ink)}
-  .layer .body .analog{
-    font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--orange-ink);display:block;margin-bottom:6px;
-  }
-  .layer.substrate{background:var(--paper-deep)}
-  .layer.taal-layer{background:var(--ink);color:var(--paper)}
-  .layer.taal-layer .name{color:var(--paper);border-right-color:#3a3226}
-  .layer.taal-layer .body{color:#b8ac95}
-  .layer.taal-layer .body strong{color:var(--paper)}
-  .layer.taal-layer .name .nl,.layer.taal-layer .body .analog{color:var(--orange)}
-  @media(max-width:680px){
-    .layer{grid-template-columns:1fr}
-    .layer .name{border-right:none;border-bottom:1px solid var(--line);flex-direction:row;align-items:baseline;gap:12px}
-    .layer.taal-layer .name{border-bottom-color:#3a3226}
-  }
-
-  /* ---------- principle grid ---------- */
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
-    border:1px solid var(--line);margin:34px 0;max-width:860px}
-  .cell{background:var(--paper);padding:24px 26px}
-  .cell h3{font-family:var(--display);font-weight:600;font-size:1.06rem;margin-bottom:8px;letter-spacing:-.01em}
-  .cell p{font-size:.9rem;color:var(--muted);max-width:none;margin:0}
-  @media(max-width:680px){.grid2{grid-template-columns:1fr}}
-
-  /* not-list */
-  .nots{margin:30px 0;max-width:860px;border:1px solid var(--line)}
-  .not{
-    display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid var(--line);
-  }
-  .not:last-child{border-bottom:none}
-  .not .what{
-    padding:16px 22px;font-family:var(--mono);font-size:.8rem;color:var(--ink);
-    border-right:1px solid var(--line);background:var(--paper-deep);
-    text-decoration:line-through;text-decoration-color:var(--orange);text-decoration-thickness:2px;
-    display:flex;align-items:center;
-  }
-  .not .why{padding:16px 22px;font-size:.9rem;color:var(--muted)}
-  @media(max-width:680px){
-    .not{grid-template-columns:1fr}
-    .not .what{border-right:none;border-bottom:1px dashed var(--line)}
-  }
-
-  /* footer */
-  footer{padding:56px 0 72px}
-  .family{
-    font-family:var(--mono);font-size:.78rem;letter-spacing:.12em;text-transform:lowercase;
-    color:var(--muted);display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;
-  }
-  .family .this{color:var(--orange-ink);font-weight:700}
-  footer p{margin-top:22px;font-size:.85rem;color:var(--muted);max-width:60ch}
+:root{--pink:#ff79b0;--cyan:#27c4ee;--ink:#170b3b;--both:#3a22c9;--pad:max(16px,3.4vw);--mono:"Red Hat Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font:500 18px/1.5 "Red Hat Display","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+button,textarea,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2{font-weight:900;letter-spacing:-.045em;line-height:.93;text-wrap:balance}
+.go{background:var(--ink);color:#fff;font-weight:700;border-radius:99px;padding:9px 18px;min-height:42px}.go:hover{background:var(--both)}
+.soft{border:2px solid var(--ink);font-weight:700;border-radius:99px;padding:7px 16px;min-height:42px}.soft:hover{background:var(--ink);color:#fff}
+/* the two halves */
+.pair{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:max(100svh,700px);overflow:clip}
+.half{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-width:0;min-height:0}
+#left{background:var(--pink)}#right{background:var(--cyan);grid-template-rows:auto auto minmax(0,1fr)}
+.top{padding:6px var(--pad);font-weight:700;font-size:17px;display:flex}.top a{text-decoration:none;padding:9px 0}.top a:hover{text-decoration:underline}
+#right .top{justify-content:flex-end}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.big{font-weight:900;letter-spacing:-.05em;line-height:.93;font-size:clamp(40px,min(6.4vw,11.5vh),118px);padding:.6vh var(--pad) 1.8vh;white-space:nowrap}
+#left .big{text-align:right;padding-right:.16em}#right .big{padding-left:.16em}
+.ed{position:relative;min-height:0;border-top:2px solid var(--ink)}
+.ed pre,.ed textarea{position:absolute;inset:0;width:100%;height:100%;padding:14px var(--pad);font:14px/1.48 var(--mono);white-space:pre;overflow:auto;border:0;background:none;tab-size:4}
+.ed pre{overflow:hidden;color:transparent;pointer-events:none}.ed textarea{resize:none;outline-offset:-3px}
+#left mark{background:#fff;color:transparent;border-radius:3px;box-shadow:0 0 0 2px #fff}
+#left .bad{background:none;text-decoration:underline wavy #c00020 2px;text-underline-offset:4px;box-shadow:none}
+#out{overflow:auto;border-top:2px solid var(--ink);font:14px/1.48 var(--mono);padding:0 0 30px;position:relative;outline-offset:-3px}
+#out h3{position:sticky;top:0;z-index:1;background:var(--cyan);font:700 16px/1.3 "Red Hat Display",Arial,sans-serif;padding:14px var(--pad) 8px}
+#out pre{font:inherit;white-space:pre;tab-size:4;padding:0 var(--pad) 22px;width:max-content;min-width:100%}
+#out span[data-o]{border-radius:3px;cursor:default}#out span.on{background:#fff;box-shadow:0 0 0 2px #fff}
+#out.old{opacity:.38}
+.foot{border-top:2px solid var(--ink);padding:10px var(--pad);display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:66px}
+#msg{flex:1 1 15em;font-weight:700;line-height:1.25}
+#threads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+#threads path{fill:none;stroke:#fff;stroke-width:2.5}
+.fly{position:absolute;z-index:5;pointer-events:none;font:14px/1.48 var(--mono);white-space:pre;color:var(--both);font-weight:600}
+html:not(.js) .foot,html:not(.js) .run{display:none}
+/* running it */
+.run{padding:clamp(56px,9vh,110px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px 5vw;align-items:start}
+h2{font-size:clamp(38px,4.9vw,88px)}
+.run p{max-width:32em}.run div>p{margin-top:18px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 16px}.acts form{display:flex;border:2px solid var(--ink);border-radius:99px;overflow:hidden}.acts input,.acts select{width:7.5em;border:0;padding:0 12px 0 16px;background:none;font:600 16px var(--mono)}.acts form .go{border-radius:0}
+#said{font-size:clamp(22px,2vw,32px);font-weight:900;letter-spacing:-.025em;line-height:1.1;min-height:2.2em}
+#rec{font:15px/1.6 var(--mono);overflow-wrap:anywhere;margin-top:0!important;max-width:none!important}
+#map{width:100%;height:auto;overflow:visible;display:block}#map path{fill:none;stroke:var(--ink);stroke-width:2}#map .hot{stroke:var(--both);stroke-width:5}
+#map text{font:700 16px "Red Hat Display",Arial,sans-serif;text-anchor:middle;fill:var(--ink)}#map .s{font-weight:900;font-size:21px}#map rect{fill:var(--cyan);transition:fill .3s}#map .now rect{fill:var(--both)}#map .now text{fill:#fff}
+/* the reasons */
+.why{background:var(--both);color:#fff;padding:clamp(60px,10vh,120px) var(--pad);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px 24px}
+.why h2{grid-column:1/8}.why div{grid-column:8/13;display:grid;gap:15px;align-content:start}.why p{max-width:34em}
+.parts{display:grid;grid-template-columns:1fr 1fr}
+.parts section{padding:clamp(34px,5vh,60px) var(--pad);display:grid;align-content:start;gap:12px;min-width:0}
+.parts section:nth-child(4n+1),.parts section:nth-child(4n){background:var(--pink)}.parts section:nth-child(4n+2),.parts section:nth-child(4n+3){background:var(--cyan)}
+.parts h3{font-weight:900;font-size:clamp(44px,5vw,88px);letter-spacing:-.05em;line-height:.9}.parts p{max-width:33em}.parts h3 small{font-size:20px;font-weight:700;letter-spacing:0;margin-left:.4em}
+.parts pre{font:14px/1.5 var(--mono);overflow-x:auto;padding-top:4px}
+.fine{padding:clamp(56px,9vh,110px) var(--pad)}
+.fine dl{columns:2;column-gap:5vw;margin-top:36px}.fine dl div{break-inside:avoid;padding-bottom:26px}
+.fine dt{font-weight:900;font-size:23px;letter-spacing:-.025em;line-height:1.15;margin-bottom:4px}.fine dd{max-width:36em}
+.end{background:var(--ink);color:#fff;padding:22px var(--pad) 42px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+@media(max-width:860px){.pair{grid-template-columns:minmax(0,1fr);height:auto}#left{height:max(74svh,560px)}#right{height:max(62svh,460px)}#right .top{display:none}#right{grid-template-rows:auto minmax(0,1fr)}#left .big{text-align:left;padding-right:0}.big{font-size:clamp(40px,12.6vw,90px);padding-left:var(--pad)!important}#right .big{padding-top:14px}
+.run,.parts{grid-template-columns:minmax(0,1fr)}.parts section:nth-child(n){background:var(--pink)}.parts section:nth-child(2n){background:var(--cyan)}.why>*{grid-column:1/-1!important}.fine dl{columns:1}.ed pre,.ed textarea,#out,.fly{font-size:13px}}
+@media(max-width:560px){body{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<!-- xa-back: back-to-index affordance (injected by the experiments hub; safe to re-run) -->
-<style>
-  .xa-back{position:fixed;left:18px;bottom:18px;z-index:99999;display:inline-flex;align-items:center;gap:7px;
-    font-family:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;font-size:12px;font-weight:500;letter-spacing:.02em;
-    color:#1c1811;background:#fbf7ee;border:1px solid #d9cfbd;border-radius:100px;padding:8px 15px;text-decoration:none;
-    box-shadow:0 6px 20px -8px rgba(28,24,17,.4);transition:transform .18s ease,box-shadow .18s ease;}
-  .xa-back:hover{transform:translateY(-2px);box-shadow:0 10px 26px -8px rgba(28,24,17,.55);}
-  .xa-back .xa-arrow{transition:transform .18s ease;}
-  .xa-back:hover .xa-arrow{transform:translateX(-2px);}
-  @media (prefers-reduced-motion: reduce){.xa-back,.xa-back .xa-arrow{transition:none}}
-</style>
-<a href="index.html" class="xa-back" aria-label="Back to all experiments"><span class="xa-arrow">←</span> Experiments</a>
+<main>
+<div class="pair" id="pair">
+  <div class="half" id="left"><nav class="top" aria-label="Site"><a href="index.html">← All experiments</a></nav><h1 class="big">Say it in Taal.<span class="sr"> Check it in Go.</span></h1>
+    <div class="ed"><pre id="shade" aria-hidden="true"></pre><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Taal code you can edit">resource Invoice {
+  field id Uuid @primary
+  field total Money @min(1)
+  field paid Money = 0
+  field status Status = Draft
 
+  type Status = Draft | Sent | Paid | Void
 
-<nav class="topbar" aria-label="Page">
-  <div class="wrap">
-    <a class="wordmark" href="#top">taal<span class="dot">.</span></a>
-    <div class="topnav">
-      <a href="#premise">Premise</a>
-      <a href="#inversion">The inversion</a>
-      <a href="#stack">The stack</a>
-      <a href="#language">The language</a>
-      <a href="#agents">Agents</a>
-    </div>
-  </div>
-</nav>
-
-<header class="hero" id="top">
-  <div class="wrap">
-    <div class="eyebrow">taal · dutch, “language” · rhymes with “ahl”</div>
-    <h1>Humans write Taal.<br>Agents verify <em>Go</em>.</h1>
-    <p class="dek">
-      Taal is a small, strict ML that compiles to <strong>gofmt-clean, idiomatic Go</strong> —
-      and a framework that rebuilds the load-bearing ideas of the BEAM on the Go runtime.
-      One binary. One database. Actors, supervision, live views, declarative resources,
-      transactional jobs, durable execution. <strong>No externalities except Postgres.</strong>
-    </p>
-
-    <div class="pipeline" aria-label="Compilation pipeline">
-      <div class="pipe-node">
-        <span class="t">invoice.taal</span>
-        <span class="s">what humans author</span>
-      </div>
-      <div class="pipe-arrow" aria-hidden="true">→</div>
-      <div class="pipe-node hot">
-        <span class="t">taalc</span>
-        <span class="s">the whole framework</span>
-      </div>
-      <div class="pipe-arrow" aria-hidden="true">→</div>
-      <div class="pipe-node">
-        <span class="t">invoice.go</span>
-        <span class="s">what agents verify</span>
-      </div>
-      <div class="pipe-arrow" aria-hidden="true">→</div>
-      <div class="pipe-node">
-        <span class="t">./mono</span>
-        <span class="s">one static binary + postgres</span>
-      </div>
-    </div>
-  </div>
-</header>
-
-<section id="premise">
-  <div class="wrap">
-    <div class="kicker">Premise</div>
-    <h2>The monolith that scales by attaching monoliths</h2>
-    <p class="lede">
-      Every node runs the same binary and carries the whole system's code. What differs is
-      <strong>tuning</strong>: at boot, a node is told which roles to serve — web, live views,
-      workers, analytics — and its supervision tree starts only those subtrees. Capacity is
-      added by starting another binary and pointing it at the swarm. There is no orchestration
-      layer, no message broker, no cache tier, no job service. The database is the only
-      externality, and it doubles as the coordination fabric.
-    </p>
-    <p>
-      This is the architecture the BEAM was built for, transplanted onto a substrate chosen for
-      a different virtue: Go's compiler, formatter, and runtime form the fastest, most
-      unambiguous verification loop in mainstream software. Taal exists to close the gap between
-      those two worlds — Erlang's <em>shape</em>, Go's <em>feedback</em>.
-    </p>
-  </div>
-</section>
-
-<section id="inversion">
-  <div class="wrap">
-    <div class="kicker">The inversion</div>
-    <h2>The generated code is the interface</h2>
-    <p class="lede">
-      Most compile-to-X languages treat their output as exhaust. Taal treats it as a
-      <strong>contract</strong>: everything <code style="font-family:var(--mono);font-size:.88em">taalc</code>
-      emits is gofmt-formatted, idiomatically named, and structured the way a careful Go
-      engineer would have written it by hand. That single decision does most of the work in
-      this system:
-    </p>
-
-    <div class="grid2">
-      <div class="cell">
-        <h3>Agents never need to learn Taal</h3>
-        <p>An agent reviews, tests, profiles, and debugs the emitted Go with tools it already
-        masters — go vet, the race detector, pprof, delve. Taal is upstream of the loop, never
-        inside it.</p>
-      </div>
-      <div class="cell">
-        <h3>The escape hatch is always open</h3>
-        <p>Any file can be ejected: delete the .taal source, keep the .go output, and continue
-        by hand. Adopting Taal is never a one-way door.</p>
-      </div>
-      <div class="cell">
-        <h3>Two verifiers, one edit</h3>
-        <p>Every change is checked twice — first by Taal's typechecker (ADTs, exhaustiveness,
-        no nil), then by the Go compiler. Both are sub-second. Both produce pointed,
-        one-sentence errors.</p>
-      </div>
-      <div class="cell">
-        <h3>The corpus stays canonical</h3>
-        <p>gofmt means there is exactly one way the output looks. A model trained or prompted
-        on this corpus sees zero stylistic variance — the property that makes generation
-        reliable.</p>
-      </div>
-    </div>
-
-    <div class="note">
-      <strong>The macro layer Go never had.</strong> Elixir's Ash derives APIs, authorization,
-      and state machines from declarations using macros. Go can't express that — but a compiler
-      can. Taal performs the same derivation as code generation, and the result is arguably
-      better for agents than macros: the derived behavior exists as inspectable Go, not
-      compile-time magic.
-    </div>
-  </div>
-</section>
-
-<section id="stack">
-  <div class="wrap">
-    <div class="kicker">The stack</div>
-    <h2>Five layers, one binary, one database</h2>
-    <p>
-      Each layer is a small framework kernel with a Dutch name and a familiar ancestor. Every
-      layer compiles into the same binary; a node's role tuning decides which ones wake up.
-    </p>
-
-    <div class="stack">
-      <div class="layer taal-layer">
-        <div class="name">Taal <span class="nl">the language</span></div>
-        <div class="body">
-          <span class="analog">ancestor · elixir, gleam</span>
-          A strict, eager ML: algebraic data types, exhaustive matching, Result over
-          <strong>if err != nil</strong>, no nil, local inference. Compiles every layer below
-          into readable Go.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Bron <span class="nl">“source”</span></div>
-        <div class="body">
-          <span class="analog">ancestor · ash</span>
-          Declarative resources. Fields, types, actions, and policies in one place — REST
-          handlers, authorization checks, validations, migrations, and state machines
-          <strong>derived</strong> at compile time.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Zicht <span class="nl">“sight”</span></div>
-        <div class="body">
-          <span class="analog">ancestor · liveview</span>
-          Stateful views over websockets. One goroutine per socket holds the view's state;
-          templates render to a static/dynamic split so only changed slots cross the wire.
-          Postgres LISTEN/NOTIFY is the pubsub bus.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Werk <span class="nl">“work”</span></div>
-        <div class="body">
-          <span class="analog">ancestor · oban</span>
-          Jobs and durable execution on Postgres. Enqueue is transactional — a job commits
-          atomically with the data that caused it, or not at all. Workflows checkpoint each
-          step and survive restarts.
-        </div>
-      </div>
-      <div class="layer">
-        <div class="name">Zwerm <span class="nl">“swarm”</span></div>
-        <div class="body">
-          <span class="analog">ancestor · otp + distributed erlang</span>
-          Actors, mailboxes, supervision trees, and the node mesh. Attaching a monolith is a
-          flag. Crashed actors restart by strategy; crashed nodes shed work back to the swarm.
-        </div>
-      </div>
-      <div class="layer substrate">
-        <div class="name">Go + Postgres <span class="nl">substrate</span></div>
-        <div class="body">
-          <span class="analog">the only dependencies</span>
-          Goroutines, channels, the stdlib's HTTP/TLS/crypto, and a from-scratch Postgres wire
-          protocol client over net.Conn. No cgo, no drivers, no third-party modules.
-        </div>
-      </div>
-    </div>
-
-    <div class="note">
-      <strong>One honest asymmetry with the BEAM.</strong> Goroutines share memory, so a
-      panicking actor can't promise it corrupted nothing — the guarantee Erlang's isolated
-      heaps give for free. Taal's answer is linguistic, not runtime: actor state is only
-      reachable through messages, and the typechecker rejects code that smuggles references
-      across a mailbox. A small language can make that rule unbreakable.
-    </div>
-  </div>
-</section>
-
-<section id="language">
-  <div class="wrap">
-    <div class="kicker">The language</div>
-    <h2>One declaration in, one system out</h2>
-    <p>
-      A Bron resource is the canonical Taal artifact: the domain model, its legal state
-      transitions, and its derived surface in one screen of code. English keywords, always —
-      the corpus should read natively to every model that touches it.
-    </p>
-
-    <div class="duo">
-      <div class="codeblock">
-        <div class="codelabel"><span>what you write</span><span class="lang">invoice.taal</span></div>
-        <pre><span class="k">resource</span> <span class="ty">Invoice</span> {
-  <span class="k">field</span> id     <span class="ty">Uuid</span>    <span class="dim">@primary</span>
-  <span class="k">field</span> total  <span class="ty">Money</span>   <span class="dim">@min(0)</span>
-  <span class="k">field</span> status <span class="ty">Status</span>  = Draft
-
-  <span class="k">type</span> <span class="ty">Status</span> = Draft | Sent | Paid | Void
-
-  <span class="k">action</span> send(self) -> <span class="ty">Result</span>(<span class="ty">Invoice</span>, <span class="ty">SendError</span>) {
-    <span class="k">match</span> self.status {
-      Draft -> Ok({ ..self, status: Sent })
-      _     -> Err(AlreadySent)
+  action send(self) -&gt; Result(Invoice) {
+    match self.status {
+      Draft -&gt; Ok({ ..self, status: Sent })
+      Sent -&gt; Err(AlreadySent)
+      Paid | Void -&gt; Err(Closed)
     }
   }
 
-  <span class="k">derive</span> api.rest        <span class="c">// handlers + routes</span>
-  <span class="k">derive</span> authz(owner)    <span class="c">// policy checks</span>
-  <span class="k">derive</span> migration       <span class="c">// schema diff → sql</span>
-}</pre>
-      </div>
-      <div class="seamwrap"><div class="seam" aria-hidden="true"></div><div class="seamlabel">taalc</div></div>
-      <div class="codeblock">
-        <div class="codelabel"><span>what agents verify</span><span class="lang">invoice.go</span></div>
-        <pre><span class="c">// Code generated by taalc.
-// Readable by design — edit invoice.taal, or
-// delete it and own this file.</span>
-
-<span class="k">type</span> <span class="ty">InvoiceStatus</span> <span class="k">int</span>
-
-<span class="k">const</span> (
-  <span class="ty">InvoiceDraft</span> <span class="ty">InvoiceStatus</span> = <span class="k">iota</span>
-  <span class="ty">InvoiceSent</span>
-  <span class="ty">InvoicePaid</span>
-  <span class="ty">InvoiceVoid</span>
-)
-
-<span class="k">func</span> (i <span class="ty">Invoice</span>) <span class="ty">Send</span>() (<span class="ty">Invoice</span>, <span class="k">error</span>) {
-  <span class="k">switch</span> i.Status {
-  <span class="k">case</span> <span class="ty">InvoiceDraft</span>:
-    i.Status = <span class="ty">InvoiceSent</span>
-    <span class="k">return</span> i, <span class="k">nil</span>
-  <span class="k">default</span>:
-    <span class="k">return</span> i, <span class="ty">ErrAlreadySent</span>
+  action pay(self) -&gt; Result(Invoice) {
+    match self.status {
+      Sent -&gt; Ok({ ..self, status: Paid, paid: self.total })
+      Draft -&gt; Err(NotSentYet)
+      Paid | Void -&gt; Err(Closed)
+    }
   }
+
+  action cancel(self) -&gt; Result(Invoice) {
+    match self.status {
+      Draft | Sent -&gt; Ok({ ..self, status: Void })
+      _ -&gt; Err(Closed)
+    }
+  }
+
+  derive api.rest
+  derive migration
+}</textarea></div>
+    <div class="foot"><span id="msg" role="status"></span><button type="button" class="go" id="fix" hidden></button><button type="button" class="soft" data-try="state">Add a state</button><button type="button" class="soft" data-try="part">Allow part payments</button><button type="button" class="soft" data-try="back" hidden>Start over</button></div></div>
+  <div class="half" id="right"><div class="top"><a href="#spec">Taal, the spec</a></div><p class="big" aria-hidden="true">Check it in Go.</p>
+    <div id="out" tabindex="0" role="region" aria-label="The Go that came out"><noscript>Turn on JavaScript and the compiler on this page will write the Go here.</noscript></div></div>
+  <svg id="threads" aria-hidden="true"></svg>
+</div>
+
+<section class="run" id="run">
+  <div><h2>Now run what you wrote</h2>
+    <p>The arrows come from your code. Press an action that isn’t allowed and it says no, in the words you gave it.</p>
+    <div class="acts" id="acts"></div><p id="said" role="status"></p><p id="rec"></p></div>
+  <svg id="map" role="img" aria-label="The states, and the actions that move between them"></svg>
+</section>
+
+<section class="why" id="spec">
+  <h2>You write the short one. Your tools read the long one.</h2>
+  <div>
+    <p>Most languages that turn into another treat the result as waste. Taal treats it as the point. The Go it writes is meant to look like a careful person wrote it.</p>
+    <p>That matters most for AI agents. They already know Go, and Go’s tools answer in about a second. An agent can test, profile and debug a Taal program without ever learning Taal.</p>
+    <p>It also means you can leave. Delete the Taal file, keep the Go, and carry on by hand.</p>
+    <p>Taal is a spec, not software. The compiler above is real and runs in your browser, but it knows only this one kind of file. Everything below is design.</p>
+  </div>
+</section>
+
+<div class="parts" id="parts">
+  <section><h3>bron<small>source</small></h3><p>What you edited above. Describe a thing once and get its Go, its web addresses and its database table. After Ash, from Elixir.</p>
+<pre tabindex="0">derive api.rest
+derive migration</pre></section>
+  <section><h3>zicht<small>sight</small></h3><p>Pages that stay up to date. One small process per visitor, and only the changed words are sent. After LiveView.</p>
+<pre tabindex="0">event "mark_paid"(id Uuid) {
+  Invoice.get(id)?.pay()?
+}</pre></section>
+  <section><h3>werk<small>work</small></h3><p>Jobs that are saved together with the data that caused them. Either both happen or neither does. After Oban.</p>
+<pre tabindex="0">tx {
+  invoice = Invoice.create(order)?
+  Werk.enqueue(SendInvoice { id: invoice.id })
+}</pre></section>
+  <section><h3>zwerm<small>swarm</small></h3><p>Every machine runs the same program. You tell each one which jobs to do. Need more room? Start another and point it at the first. After Erlang.</p>
+<pre tabindex="0">./mono --role=web,zicht --join=10.0.0.12
+./mono --role=worker    --join=10.0.0.12</pre></section>
+</div>
+
+<section class="fine" id="honest">
+  <h2>What it costs</h2>
+  <dl>
+    <div><dt>Go can’t promise what Erlang can</dt><dd>In Erlang, a crash in one process can’t damage another, because they share no memory. In Go they do. Taal’s answer is to refuse code that passes a shared thing between processes. That is a rule in the compiler and not a wall in the machine.</dd></div>
+    <div><dt>Someone still has to write Taal</dt><dd>Agents can check the Go without learning the language. Writing it is another matter: no model has read any Taal, so the examples have to come with the compiler.</dd></div>
+    <div><dt>Leaving is one way</dt><dd>Once you edit the Go by hand, there is no road back to the short version of that file.</dd></div>
+    <div><dt>You write one and debug the other</dt><dd>Errors while running point at the Go. It was written to be read, but it is still not the file you typed.</dd></div>
+    <div><dt>Small means missing things</dt><dd>No nil, no outside packages, no clever types, and one way to write everything. That keeps the errors short. It will also be missing something you want.</dd></div>
+    <div><dt>One database does everything</dt><dd>Postgres holds the data, the jobs and the messages between machines. That is one thing to run, and one thing that can take everything down.</dd></div>
+  </dl>
+</section>
+</main>
+<footer class="end"><span>Taal is Dutch for language. It is one of a family, with <a href="https://ckluis.github.io/samen/">samen</a>, <a href="eigen.html">eigen</a>, <a href="kern.html">kern</a> and <a href="streng.html">streng</a>.</span><a href="index.html">All experiments</a></footer>
+<script>
+/* ---------- taalc, small: read, check, write Go ---------- */
+const GOWORDS = new Set("break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var nil true false string int64 bool error errors http json main init len new make append any panic self was mux store step w r err in".split(" "));
+const KEYWORDS = new Set("resource field type action match derive self".split(" "));
+const GO = { Uuid: "string", Text: "string", Money: "int64", Int: "int64", Bool: "bool" }, SQL = { Uuid: "uuid", Text: "text", Money: "bigint", Int: "bigint", Bool: "boolean" };
+const NUM = new Set(["Money", "Int"]);
+class Oops { constructor(at, end, say, fix) { this.at = at; this.end = end; this.say = say; this.fix = fix; } }
+
+function lex(s) {
+  const out = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i]; if (/\s/.test(c)) { i++; continue; }
+    if (s.startsWith("//", i)) { while (i < s.length && s[i] !== "\n") i++; continue; }
+    let m;
+    if ((m = /^(_(?![A-Za-z0-9_])|[A-Za-z][A-Za-z0-9_]*)/.exec(s.slice(i, i + 200)))) out.push({ k: "word", t: m[0], at: i, end: i + m[0].length });
+    else if ((m = /^\d+/.exec(s.slice(i, i + 60)))) out.push({ k: "num", t: m[0], at: i, end: i + m[0].length });
+    else if (c === '"') { m = /^"(?:[^"\\\n]|\\["\\nt])*"/.exec(s.slice(i)); if (!m) throw new Oops(i, i + 1, "This text never ends. Close it with a double quote."); out.push({ k: "text", t: m[0], at: i, end: i + m[0].length }); }
+    else if ((m = /^(->|\.\.|[{}()|,:=.@+\-*])/.exec(s.slice(i, i + 2)))) out.push({ k: m[0], t: m[0], at: i, end: i + m[0].length });
+    else throw new Oops(i, i + 1, "Taal has no use for " + c + " here.");
+    i = out.at(-1).end;
+  }
+  out.push({ k: "end", t: "the end of the file", at: s.length, end: s.length }); return out;
 }
 
-<span class="c">// + invoice_http.go, invoice_authz.go,
-//   0007_invoice.sql — all inspectable.</span></pre>
-      </div>
-    </div>
-
-    <p>
-      Supervision reads like OTP because it is OTP's shape. A node's <code style="font-family:var(--mono);font-size:.88em">--role</code>
-      flags select which supervisors boot:
-    </p>
-
-    <div class="codeblock">
-      <div class="codelabel"><span>zwerm · actors &amp; tuning</span><span class="lang">billing.taal</span></div>
-      <pre><span class="k">supervisor</span> <span class="ty">Billing</span> {
-  <span class="k">strategy</span> one_for_one
-  <span class="k">roles</span> [worker]                        <span class="c">// only wakes on worker-tuned nodes</span>
-
-  <span class="k">child</span> <span class="ty">Ledger</span>        { restart: permanent }
-  <span class="k">child</span> <span class="ty">InvoiceMailer</span> { restart: transient, pool: 8 }
+function parse(s) {
+  const T = lex(s); let p = 0;
+  const say = t => t.k === "end" ? t.t : t.t;
+  const is = (k, t) => T[p].k === k && (t === undefined || T[p].t === t), eat = (k, t) => is(k, t) ? T[p++] : null;
+  const need = (k, what) => { const t = eat(k); if (!t) throw new Oops(T[p].at, Math.max(T[p].end, T[p].at), "Expected " + (what || k) + ", found " + say(T[p]) + "."); return t; };
+  const word = w => { const t = eat("word", w); if (!t) throw new Oops(T[p].at, T[p].end, "Expected " + w + ", found " + say(T[p]) + "."); return t; };
+  const lower = what => { const t = need("word", what); if (!/^[a-z]/.test(t.t)) throw new Oops(t.at, t.end, "Names like this start small. Write " + t.t[0].toLowerCase() + t.t.slice(1) + "."); if (KEYWORDS.has(t.t)) throw new Oops(t.at, t.end, t.t + " is a word Taal uses itself. Pick another name."); return t; };
+  const upper = what => { const t = need("word", what); if (!/^[A-Z]/.test(t.t)) throw new Oops(t.at, t.end, "Types and states start with a capital. Write " + t.t[0].toUpperCase() + t.t.slice(1) + "."); return t; };
+  const span = (a, o) => ({ ...o, at: a.at, end: T[p - 1].end });
+  function prim() {
+    const t = T[p];
+    if (eat("num")) return span(t, { k: "num", v: t.t });
+    if (eat("text")) return span(t, { k: "text", v: JSON.parse(t.t) });
+    if (eat("(")) { const e = expr(); need(")", "a closing )"); return e.k === "op" ? span(t, { k: "paren", e }) : e; }
+    if (eat("word", "true") || eat("word", "false")) return span(t, { k: "bool", v: t.t === "true" });
+    if (eat("word", "self")) { need(".", "a dot after self"); const f = need("word", "a field name"); return span(t, { k: "get", f: f.t, fat: f.at }); }
+    if (is("word", "nil") || is("word", "null")) throw new Oops(t.at, t.end, "Taal has no nil. Give the field a value or a state that means empty.");
+    if (is("word")) { p++; return span(t, { k: /^[A-Z]/.test(t.t) ? "state" : "arg", v: t.t }); }
+    throw new Oops(t.at, t.end, "Expected a value, found " + say(t) + ".");
+  }
+  function mul() { let a = prim(); while (is("*")) { const o = T[p++], b = prim(); a = { k: "op", o: o.t, a, b, at: a.at, end: b.end }; } return a; }
+  function expr() { let a = mul(); while (is("+") || is("-")) { const o = T[p++], b = mul(); a = { k: "op", o: o.t, a, b, at: a.at, end: b.end }; } return a; }
+  function result() {
+    const t = T[p];
+    if (eat("word", "Err")) { need("(", "("); const e = upper("the name of an error"); need(")", "a closing )"); return span(t, { k: "err", v: e.t }); }
+    if (eat("word", "Ok")) {
+      need("(", "("); const b = need("{", "{ ..self, and what changes }"); need("..", "..self"); word("self"); const sets = [];
+      while (eat(",")) { if (is("}")) break; const f = lower("a field name"); need(":", ": and a value"); const e = expr(); sets.push({ f: f.t, e, at: f.at, end: e.end, fend: f.end }); }
+      need("}", "a closing }"); need(")", "a closing )"); return span(t, { k: "ok", sets });
+    }
+    throw new Oops(t.at, t.end, "An action ends in Ok or Err. Found " + say(t) + ".");
+  }
+  const start = word("resource"), R = { name: upper("a name for the resource"), fields: [], types: [], actions: [], derives: [] }; need("{", "{");
+  while (!eat("}")) {
+    const t = T[p];
+    if (eat("word", "field")) {
+      const name = lower("a field name"), type = upper("a type"), f = { name, type, marks: {} };
+      for (;;) { if (eat("@")) { const m = need("word", "primary or min"); if (m.t === "primary") f.marks.primary = m; else if (m.t === "min") { need("(", "("); const n = need("num", "a number"); need(")", "a closing )"); f.marks.min = n; } else throw new Oops(m.at, m.end, "Taal knows @primary and @min. Not @" + m.t + "."); }
+        else if (eat("=")) f.def = prim(); else break; }
+      R.fields.push(span(t, f));
+    } else if (eat("word", "type")) { const name = upper("a name for the type"); need("=", "="); const states = [upper("a state")]; while (eat("|")) states.push(upper("a state")); R.types.push(span(t, { name, states })); }
+    else if (eat("word", "action")) {
+      const name = lower("a name for the action"), args = []; need("(", "("); word("self");
+      while (eat(",")) { const n = lower("a name"), ty = upper("a type"); args.push({ name: n, type: ty, at: n.at, end: ty.end }); }
+      need(")", "a closing )"); need("->", "-> Result(...)"); word("Result"); need("(", "("); const res = upper("the resource"); if (res.t !== R.name.t) throw new Oops(res.at, res.end, "An action gives back the " + R.name.t + ", or an error."); if (eat(",")) upper("an error type"); need(")", "a closing )"); need("{", "{");
+      const a = { name, args, head: T[p - 1].end };
+      if (eat("word", "match")) { const on = prim(); need("{", "{"); a.on = on; a.cases = []; while (!is("}")) { const c = T[p], pats = []; do pats.push(is("word", "_") ? T[p++] : upper("a state")); while (eat("|")); need("->", "->"); a.cases.push(span(c, { pats, body: result() })); a.cases.at(-1).end = T[p - 1].end; } a.close = T[p].at; need("}", "}"); }
+      else a.body = result();
+      need("}", "a closing }"); R.actions.push(span(t, a));
+    } else if (eat("word", "derive")) { const d = need("word", "api.rest or migration"); let n = d.t; if (eat(".")) n += "." + need("word", "rest").t; R.derives.push(span(t, { v: n, dat: d.at })); }
+    else throw new Oops(t.at, t.end, "Expected field, type, action, derive or a closing }. Found " + say(t) + ".");
+  }
+  if (!is("end")) throw new Oops(T[p].at, T[p].end, "This small compiler takes one resource at a time.");
+  return span(start, R);
 }
 
-<span class="k">actor</span> <span class="ty">Ledger</span> {
-  <span class="k">state</span> { balances <span class="ty">Map</span>(<span class="ty">AccountId</span>, <span class="ty">Money</span>) }
-
-  <span class="k">handle</span> <span class="ty">Post</span>(entry <span class="ty">Entry</span>) -> <span class="ty">Result</span>(<span class="ty">Money</span>, <span class="ty">LedgerError</span>) {
-    <span class="c">// state is reachable only here — the checker forbids leaking it</span>
-    ...
+const camel = s => s.split("_").filter(Boolean).map(w => w === "id" ? "ID" : w[0].toUpperCase() + w.slice(1)).join("");
+const table = n => n.replace(/(?<=[a-z0-9])(?=[A-Z])/g, "_").toLowerCase().replace(/_+/g, "_") + "s";
+const errText = n => n.replace(/_/g, " ").replace(/(?<=[a-z0-9])(?=[A-Z])/g, " ").toLowerCase().trim();
+function near(w, list) { // the closest known name, if it is close
+  let best = null, bd = 3; for (const l of list) { const d = Array.from({ length: w.length + 1 }, (_, i) => [i]); for (let j = 0; j <= l.length; j++) d[0][j] = j; for (let i = 1; i <= w.length; i++) for (let j = 1; j <= l.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (w[i - 1].toLowerCase() !== l[j - 1].toLowerCase())); if (d[w.length][l.length] < bd) { bd = d[w.length][l.length]; best = l; } } return best;
+}
+function checkAll(R) {
+  const out = [], bad = (n, say, fix) => out.push(new Oops(n.at, n.end, say, fix)), N = R.name.t;
+  const F = new Map(), Ty = new Map(), St = new Map(), top = new Map();
+  const claim = (go, n) => { if (top.has(go)) bad(n, "This would be called " + go + " in Go, and that name is taken. Pick another."); else top.set(go, n); };
+  const plain = n => { if (GOWORDS.has(n.t)) bad(n, n.t + " already means something in Go. Pick another name."); };
+  claim(N, R.name); claim("New" + N, R.name); claim(N + "Store", R.name); claim(N + "Routes", R.name);
+  if (R.name.t.includes("_")) bad(R.name, "Leave the _ out of a resource name.");
+  for (const t of R.types) { if (GO[t.name.t]) bad(t.name, t.name.t + " is built in."); if (Ty.has(t.name.t)) bad(t.name, "There are two types called " + t.name.t + "."); Ty.set(t.name.t, t); claim(N + t.name.t, t.name);
+    for (const s of t.states) { if (St.has(s.t)) bad(s, "There are two states called " + s.t + "."); else { St.set(s.t, t.name.t); claim(N + s.t, s); } } }
+  const fix = (n, to) => to ? { label: "Use " + to, at: n.at, end: n.end, put: to } : null;
+  const known = n => { if (!GO[n.t] && !Ty.has(n.t)) { const c = near(n.t, [...Object.keys(GO), ...Ty.keys()]); bad(n, "There is no type called " + n.t + "." + (c ? " Did you mean " + c + "?" : ""), fix(n, c)); return false; } return true; };
+  const members = new Map(), low = N[0].toLowerCase();
+  for (const f of R.fields) { plain(f.name); known(f.type); if (!/^[a-z]+(_[a-z][a-z0-9]*)*[a-z0-9]*$/i.test(f.name.t)) bad(f.name, "Use letters, with single _ between words."); if (F.has(f.name.t)) bad(f.name, "There are two fields called " + f.name.t + "."); F.set(f.name.t, f); const g = camel(f.name.t); if (members.has(g) && F.get(f.name.t) === f && members.get(g) !== f.name.t) bad(f.name, "Too close to " + members.get(g) + ". Go would give both the same name."); members.set(g, f.name.t); }
+  if (!R.fields.length) bad(R.name, "Give " + N + " at least one field.");
+  function type(e, A, want) {
+    const wrong = t => { if (want && t && t !== want) bad(e, "This is " + t + ", but " + want + " is needed here."); return t; };
+    switch (e.k) {
+      case "num": if (!Number.isSafeInteger(+e.v)) { bad(e, "That number is too big."); return null; } if (!want || NUM.has(want)) return want || "Int"; return wrong("Int");
+      case "text": return want === "Uuid" ? wrong("Text") : wrong("Text");
+      case "bool": return wrong("Bool");
+      case "paren": return type(e.e, A, want);
+      case "state": { const t = St.get(e.v); if (!t) { const c = near(e.v, want && Ty.has(want) ? Ty.get(want).states.map(s => s.t) : [...St.keys()]); bad(e, "There is no state called " + e.v + "." + (c ? " Did you mean " + c + "?" : ""), fix(e, c)); return null; } return wrong(t); }
+      case "get": { const f = F.get(e.f); if (!f) { const c = near(e.f, [...F.keys()]); bad(e, N + " has no field called " + e.f + "." + (c ? " Did you mean " + c + "?" : ""), c && { label: "Use " + c, at: e.fat, end: e.end, put: c }); return null; } return wrong(f.type.t); }
+      case "arg": { const a = A && A.find(q => q.name.t === e.v); if (!a) { bad(e, F.has(e.v) ? "Write self." + e.v + " to read a field." : "Nothing here is called " + e.v + ".", F.has(e.v) && A ? { label: "Use self." + e.v, at: e.at, end: e.end, put: "self." + e.v } : null); return null; } return wrong(a.type.t); }
+      case "op": { const lit = q => q.k === "num" || q.k === "paren" && lit(q.e) || q.k === "op" && lit(q.a) && lit(q.b); const w = want && (NUM.has(want) || (want === "Text" && e.o === "+")) ? want : null; if (want && !w) { bad(e, "Sums make a number, but " + want + " is needed here."); return null; }
+        const a = lit(e.a) && !w ? type(e.b, A) : type(e.a, A, w || undefined); if (!a) return null; if (!NUM.has(a) && !(a === "Text" && e.o === "+")) { bad(e, "You can’t do sums with " + a + "."); return null; } type(lit(e.a) && !w ? e.a : e.b, A, a); return a; }
+    }
   }
-}</pre>
-    </div>
-
-    <div class="codeblock">
-      <div class="codelabel"><span>werk · transactional jobs</span><span class="lang">checkout.taal</span></div>
-      <pre><span class="k">tx</span> {
-  invoice = <span class="ty">Invoice</span>.create(order)?
-  <span class="ty">Werk</span>.enqueue(<span class="ty">SendInvoice</span> { id: invoice.id })   <span class="c">// commits with the row, or not at all</span>
-}</pre>
-    </div>
-
-    <div class="codeblock">
-      <div class="codelabel"><span>zicht · a live view</span><span class="lang">board.taal</span></div>
-      <pre><span class="k">view</span> <span class="ty">InvoiceBoard</span> {
-  <span class="k">state</span> { invoices <span class="ty">List</span>(<span class="ty">Invoice</span>) = [] }
-
-  <span class="k">mount</span>(socket) {
-    subscribe(<span class="s">"invoices"</span>)                    <span class="c">// postgres LISTEN under the hood</span>
-    { ..state, invoices: <span class="ty">Invoice</span>.list()? }
+  let prim = null;
+  for (const f of R.fields) { if (f.marks.primary) { if (prim) bad(f, "One field can be @primary, and " + prim.name.t + " already is."); else prim = f; if (!["Uuid", "Text", "Int"].includes(f.type.t)) bad(f.type, "A @primary field is a Uuid, Text or Int."); }
+    if (f.marks.min) { if (!NUM.has(f.type.t)) bad(f.marks.min, "@min needs a number, and " + f.name.t + " is " + f.type.t + "."); else if (!Number.isSafeInteger(+f.marks.min.t)) bad(f.marks.min, "That number is too big."); claim("Err" + camel(f.name.t) + "TooLow", f.name); }
+    if (f.def) { if (["get", "arg", "paren"].includes(f.def.k)) bad(f.def, "A default is a plain value."); else { type(f.def, null, f.type.t); if (f.marks.min && f.def.k === "num" && +f.def.v < +f.marks.min.t) bad(f.def, "The default is below its own minimum."); } } }
+  const errs = new Map(), done = new Set();
+  const body = (b, A) => { if (b.k === "err") { if (!errs.has(b.v)) { errs.set(b.v, b); claim("Err" + b.v, b); } return; } const seen = new Set(); for (const s of b.sets) { const f = F.get(s.f), at = { at: s.at, end: s.fend }; if (!f) { const c = near(s.f, [...F.keys()]); bad(at, N + " has no field called " + s.f + "." + (c ? " Did you mean " + c + "?" : ""), fix(at, c)); continue; } if (f === prim) bad(at, "The @primary field never changes."); if (seen.has(s.f)) bad(at, s.f + " is set twice."); seen.add(s.f); if (s.e.k === "get" && s.e.f === s.f) bad(at, "This sets " + s.f + " to itself, so it does nothing. Leave it out."); type(s.e, A, f.type.t); } };
+  for (const a of R.actions) {
+    if (done.has(a.name.t)) bad(a.name, "There are two actions called " + a.name.t + "."); done.add(a.name.t); if (!/^[a-z]+(_[a-z0-9]+)*[a-z0-9]*$/i.test(a.name.t)) bad(a.name, "Use letters, with single _ between words."); if (members.has(camel(a.name.t))) bad(a.name, "In Go this would clash with " + members.get(camel(a.name.t)) + ". Pick another name."); members.set(camel(a.name.t), a.name.t);
+    const names = new Set(), json = new Set(); for (const g of a.args) { plain(g.name); known(g.type); if (g.name.t.includes("_")) bad(g.name, "Write it as one word here."); if (names.has(g.name.t)) bad(g.name, "Two things here are called " + g.name.t + "."); names.add(g.name.t); if (json.has(camel(g.name.t))) bad(g.name, "Too close to another name."); json.add(camel(g.name.t)); }
+    if (!a.on) { body(a.body, a.args); continue; }
+    const f = a.on.k === "get" && F.get(a.on.f), t = f && Ty.get(f.type.t);
+    if (!t) { if (a.on.k === "get" && !f) type(a.on, a.args); else bad(a.on, "match needs a field with named states."); continue; }
+    const left = new Set(t.states.map(s => s.t));
+    for (const c of a.cases) { for (const q of c.pats) { if (q.t === "_") { if (!left.size) bad(q, "Nothing can reach this line. Every state is handled above."); if (c.pats.length > 1) bad(q, "_ stands alone."); left.clear(); } else if (St.get(q.t) !== t.name.t) { const n = near(q.t, t.states.map(s => s.t)); bad(q, t.name.t + " has no state called " + q.t + "." + (n ? " Did you mean " + n + "?" : ""), fix(q, n)); } else if (!left.delete(q.t)) bad(q, "Nothing can reach this line. " + q.t + " is handled above."); } body(c.body, a.args); }
+    if (left.size) { const l = [...left]; out.push(new Oops(a.name.at, a.name.end, a.name.t + " doesn’t say what happens when " + f.name.t + " is " + l.join(" or ") + ".", { label: "Refuse it", at: a.close, end: a.close, put: "  " + l.join(" | ") + " -> Err(CannotWhen" + l[0] + ")\n    " })); }
   }
+  const dv = new Set(); for (const d of R.derives) { if (!["api.rest", "migration"].includes(d.v)) bad(d, "This small compiler can derive api.rest and migration."); else if (dv.has(d.v)) bad(d, "Said twice."); else if (!prim) bad(d, "To derive " + d.v + ", mark one field @primary."); dv.add(d.v); }
+  R.prim = prim; R.F = F; R.Ty = Ty; R.errs = errs; return out;
+}
 
-  <span class="k">event</span> <span class="s">"mark_paid"</span>(id <span class="ty">Uuid</span>) {
-    <span class="ty">Invoice</span>.get(id)?.pay()?                  <span class="c">// NOTIFY fans the diff to every node</span>
+/* Go comes out as lines of pieces, and each piece knows where it came from */
+function emit(R) {
+  const N = R.name.t, files = [], low = N[0].toLowerCase(), goType = t => GO[t] || N + t;
+  const P = (t, o) => ({ t, o: o ? [o.at, o.end] : null });
+  let L; const line = (...a) => L.push(a.map(x => typeof x === "string" ? P(x) : x)), wide = a => a.reduce((n, x) => n + x.t.length, 0);
+  const cols = (rows, tail = "") => { const w = []; for (const r of rows) r.forEach((c, i) => { if (i < r.length - 1) w[i] = Math.max(w[i] || 0, c.t.length); }); for (const r of rows) line("\t", ...r.flatMap((c, i) => i < r.length - 1 ? [c, " ".repeat(w[i] - c.t.length + 1)] : [c])); };
+  const value = (e, me) => { switch (e.k) {
+    case "num": return [P(String(+e.v), e)]; case "text": return [P(JSON.stringify(e.v), e)]; case "bool": return [P(String(e.v), e)]; case "state": return [P(N + e.v, e)];
+    case "get": return [P(me + "." + camel(e.f), e)]; case "arg": return [P(e.v, e)]; case "paren": return [P("("), ...value(e.e, me), P(")")]; case "op": return value0(e, me); } };
+  // gofmt drops the spaces around * when it sits inside a + or -
+  const value0 = (e, me, inside, all) => { const mixed = inside || (e.o !== "*" && [e.a, e.b].some(function m(q) { return q.k === "op" && (q.o === "*" || m(q.a) || m(q.b)); })); const tight = all || (e.o === "*" && mixed); const kid = q => q.k === "op" ? value0(q, me, mixed, all) : q.k === "paren" && tight && q.e.k === "op" ? [P("("), ...value0(q.e, me, true, true), P(")")] : value(q, me); return [...kid(e.a), P(tight ? e.o : " " + e.o + " ", e), ...kid(e.b)]; };
+  const zero = t => GO[t] === "string" ? '""' : GO[t] === "int64" ? "0" : "false";
+  L = []; const mins = R.fields.filter(f => f.marks.min), errs = [...R.errs.values()];
+  line("// Written by taalc from " + table(N).replace(/s$/, "") + ".taal. Read it, test it, or keep it"); line("// and throw the Taal away."); line("package main"); line("");
+  if (mins.length || errs.length) { line('import "errors"'); line(""); }
+  for (const t of R.types) { line("type ", P(N + t.name.t, t.name), " string"); line(""); line("const ("); cols(t.states.map(s => [P(N + s.t, s), P(N + t.name.t, t.name), P('= "' + s.t + '"', s)])); line(")"); line(""); }
+  line("type ", P(N, R.name), " struct {"); cols(R.fields.map(f => [P(camel(f.name.t), f.name), P(goType(f.type.t), f.type), P('`json:"' + f.name.t + '"`', f.name)])); line("}"); line("");
+  const E = [...mins.map(f => [P("Err" + camel(f.name.t) + "TooLow", f.marks.min), P('= errors.New("' + f.name.t.replace(/_/g, " ") + " must be at least " + +f.marks.min.t + '")', f.marks.min)]), ...errs.map(e => [P("Err" + e.v, e), P('= errors.New("' + errText(e.v) + '")', e)])];
+  if (E.length === 1) line("var ", E[0][0], " ", E[0][1]); else if (E.length) { line("var ("); cols(E); line(")"); } if (E.length) line("");
+  const given = R.fields.filter(f => !f.def), me = a => a && a.args.some(g => g.name.t === low) || GOWORDS.has(low) ? "self" : low, param = f => f.name.t.split("_").filter(Boolean).map((w, i) => i ? (w === "id" ? "ID" : w[0].toUpperCase() + w.slice(1)) : w).join("");
+  line("func ", P("New" + N, R.name), "(", ...given.flatMap((f, i) => [P((i ? ", " : "")), P(param(f), f.name), P(" "), P(goType(f.type.t), f.type)]), ") (", P(N, R.name), ", error) {");
+  for (const f of given.filter(f => f.marks.min)) { line("\tif ", P(param(f) + " < " + +f.marks.min.t, f.marks.min), " {"); line("\t\treturn ", N, "{}, ", P("Err" + camel(f.name.t) + "TooLow", f.marks.min)); line("\t}"); }
+  line("\treturn ", N, "{", ...R.fields.flatMap((f, i) => [P(i ? ", " : ""), P(camel(f.name.t), f.name), P(": "), ...(f.def ? value(f.def, "") : [P(param(f), f.name)])]), "}, nil"); line("}");
+  for (const a of R.actions) {
+    const x = me(a); line(""); line("func (" + x + " ", P(N, R.name), ") ", P(camel(a.name.t), a.name), "(", ...a.args.flatMap((g, i) => [P(i ? ", " : ""), P(g.name.t, g.name), P(" "), P(goType(g.type.t), g.type)]), ") (", N, ", error) {");
+    const body = (b, tab) => {
+      if (b.k === "err") return line(tab, "return " + x + ", ", P("Err" + b.v, b));
+      const uses = (e, f) => e.k === "get" ? e.f === f : e.k === "op" ? uses(e.a, f) || uses(e.b, f) : e.k === "paren" && uses(e.e, f), clash = b.sets.some((s, i) => b.sets.slice(0, i).some(q => uses(s.e, q.f)));
+      const left = s => P(x + "." + camel(s.f), { at: s.at, end: s.fend });
+      if (clash) line(tab, "was := " + x); const from = clash ? "was" : x, bare = e => e.k === "paren" ? bare(e.e) : e;
+      for (const s of b.sets) line(tab, left(s), " = ", ...value(bare(s.e), from));
+      for (const s of b.sets) { const f = R.F.get(s.f); if (f.marks.min) { line(tab, "if ", P(x + "." + camel(s.f) + " < " + +f.marks.min.t, f.marks.min), " {"); line(tab, "\treturn ", N, "{}, ", P("Err" + camel(s.f) + "TooLow", f.marks.min)); line(tab, "}"); } }
+      line(tab, P("return " + x + ", nil", { at: b.at, end: b.at + 2 }));
+    };
+    if (!a.on) body(a.body, "\t");
+    else if (a.cases.length === 1) body(a.cases[0].body, "\t");
+    else { line("\t", P("switch " + x + "." + camel(a.on.f), a.on), " {"); a.cases.forEach((c, i) => { if (i === a.cases.length - 1) line("\t", P("default:", c.pats[0].t === "_" ? c.pats[0] : { at: c.pats[0].at, end: c.pats.at(-1).end }), c.pats[0].t === "_" ? "" : P(" // " + c.pats.map(q => q.t).join(", "), { at: c.pats[0].at, end: c.pats.at(-1).end })); else line("\tcase ", ...c.pats.flatMap((q, j) => [P(j ? ", " : ""), P(N + q.t, q)]), ":"); body(c.body, "\t\t"); }); line("\t}"); }
+    line("}");
   }
-}</pre>
-    </div>
-
-    <div class="codeblock">
-      <div class="codelabel"><span>zwerm · attaching a monolith</span><span class="lang">shell</span></div>
-      <pre><span class="dim">$</span> ./mono --role=web,zicht --join=10.0.0.12:4369
-<span class="dim">$</span> ./mono --role=worker    --join=10.0.0.12:4369   <span class="c"># capacity is a process, not a platform</span></pre>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <div class="kicker">Restraint</div>
-    <h2>What Taal refuses to have</h2>
-    <p>
-      The surface area is the product. Every exclusion below is load-bearing — each one removes
-      a way for two codebases to disagree, or for an error message to point somewhere far from
-      the mistake.
-    </p>
-    <div class="nots">
-      <div class="not">
-        <div class="what">laziness</div>
-        <div class="why">Go's runtime is strict; so is Taal. Costs stay visible in the source, and a tuned node's resource profile stays predictable.</div>
-      </div>
-      <div class="not">
-        <div class="what">typeclasses / HKTs</div>
-        <div class="why">Go's generics can't express them, and inference distance is how Haskell's errors got indirect. Dispatch is explicit; errors stay one sentence long.</div>
-      </div>
-      <div class="not">
-        <div class="what">language extensions</div>
-        <div class="why">There is one Taal. No pragma stacks, no dialects — the property that keeps a corpus canonical.</div>
-      </div>
-      <div class="not">
-        <div class="what">global inference</div>
-        <div class="why">Signatures are annotated; bodies are inferred. Every error points at the line that caused it.</div>
-      </div>
-      <div class="not">
-        <div class="what">nil</div>
-        <div class="why">Option and Result, checked exhaustively. The emitted Go handles every branch because the source had to.</div>
-      </div>
-      <div class="not">
-        <div class="what">third-party modules</div>
-        <div class="why">Go stdlib plus a from-scratch Postgres wire client. The dependency graph fits in a sentence.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="agents">
-  <div class="wrap">
-    <div class="kicker">Agent experience</div>
-    <h2>The loop is the product</h2>
-    <p class="lede">
-      An agent's effectiveness is a function of its edit-verify loop: how fast the signal
-      arrives and how little it can be misread. Taal is designed backward from that loop.
-    </p>
-    <div class="grid2">
-      <div class="cell">
-        <h3>Diagnostics as API</h3>
-        <p>Every taalc error states what's wrong, where, and one concrete fix — machine-stable
-        format, human-legible prose. The checker is treated as an interface with an SLA, not a
-        gatekeeper with opinions.</p>
-      </div>
-      <div class="cell">
-        <h3>Sub-second, twice</h3>
-        <p>taalc is a small strict-ML compiler; go build is go build. Two full verifications
-        per edit, both under a second on a workshop-scale codebase.</p>
-      </div>
-      <div class="cell">
-        <h3>The corpus ships with the compiler</h3>
-        <p>Because the framework and language are built together, the canonical corpus —
-        resources, actors, views, jobs, with their emitted Go — is authored once and stays in
-        lockstep. Agents learn one dialect because only one exists.</p>
-      </div>
-      <div class="cell">
-        <h3>Debug in Go, always</h3>
-        <p>Stack traces, pprof flames, race reports, and delve sessions all land in the emitted
-        Go — which was written to be read. The agent never hits a layer it can't see through.</p>
-      </div>
-    </div>
-    <p>
-      The endgame is a division of labor with a clean seam: humans and agents author intent in
-      a language with almost no surface, and agents verify consequence in a language with almost
-      no ambiguity. The compiler is the whole framework; the framework is one binary; the binary
-      needs nothing but Postgres and a peer to join.
-    </p>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div class="family">
-      <span>samen</span><span>·</span>
-      <span>eigen</span><span>·</span>
-      <span>kern</span><span>·</span>
-      <span class="this">taal</span>
-    </div>
-    <p>
-      Taal — a concept study: a strict ML compiling to gofmt-clean Go, carrying the BEAM's
-      architecture on Go's verification loop. One binary, one database, no externalities.
-    </p>
-  </div>
-</footer>
-
+  files.push({ name: table(N).replace(/s$/, "") + ".go", lines: L });
+  const D = v => R.derives.find(d => d.v === v), path = table(N);
+  if (D("api.rest")) {
+    const d = D("api.rest"), key = R.prim, kt = goType(key.type.t); L = []; line("package main"); line(""); line("import ("); const im = ["encoding/json", "net/http"]; if (kt === "int64") im.push("strconv"); for (const q of im) line('\t"' + q + '"'); line(")"); line("");
+    line("// ", N, "Store is wherever you keep them."); line("type ", P(N + "Store", d), " interface {"); line("\tGet(", P(param(key), key.name), " ", kt, ") (", N, ", error)"); line("\tPut(", N, ") error"); line("}"); line("");
+    line("func ", P(N + "Routes", d), "(mux *http.ServeMux, store ", N, "Store) {");
+    line("\tstep := func(next func(", N, ", *http.Request) (", N, ", error)) http.HandlerFunc {"); line("\t\treturn func(w http.ResponseWriter, r *http.Request) {");
+    if (kt === "int64") { line("\t\t\tkey, err := strconv.ParseInt(r.PathValue(\"key\"), 10, 64)"); line("\t\t\tif err != nil {"); line('\t\t\t\thttp.Error(w, "bad key", http.StatusBadRequest)'); line("\t\t\t\treturn"); line("\t\t\t}"); }
+    line("\t\t\tbefore, err := store.Get(", kt === "int64" ? "key" : 'r.PathValue("key")', ")"); line("\t\t\tif err != nil {"); line('\t\t\t\thttp.Error(w, "not found", http.StatusNotFound)'); line("\t\t\t\treturn"); line("\t\t\t}");
+    line("\t\t\tafter, err := next(before, r)"); line("\t\t\tif err != nil {"); line("\t\t\t\thttp.Error(w, err.Error(), http.StatusConflict)"); line("\t\t\t\treturn"); line("\t\t\t}");
+    line("\t\t\tif err := store.Put(after); err != nil {"); line('\t\t\t\thttp.Error(w, "could not save", http.StatusInternalServerError)'); line("\t\t\t\treturn"); line("\t\t\t}"); line("\t\t\tjson.NewEncoder(w).Encode(after)"); line("\t\t}"); line("\t}");
+    line('\tmux.HandleFunc("GET /' + path + '/{key}", step(func(was ', N, ", _ *http.Request) (", N, ", error) {"); line("\t\treturn was, nil"); line("\t}))");
+    for (const a of R.actions) { const args = a.args.length; line('\tmux.HandleFunc("POST /' + path + "/{key}/", P(a.name.t, a.name), '", step(func(was ', N, ", " + (args ? "r" : "_") + " *http.Request) (", N, ", error) {");
+      if (args) { line("\t\tvar body struct {"); const w1 = Math.max(...a.args.map(g => camel(g.name.t).length)), w2 = Math.max(...a.args.map(g => goType(g.type.t).length)); for (const g of a.args) line("\t\t\t", P(camel(g.name.t).padEnd(w1), g.name), " ", P(goType(g.type.t).padEnd(w2), g.type), ' `json:"' + g.name.t + '"`'); line("\t\t}"); line("\t\tif err := json.NewDecoder(r.Body).Decode(&body); err != nil {"); line("\t\t\treturn was, err"); line("\t\t}"); }
+      line("\t\treturn was.", P(camel(a.name.t), a.name), "(", ...a.args.flatMap((g, i) => [P(i ? ", " : ""), P("body." + camel(g.name.t), g.name)]), ")"); line("\t}))"); }
+    line("}"); files.push({ name: table(N).replace(/s$/, "") + "_http.go", lines: L });
+  }
+  if (D("migration")) { const d = D("migration"), lit = e => e.k === "num" ? String(+e.v) : e.k === "bool" ? String(e.v) : "'" + String(e.v).replace(/'/g, "''") + "'"; L = []; line("create table ", P(path, R.name), " ("); R.fields.forEach((f, i) => { const t = R.Ty.get(f.type.t); line("  ", P('"' + f.name.t + '"', f.name), " ", P(SQL[f.type.t] || "text", f.type), f === R.prim ? P(" primary key", f.marks.primary) : " not null", ...(f.def ? [P(" default " + lit(f.def), f.def)] : []), ...(f.marks.min ? [P(' check ("' + f.name.t + '" >= ' + +f.marks.min.t + ")", f.marks.min)] : []), ...(t ? [P(' check ("' + f.name.t + '" in (' + t.states.map(s => "'" + s.t + "'").join(", ") + "))", t)] : []), i < R.fields.length - 1 ? "," : ""); }); line(");"); files.push({ name: "0001_" + path + ".sql", lines: L }); }
+  for (const f of files) f.text = f.lines.map(l => l.map(x => x.t).join("")).join("\n") + "\n"; return files;
+}
+function compile(s) { let R; try { R = parse(s); } catch (e) { if (!(e instanceof Oops)) throw e; return { errors: [e], files: [], R: null }; } const errors = checkAll(R).sort((a, b) => a.at - b.at); return { errors, R: errors.length ? null : R, files: errors.length ? [] : emit(R) }; }
+/* run an action on a real value, straight from the checked source */
+function act(R, a, self, args) {
+  const v = e => { switch (e.k) { case "num": return +e.v; case "text": case "bool": case "state": return e.v; case "get": return self[e.f]; case "arg": return args[e.v]; case "paren": return v(e.e); case "op": { const x = v(e.a), y = v(e.b); return e.o === "+" ? x + y : e.o === "-" ? x - y : x * y; } } };
+  const b = a.on ? a.cases.find(c => c.pats.some(q => q.t === "_" || q.t === self[a.on.f])).body : a.body;
+  if (b.k === "err") return { err: b.v }; const next = { ...self }; for (const s of b.sets) next[s.f] = v(s.e);
+  for (const s of b.sets) { const m = R.F.get(s.f).marks.min; if (m && next[s.f] < +m.t) return { err: camel(s.f) + "TooLow" }; } return { ok: next };
+}
+/* ---------- the page ---------- */
+const $ = id => document.getElementById(id), src = $("src"), out = $("out"), pair = $("pair"), shade = $("shade"), still = matchMedia("(prefers-reduced-motion: reduce)");
+const FIRST = src.value; let good = null, files = [], bad = [], picked = null, touched = false, me = null, oldLines = new Set();
+function paint() { // the coloured layer under the typing
+  const s = src.value, marks = bad.length ? bad.slice(0, 6).map(e => [Math.min(e.at, s.length), Math.max(e.end, e.at + 1), "bad"]) : picked ? [[...picked, ""]] : []; marks.sort((a, b) => a[0] - b[0]);
+  shade.replaceChildren(); let i = 0; for (const [a, b, c] of marks) { if (a < i) continue; shade.append(s.slice(i, a)); const m = document.createElement("mark"); m.className = c; m.textContent = s.slice(a, b); shade.append(m); i = b; } shade.append(s.slice(i) + "\n"); shade.scrollTop = src.scrollTop; shade.scrollLeft = src.scrollLeft;
+}
+const cell = () => { const p = document.createElement("span"); p.textContent = "0".repeat(50); p.style.cssText = "position:absolute;visibility:hidden;font:" + getComputedStyle(src).font; pair.append(p); const w = p.getBoundingClientRect().width / 50; p.remove(); return w; };
+function spot(at, cw = cell()) { // where a place in the source is on screen, inside the pair
+  const before = src.value.slice(0, at), row = before.split("\n").length - 1, col = at - before.lastIndexOf("\n") - 1, c = getComputedStyle(src), r = src.getBoundingClientRect(), p = pair.getBoundingClientRect(), lh = parseFloat(c.lineHeight);
+  return { x: r.left - p.left + parseFloat(c.paddingLeft) + col * cw - src.scrollLeft, y: r.top - p.top + parseFloat(c.paddingTop) + row * lh - src.scrollTop, h: lh, in: row * lh - src.scrollTop > -lh && row * lh - src.scrollTop + 14 < r.height };
+}
+function show(fly) {
+  const top = out.scrollTop, fresh = []; out.replaceChildren(); out.classList.remove("old");
+  for (const f of files) { const h = document.createElement("h3"), pre = document.createElement("pre"); h.textContent = f.name; for (const l of f.lines) { const text = l.map(x => x.t).join(""), row = document.createElement("div"), isNew = !oldLines.has(f.name + text); if (!text) row.textContent = "\n"; for (const x of l) { if (!x.o) { row.append(x.t); continue; } const s = document.createElement("span"); s.textContent = x.t; s.dataset.o = x.o.join(); row.append(s); if (isNew) fresh.push(s); } pre.append(row); if (isNew) row.dataset.new = 1; } out.append(h, pre); }
+  oldLines = new Set(files.flatMap(f => f.lines.map(l => f.name + l.map(x => x.t).join(""))));
+  out.scrollTop = top; if (!fly || still.matches) return;
+  const box = out.getBoundingClientRect(), hit = fresh.find(s => { const r = s.getBoundingClientRect(); return r.top > box.top + 40 && r.bottom < box.bottom; }); if (!hit && fresh[0]) out.scrollTop = Math.max(0, fresh[0].offsetTop - 90);
+  const p = pair.getBoundingClientRect(), cw = cell(); let n = 0;
+  for (const row of out.querySelectorAll("[data-new]")) { const r = row.getBoundingClientRect(); if (r.bottom < box.top || r.top > box.bottom) continue; const wait = fly === "slow" ? 350 + (r.top - box.top) * 3.6 : Math.min(500, n * 14); row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: wait + 430, fill: "backwards" });
+    for (const s of row.querySelectorAll("[data-o]")) { if (n++ > 130) break; const a = spot(+s.dataset.o.split(",")[0], cw), b = s.getBoundingClientRect(); if (!a.in || b.left > box.right) continue; const [o1, o2] = s.dataset.o.split(",").map(Number), w = document.createElement("span"); w.className = "fly"; w.textContent = src.value.slice(o1, o2).split("\n")[0].slice(0, 28); w.style.left = a.x + "px"; w.style.top = a.y + "px"; pair.append(w);
+      const dx = b.left - p.left - a.x, dy = b.top - p.top - a.y; w.animate([{ transform: "none", opacity: 0 }, { transform: "none", opacity: 1, offset: .08 }, { transform: `translate(${dx * .5}px,${dy * .5 - 46}px) scale(1.25)`, opacity: 1, offset: .55 }, { transform: `translate(${dx}px,${dy}px)`, opacity: 0 }], { duration: 760, delay: wait, easing: "cubic-bezier(.45,0,.25,1)", fill: "backwards" }).finished.then(() => w.remove(), () => w.remove()); } }
+}
+function pick(o, from) { // light up one thing on both sides and join them with threads
+  picked = o; for (const s of out.querySelectorAll(".on")) s.classList.remove("on"); $("threads").replaceChildren(); if (bad.length) return; paint(); if (!o) return;
+  const all = [...out.querySelectorAll("[data-o]")].filter(s => { const [a, b] = s.dataset.o.split(",").map(Number); return a >= o[0] && b <= o[1]; }); for (const s of all) s.classList.add("on");
+  const box = out.getBoundingClientRect(), seen = s => { const r = s.getBoundingClientRect(); return r.top > box.top + 34 && r.bottom < box.bottom && r.left < box.right; };
+  if (from === "left" && all.length && !all.some(seen)) out.scrollTop += all[0].getBoundingClientRect().top - box.top - box.height * .35;
+  const p = pair.getBoundingClientRect(), a = spot(o[0]), eol = (src.value + "\n").indexOf("\n", o[0]), x1 = Math.min(a.x + (eol - o[0]) * cell() + 4, src.getBoundingClientRect().right - p.left - 4); if (!a.in || innerWidth <= 860) return;
+  for (const s of all.filter(seen).slice(0, 14)) { const r = s.getBoundingClientRect(), row = s.closest("div"), x2 = row.getBoundingClientRect().left - p.left + row.textContent.match(/^\t*/)[0].length * 4 * cell() - 5, y1 = a.y + a.h / 2, y2 = r.top - p.top + r.height / 2, q = document.createElementNS("http://www.w3.org/2000/svg", "path"), m = (x2 - x1) * .5; q.setAttribute("d", `M${x1 + 3} ${y1}C${x1 + m} ${y1} ${x2 - m} ${y2} ${x2} ${y2}`); $("threads").append(q); if (!still.matches) { const l = q.getTotalLength(); q.animate([{ strokeDasharray: l, strokeDashoffset: l }, { strokeDasharray: l, strokeDashoffset: 0 }], { duration: 320, easing: "ease-out" }); } }
+}
+function thingAt(at) { let best = null; for (const s of out.querySelectorAll("[data-o]")) { const [a, b] = s.dataset.o.split(",").map(Number); if (a <= at && at <= b && (!best || b - a < best[1] - best[0])) best = [a, b]; } return best; }
+function build(fly) {
+  const r = compile(src.value); bad = r.errors; const e = bad[0]; $("fix").hidden = !e?.fix; document.querySelector('[data-try=back]').hidden = src.value === FIRST;
+  document.querySelector('[data-try=state]').hidden = document.querySelector('[data-try=part]').hidden = !!e;
+  if (e) { picked = null; $("threads").replaceChildren(); $("msg").textContent = "Line " + src.value.slice(0, e.at).split("\n").length + ": " + e.say + (bad.length > 1 ? " (" + (bad.length - 1) + " more)" : ""); if (e.fix) $("fix").textContent = e.fix.label; out.classList.add("old"); paint(); return; }
+  good = r.R; files = r.files; const n = files.reduce((q, f) => q + f.lines.length, 0); $("msg").textContent = src.value.trimEnd().split("\n").length + " lines of Taal, " + n + " lines out."; picked = null; $("threads").replaceChildren(); paint(); show(fly); start();
+}
+let wait = 0;
+const edit = (s, fly = true) => { touched = true; src.value = s; build(fly); };
+src.addEventListener("input", () => { touched = true; paint(); clearTimeout(wait); wait = setTimeout(() => build(true), 260); });
+src.addEventListener("scroll", () => { shade.scrollTop = src.scrollTop; shade.scrollLeft = src.scrollLeft; if (picked) pick(picked); });
+out.addEventListener("scroll", () => { if (picked && !out.dataset.busy) { out.dataset.busy = 1; requestAnimationFrame(() => { delete out.dataset.busy; pick(picked); }); } });
+src.addEventListener("pointermove", ev => { if (ev.buttons || bad.length || wait && ev.pointerType === "touch") return; touched = true; const c = getComputedStyle(src), r = src.getBoundingClientRect(), row = Math.floor((ev.clientY - r.top + src.scrollTop - parseFloat(c.paddingTop)) / parseFloat(c.lineHeight)), col = Math.floor((ev.clientX - r.left + src.scrollLeft - parseFloat(c.paddingLeft)) / cell()), L = src.value.split("\n"); if (row < 0 || row >= L.length || col < 0 || col >= L[row].length) return pick(null); const o = thingAt(L.slice(0, row).join("\n").length + (row ? 1 : 0) + col); if (String(o) !== String(picked)) pick(o, "left"); });
+const caret = () => { if (bad.length || document.activeElement !== src) return; touched = true; const o = thingAt(src.selectionStart); if (String(o) !== String(picked)) pick(o, "left"); };
+src.addEventListener("click", caret); src.addEventListener("keyup", e => { if (/^(Arrow|Home|End|Page)/.test(e.key)) caret(); });
+out.addEventListener("pointerover", ev => { const s = ev.target.closest("[data-o]"); if (!s || bad.length) return; touched = true; const o = s.dataset.o.split(",").map(Number); if (String(o) === String(picked)) return; const a = spot(o[0]); if (!a.in) { src.scrollTop += a.y - (src.getBoundingClientRect().top - pair.getBoundingClientRect().top) - src.clientHeight * .4; shade.scrollTop = src.scrollTop; } pick(o, "right"); });
+$("fix").onclick = () => { const f = bad[0]?.fix; if (f) edit(src.value.slice(0, f.at) + f.put + src.value.slice(f.end)); };
+pair.addEventListener("click", e => { const t = e.target.closest("[data-try]")?.dataset.try; if (!t) return; if (t === "back") { src.scrollTop = 0; return edit(FIRST); }
+  if (t === "state") { const r = good, ty = r.types[0]; if (!ty) return; const n = ["Overdue", "Disputed", "Archived"].find(q => !r.types.some(y => y.states.some(z => z.t === q))); if (n) { const s = ty.states.at(-1); src.scrollTop = 0; edit(src.value.slice(0, s.end) + " | " + n + src.value.slice(s.end)); } }
+  if (t === "part") { const a = good.actions.find(q => q.name.t === "pay"); if (!a || a.args.length) return edit(FIRST.replace("pay(self)", "pay(self, amount Money)").replace("status: Paid, paid: self.total", "paid: self.paid + amount")); edit(src.value.replace("pay(self)", "pay(self, amount Money)").replace("status: Paid, paid: self.total", "paid: self.paid + amount")); } });
+/* running it */
+function start() {
+  const R = good; me = {}; for (const f of R.fields) { const t = f.type.t, m = f.marks.min ? +f.marks.min.t : 0; me[f.name.t] = f.def ? (f.def.k === "num" ? +f.def.v : f.def.v) : R.Ty.has(t) ? R.Ty.get(t).states[0].t : t === "Uuid" ? "a1f3" : t === "Text" ? "hello" : t === "Bool" ? false : Math.max(m, 120); }
+  const box = $("acts"); box.replaceChildren();
+  for (const a of R.actions) { const b = document.createElement("button"); b.className = "go"; b.textContent = a.name.t; if (!a.args.length) { b.type = "button"; b.onclick = () => doit(a, {}); box.append(b); continue; }
+    const f = document.createElement("form"); for (const g of a.args) { let i; const t = R.Ty.get(g.type.t); if (t || g.type.t === "Bool") { i = document.createElement("select"); for (const s of t ? t.states.map(q => q.t) : ["true", "false"]) i.add(new Option(s)); } else { i = document.createElement("input"); if (NUM.has(g.type.t)) { i.type = "number"; i.step = 1; i.value = 50; } else i.value = "hello"; } i.name = g.name.t; i.setAttribute("aria-label", a.name.t + ", " + g.name.t); f.append(i); } f.append(b); f.onsubmit = e => { e.preventDefault(); doit(a, Object.fromEntries(a.args.map(g => { const v = f.elements[g.name.t].value; return [g.name.t, NUM.has(g.type.t) ? Math.trunc(+v) || 0 : g.type.t === "Bool" ? v === "true" : v]; }))); }; box.append(f); }
+  $("said").textContent = R.actions.length ? "A new " + errText(R.name.t) + ". Press something." : "No actions yet. Write one above."; draw();
+}
+const flow = R => R.fields.find(f => R.Ty.has(f.type.t));
+function doit(a, args) { const was = { ...me }, r = act(good, a, me, args), f = flow(good); if (r.err) { $("said").textContent = "No. " + errText(r.err)[0].toUpperCase() + errText(r.err).slice(1) + "."; draw(a.name.t, true); return; } me = r.ok; const k = f && f.name.t, ch = Object.keys(me).filter(q => me[q] !== was[q]); $("said").textContent = k && was[k] !== me[k] ? was[k] + " became " + me[k] + "." : ch.length ? ch.map(q => q + " went from " + was[q] + " to " + me[q]).join(", ") + "." : "Allowed, and nothing changed."; draw(a.name.t, false, k && was[k]); }
+function draw(hot, no, from) {
+  const R = good, svg = $("map"), f = flow(R); $("rec").textContent = JSON.stringify(me); svg.replaceChildren(); if (!f) { svg.style.display = "none"; return; } svg.style.display = "";
+  const S = R.Ty.get(f.type.t).states.map(s => s.t), W = Math.max(330, Math.min(900, svg.clientWidth || 700)), narrow = W < 520, gap = W / S.length, mk = (n, at, t) => { const e = document.createElementNS("http://www.w3.org/2000/svg", n); for (const k in at) e.setAttribute(k, at[k]); if (t) e.textContent = t; return e; };
+  const edges = []; for (const a of R.actions) S.forEach((s, i) => { const args = Object.fromEntries(a.args.map(g => [g.name.t, NUM.has(g.type.t) ? 1 : R.Ty.has(g.type.t) ? R.Ty.get(g.type.t).states[0].t : g.type.t === "Bool" ? true : ""])), r = act(R, a, { ...me, [f.name.t]: s }, args); if (r.ok) edges.push({ a: a.name.t, i, j: S.indexOf(r.ok[f.name.t]) }); });
+  const lift = e => 62 + Math.abs(e.j - e.i) * (narrow ? 38 : 54), up = Math.max(80, ...edges.filter(e => e.j > e.i).map(lift)), down = Math.max(20, ...edges.filter(e => e.j <= e.i).map(e => e.j === e.i ? 86 : lift(e))), mid = up + 14, H = mid + down + 40; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const d = mk("defs", {}), m = mk("marker", { id: "tip", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 9, markerHeight: 9, orient: "auto", markerUnits: "userSpaceOnUse" }); m.append(mk("path", { d: "M0 0L10 5L0 10z", style: "fill:#170b3b;stroke:none" })); d.append(m); svg.append(d);
+  const cx = i => gap * (i + .5), n = {}, bw = Math.min(gap - 10, 150); for (const e of edges) { const k = e.i + ">" + e.j, c = n[k] = (n[k] || 0) + 1, on = hot === e.a && !no && S[e.i] === from; if (e.i === e.j) { const x = cx(e.i), y = mid + 24, w = 20 + c * 4; svg.append(mk("path", { d: `M${x - w} ${y}C${x - w - 8} ${y + 44} ${x + w + 8} ${y + 44} ${x + w} ${y + 4}`, "marker-end": "url(#tip)", class: on ? "hot" : "" }), mk("text", { x, y: y + 50 + (c - 1) * 18 }, e.a)); continue; }
+    const s = e.j > e.i ? -1 : 1, x1 = cx(e.i) + s * -8, x2 = cx(e.j) + s * 14 + (e.i % 2 ? 9 : -9), h = lift(e) + (c - 1) * 22, y0 = mid + s * 24; svg.append(mk("path", { d: `M${x1} ${y0}C${x1} ${mid + s * h} ${x2} ${mid + s * h} ${x2} ${y0 + s * 5}`, "marker-end": "url(#tip)", class: on ? "hot" : "" })); const t = mk("text", { x: (x1 + x2) / 2, y: mid + s * (h * .75 + 12) + (s > 0 ? 14 : 0) }, e.a); svg.append(t); }
+  S.forEach((s, i) => { const g = mk("g", { class: me[f.name.t] === s ? "now" : "" }); g.append(mk("rect", { x: cx(i) - bw / 2, y: mid - 23, width: bw, height: 46, rx: 23 }), mk("text", { class: "s", x: cx(i), y: mid + 7, style: narrow || S.length > 5 ? `font-size:${Math.min(17, bw / Math.max(...S.map(q => q.length)) * 1.65)}px` : "" }, s)); if (no && me[f.name.t] === s && !still.matches) g.animate([{ transform: "translateX(0)" }, { transform: "translateX(-9px)" }, { transform: "translateX(9px)" }, { transform: "translateX(-5px)" }, { transform: "none" }], 280); svg.append(g); });
+}
+addEventListener("resize", () => { pick(null); draw(); });
+document.fonts.ready.then(() => { build("slow"); if (still.matches) return;
+  const tour = ["status: Sent", "@min(1)", "Paid | Void -> Err(Closed)", "send", "total", "derive migration"]; let i = 0; const next = () => { if (touched) return; const t = tour[i++ % tour.length], a = src.value.indexOf(t), o = a < 0 ? null : t === "send" || t === "total" ? [a, a + t.length] : thingAt(a + (t[0] === "@" ? 6 : t.startsWith("derive") ? 9 : 1)); if (!document.hidden && pair.getBoundingClientRect().bottom > 200) pick(o, "left"); setTimeout(next, 2300); }; setTimeout(next, 4200); });
+window.taal = { compile, act };
+</script>
 </body>
 </html>
