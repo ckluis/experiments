@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kolom, simulated</title>
+<!-- Kolom's own demo, as its site runs it: apps.js, demo.js and mac.css are copies from site/ in github.com/ckluis/kolom (MIT).
+     This page only gives it a frame. The front page shows it beside the vending machine, names the move being played and
+     asks for another with postMessage({ play: 0 to 5 }). To update it, copy the three files again. -->
+<link rel="stylesheet" href="mac.css">
+<style>
+:root {
+  --lime: #d4ff4a;
+  --ink: #12180e;
+  --night: #14200f;
+  --paper: #f6f8ef;
+  --leaf: #476637;
+  --soft: #46513e;
+  --coral: #ff7a45;
+  --sky: #7cc4ff;
+
+  /* used by the simulated Mac */
+  --paper-rail: #f2f5eb;
+  --rail-green: #476637;
+  --st-ink: #f1f0ea;
+  --st-ink-2: #c8c9c0;
+  --st-muted: #8b8e84;
+  --st-line: rgba(255, 255, 255, .085);
+
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --spring: cubic-bezier(.2, 1.08, .32, 1);
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
+  --tall: "Archivo", "Helvetica Neue Condensed", "Arial Narrow", var(--display);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+html, body { height: 100%; overflow: hidden; background: #050805; }
+kbd { font: 600 14px/1 var(--sans); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.dm-fit { position: relative; aspect-ratio: var(--ar, 1.6); overflow: hidden; outline: none; background: #000; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.dm-fit::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 50; }
+.dm-fit:focus-visible::after { box-shadow: inset 0 0 0 3px var(--lime); }
+</style>
+</head>
+<body>
+<div id="dm">
+  <div hidden>
+    <button class="dm-ch" type="button"><u></u></button><button class="dm-ch" type="button"><u></u></button><button class="dm-ch" type="button"><u></u></button>
+    <button class="dm-ch" type="button"><u></u></button><button class="dm-ch" type="button"><u></u></button><button class="dm-ch" type="button"><u></u></button>
+    <b class="dm-title"></b><p class="dm-hint"><i></i><span></span></p><span class="dm-xs"></span><button class="dm-show" type="button"><span></span></button><p class="dm-ai"></p>
+  </div>
+  <div class="dm-fit" tabindex="0" role="application" aria-roledescription="simulated Mac screen" aria-label="Kolom, simulated. Click a rail icon to focus a window. Swipe or drag sideways to scroll. Option-arrow keys move between columns, Option-1 to 9 focus a window, Option-D shows the desktop, Option-K opens Ask Kolom, Option-M opens Kolom’s commands."></div>
+</div>
+<script src="apps.js"></script>
+<script src="demo.js"></script>
+<script>
+  let told = -1;
+  const tell = () => { const now = KolomDemo.chapter(); if (now !== told) parent.postMessage({ kolom: told = now }, '*'); };
+  setInterval(tell, 200); tell();
+  addEventListener('message', e => { if (e.source === parent && e.data && Number.isInteger(e.data.play) && e.data.play >= 0 && e.data.play < 6) KolomDemo.play(e.data.play); });
+</script>
+</body>
+</html>

@@ -723,7 +723,7 @@
           ],
           "links": [
             {
-              "label": "Live",
+              "label": "See how it works",
               "href": "https://ckluis.github.io/aiCRO/"
             },
             {
@@ -794,7 +794,7 @@
           ],
           "links": [
             {
-              "label": "Read the spec",
+              "label": "Try it",
               "href": "terminalHelper.html"
             },
             {
@@ -821,7 +821,7 @@
           ],
           "links": [
             {
-              "label": "Read the spec",
+              "label": "Try it",
               "href": "nonprofitEventPlanner.html"
             }
           ],
@@ -844,7 +844,7 @@
           ],
           "links": [
             {
-              "label": "Read the spec",
+              "label": "Try it",
               "href": "customCMS.html"
             }
           ],

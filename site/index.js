@@ -71,6 +71,7 @@
       $$('[data-pick]', machine).forEach(k => k.classList.toggle('on', k.dataset.pick === slug));
       lcd.textContent = $('b', slot).textContent;
       const show = () => { out.innerHTML = $('svg', slot).innerHTML; out.classList.remove('in'); void out.getBoundingClientRect(); if (!quiet) out.classList.add('in'); };
+      const tag = document.getElementById(slug); tag.classList.remove('fresh'); if (!quiet && !still) { void tag.offsetWidth; tag.classList.add('fresh'); }
       clearTimeout(timer); $$('.slot.fall').forEach(s => s.classList.remove('fall'));
       if (quiet || still) return show();
       out.innerHTML = ''; void slot.offsetWidth; slot.classList.add('fall');
@@ -78,10 +79,23 @@
     };
     machine.addEventListener('click', e => {
       const k = e.target.closest('[data-pick]'); if (!k) return; e.preventDefault(); pick(k.dataset.pick);
-      const tag = document.getElementById(k.dataset.pick), r = tag.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .8) tag.scrollIntoView({ block: 'center' });
+      const tags = $('.tags'), r = tags.getBoundingClientRect(); /* the shelf of cards, since the card itself is mid-jump */ if (r.top < 0 || r.top > innerHeight * .5) tags.scrollIntoView({ block: 'start' });
     });
     const first = $('.tag.on'); if (first) pick(first.id, true);
     window.pickProduct = slug => pick(slug, true);
+
+    /* the product in use: pictures turn by themselves until a move is pressed; Kolom's demo plays its own and says which */
+    $$('.use').forEach(use => {
+      const keys = $$('.moves button', use), pics = $$('.screen img', use), said = $$('.told li', use), live = $('.live', use); let at = 0, seen = false, mine = false, timer = 0, frame = null;
+      const show = n => { at = n; keys.forEach((k, i) => k.setAttribute('aria-pressed', String(i === n))); said.forEach((l, i) => l.classList.toggle('on', i === n)); if (!live) pics.forEach((p, i) => p.classList.toggle('on', i === n)); };
+      const turn = () => { clearInterval(timer); if (seen && !mine && !live && !still) timer = setInterval(() => show((at + 1) % keys.length), 4200); };
+      keys.forEach((k, i) => k.addEventListener('click', () => { mine = true; show(i); turn(); if (frame) frame.contentWindow.postMessage({ play: i }, '*'); }));
+      if (live) {
+        addEventListener('message', e => { if (frame && e.source === frame.contentWindow && keys[e.data.kolom]) { live.classList.add('up'); show(e.data.kolom); } });
+        new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); frame = document.createElement('iframe'); frame.title = 'Kolom, simulated: a Mac you can use'; frame.src = live.dataset.src; live.append(frame); }, { rootMargin: '700px' }).observe(live);
+      }
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !mine && !live) show(0); turn(); }, { threshold: .4 }).observe(use);
+    });
   }
 
   /* ---- six campfires ----

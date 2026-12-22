@@ -13,7 +13,7 @@
   ],
   "links": [
     {
-      "label": "Read the spec",
+      "label": "Try it",
       "href": "terminalHelper.html"
     },
     {
@@ -21,5 +21,20 @@
       "href": "https://github.com/ckluis/terminalHelper"
     }
   ],
-  "alt": "terminalHelper — you knew it yesterday"
+  "alt": "terminalHelper — you knew it yesterday",
+  "note": "One small program, with its library in one file. Free and open source.",
+  "moves": [
+    [
+      "Ask",
+      "Say what you want to do, and the command you forgot lights up."
+    ],
+    [
+      "Again",
+      "No need to remember which tool it was. Describing the job is enough."
+    ],
+    [
+      "Browse",
+      "In your terminal it’s three columns and the arrow keys. Press C to copy."
+    ]
+  ]
 }
