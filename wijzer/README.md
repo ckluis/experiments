@@ -1,13 +1,13 @@
 # wijzer
 
-A watch face as a web page. One turn is one day, noon is at the top, and the hand points at the sun. Gold is daylight
-nobody has booked. Live at <https://ckluis.github.io/experiments/wijzer/>.
+A watch face as a web page. One turn is one day, noon is at the top, and the sun goes round with the real one. Gold is
+daylight nobody has booked, and the slim silver-blue band is free evening. Live at <https://ckluis.github.io/experiments/wijzer/>.
 
 | File | What it does |
 |---|---|
 | `src/sky.js` | Sun, moon and tide for any day and place, with no network and no library |
 | `src/places.js` | Six NOAA tide stations and their published harmonic constants |
-| `src/dial.js` | The dial, as SVG. Handles dragging the hand and the meetings, by pointer or keyboard |
+| `src/dial.js` | The dial, as SVG. Handles dragging the sun and the meetings, by pointer or keyboard |
 | `src/scene.js` | The sea and sky behind the page, as one WebGL shader. Without WebGL the page falls back to a gradient |
 | `src/page.js` | Connects the dials, the scene and the page |
 | `dial.svg` | A still of the dial, shown before the scripts load and used as the tab icon |

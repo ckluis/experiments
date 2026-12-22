@@ -132,16 +132,16 @@
   var crown = $('crown'), ahead = 0, touched = 0, cy = null;
   function turn(dh) { ahead = Math.max(NOW * -1, Math.min(23.99 - NOW, ahead + dh)); touched = performance.now(); crownShow(); }
   function crownShow() {
-    var h = NOW + ahead; wrist.setTime(h); crown.firstElementChild.style.setProperty('--t', (ahead * 9 % 3) + 'px');
+    var h = NOW + ahead; wrist.setTime(h); wrist.svg.classList.toggle('look', ahead !== 0 || cy != null); crown.firstElementChild.style.setProperty('--t', (ahead * 9 % 3) + 'px');
     crown.setAttribute('aria-valuenow', Math.round(h * 60)); crown.setAttribute('aria-valuetext', t.ampm(h));
     var n = wrist.ev.filter(function (e) { return e.e > h; })[0], out = $('next');
     out.textContent = !n ? (h < 20.8 ? 'Moon up at 8:48' : 'Nothing else today') : (n.s > h ? t.clock(n.s) : 'Now') + ' ' + n.t;
   }
   crownShow();
   crown.addEventListener('wheel', function (e) { e.preventDefault(); turn(e.deltaY / 160); }, { passive: false });
-  crown.addEventListener('pointerdown', function (e) { cy = e.clientY; crown.setPointerCapture(e.pointerId); });
+  crown.addEventListener('pointerdown', function (e) { cy = e.clientY; crown.setPointerCapture(e.pointerId); crownShow(); });
   crown.addEventListener('pointermove', function (e) { if (cy != null) { turn((cy - e.clientY) / 14); cy = e.clientY; } });
-  ['pointerup', 'pointercancel'].forEach(function (k) { crown.addEventListener(k, function () { cy = null; }); });
+  ['pointerup', 'pointercancel'].forEach(function (k) { crown.addEventListener(k, function () { cy = null; touched = performance.now(); crownShow(); }); });
   crown.addEventListener('keydown', function (e) { var s = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (s) { e.preventDefault(); turn(s * .25); } });
 
   /* ---- one clock for everything */

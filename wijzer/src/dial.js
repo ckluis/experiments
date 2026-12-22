@@ -1,4 +1,4 @@
-/* wijzer: the dial. One turn is one day, noon at the top, so the hand points at the sun. */
+/* wijzer: the dial. One turn is one day, noon at the top, so the sun on the dial goes round with the real one. */
 (function () {
   'use strict';
   var WZ = window.WZ, NS = 'http://www.w3.org/2000/svg', R = Math.PI / 180, uid = 0;
@@ -26,6 +26,8 @@
     if (x.set == null) return [[x.rise, 24]];
     return x.set < x.rise ? [[0, x.set], [x.rise, 24]] : [[x.rise, x.set]];
   }
+  /* the evening: sunset to midnight. Where the sun never comes up, the whole day */
+  function evening(d) { var l = light(d); if (!l.length) return [[0, 24]]; var e = l[l.length - 1][1]; return e < 24 ? [[e, 24]] : []; }
   function minus(list, ev) {
     ev.forEach(function (e) {
       list = list.reduce(function (o, i) {
@@ -50,6 +52,25 @@
       return { left: left, light: true, say: h < first && first > 0 ? 'of light ahead, yours' : 'of light, still yours' };
     }
     return { left: total(after(minus([[0, 24]], ev), h)), light: false, say: light(d).length ? 'of evening, still yours' : 'of night, still yours' };
+  }
+
+  /* Where to put the figures so that they clear the horizon, a line hz below the middle with normal (nx, ny).
+     rows: top, bottom and half width of each line of text. Moves as little as it can, above the line or below it,
+     and only when neither has room does it make them smaller. Returns the move and the size. */
+  function clear(rows, hz, nx, ny, gap, lo, hi) {
+    var top = rows[0][0], end = rows[rows.length - 1][1], mid = (top + end) / 2, k, up, dn, best;
+    for (k = 1; k > .69; k -= .05) {
+      up = 1e9; dn = -1e9;
+      rows.forEach(function (r) {
+        var w = Math.abs(nx) * r[2] * k;
+        up = Math.min(up, (hz - gap - w) / ny - (mid + (r[1] - mid) * k - 500)); dn = Math.max(dn, (hz + gap + w) / ny - (mid + (r[0] - mid) * k - 500));
+      });
+      if (up >= 0 || dn <= 0) return [0, k];
+      var room = (end - top) / 2 * (1 - k), okU = up >= lo - room, okD = dn <= hi + room;
+      if (okU || okD) return [okU && (!okD || -up < dn) ? up : dn, k];
+      best = [lo - room - up < dn - hi - room ? lo - room : hi + room, k];
+    }
+    return best;
   }
 
   /* moon phase as a path: lit part of a disc of radius r. age 0 new, 180 full */
@@ -148,26 +169,30 @@
     }
 
     /* hours, with a mark every ten minutes */
+    this.num = [];
     var nu = el('g', { 'class': 'nums' }, g), fine = '', hour = '';
     for (i = 0; i < 144; i++) {
       var onH = i % 6 === 0, t0 = pt(onH ? 288 : 296, i / 6), t1 = pt(302, i / 6), seg = 'M' + s(t0) + 'L' + s(t1);
       if (onH) hour += seg; else fine += seg;
     }
     el('path', { d: fine, 'class': 'fine' }, nu); el('path', { d: hour, 'class': 'hour' }, nu);
-    for (i = 0; i < 24; i += 3) { var big = i % 6 === 0, n = pt(small ? 252 : big ? 263 : 266, i); el('text', { x: n[0], y: n[1] + (small ? 17 : big ? 10 : 7), 'class': big ? 'big' : 'sm' }, nu).textContent = i === 0 ? 24 : i; }
+    for (i = 0; i < 24; i += 3) { var big = i % 6 === 0, n = pt(small ? 252 : big ? 263 : 266, i); var ne = el('text', { x: n[0], y: n[1] + (small ? 17 : big ? 10 : 7), 'class': big ? 'big' : 'sm' }, nu); ne.textContent = i === 0 ? 24 : i; this.num.push([ne, i]); }
 
-    /* the ring: gold is light nobody has booked, red is booked */
+    /* the ring: gold is light nobody has booked, the slimmer silver-blue is free evening, red is booked */
     this.ring = el('g', { 'class': 'l-ring' }, g);
     grad('gold', [[0, '#fff0c9'], [.42, '#ffcf70'], [.8, '#ffae45'], [1, '#ff9d3a']], { x1: 500, y1: 120, x2: 500, y2: 700 });
     el('path', { d: band(this.rin, this.rout, 0, 24), 'class': 'track' }, this.ring);
     this.spent = el('path', { 'class': 'spent', fill: url('gold'), stroke: url('gold') }, this.ring);
+    grad('eve', [[0, '#e6edff'], [1, '#93a9ea']], { x1: 760, y1: 500, x2: 500, y2: 900 });
+    this.eveSpent = el('path', { 'class': 'spent', fill: url('eve'), stroke: url('eve') }, this.ring);
     this.gold = el('g', { 'class': 'gold' }, this.ring);
+    this.eve = el('path', { 'class': 'eve', fill: url('eve'), stroke: url('eve') }, this.gold);
     this.glow = el('path', { 'class': 'glow', stroke: url('gold') }, this.gold);
     this.lit = el('path', { 'class': 'lit', fill: url('gold'), stroke: url('gold') }, this.gold);
     this.cal = el('g', { 'class': 'l-cal' }, this.ring);
     this.drawEvents(!!this.o.move);
 
-    /* the hand: a slim pointer with the sun on it */
+    /* the time: the sun going round the dial, and a notch across the ring */
     this.hand = el('g', { 'class': 'l-hand' }, g);
     if (this.o.drag) {
       this.hand.setAttribute('tabindex', '0'); this.hand.setAttribute('role', 'slider'); this.hand.setAttribute('aria-label', 'Time of day');
@@ -175,8 +200,8 @@
     }
     grad('bloom', [[0, '#fff6dc', .95], [.2, '#ffe3a3', .6], [.5, '#ffcf80', .18], [1, '#ffc060', 0]], { cx: 500, cy: 262, r: 74 }, 1);
     grad('sun', [[0, '#ffffff'], [.6, '#fff8e4'], [1, '#ffdf9c']], { cx: 500, cy: 262, r: 15 }, 1);
-    var hw = small ? 5.5 : 2.6;
-    el('path', { d: 'M' + (500 - hw) + ' 240L' + (500 - hw * .7) + ' ' + (492 - this.rout) + 'Q500 ' + (487 - this.rout) + ' ' + (500 + hw * .7) + ' ' + (492 - this.rout) + 'L' + (500 + hw) + ' 240Z', 'class': 'arm' }, this.hand);
+    var nw = small ? 11 : 6;
+    el('rect', { x: 500 - nw / 2, y: 500 - this.rout - 7, width: nw, height: this.rout - this.rin + 14, rx: nw / 2, 'class': 'notch' }, this.hand);
     el('circle', { cx: 500, cy: 262, r: 64, 'class': 'grab' }, this.hand);
     this.bloom = el('circle', { cx: 500, cy: 262, r: 74, fill: url('bloom'), 'class': 'halo' }, this.hand);
     this.sunEl = el('g', {}, this.hand);
@@ -184,9 +209,13 @@
     el('circle', { cx: 500, cy: 262, r: small ? 19 : 13, 'class': 'ghost' }, this.sunEl);
 
     /* the reading */
-    var rd = el('g', { 'class': 'read' }, g);
-    grad('hush', [[0, '#040818', .5], [.55, '#040818', .34], [1, '#040818', 0]], { cx: 0, cy: 0, r: 1 }, 1);
-    el('circle', { r: 1, fill: url('hush'), transform: 'translate(500 466) scale(235 150)', 'class': 'hush' }, rd);   /* keeps the figures clear of a bright horizon */
+    var was = this.rd ? getComputedStyle(this.rd).transform : '', rd = el('g', { 'class': 'read' }, g);   /* a rebuild carries on from where the figures were */
+    this.fit = Math.abs(hz) >= DISC ? [0, 1] : clear(small ? [[343, 404, 104], [446, 554, 214]] : [[366, 400, 62], [418, 510, 176], [532, 561, 130]], hz, nx, ny, small ? 12 : 14, small ? -62 : -100, 150);
+    var mid = small ? 448.5 : 463.5, k = this.fit[1];
+    if (this.rd && was !== 'none') { rd.style.transform = was; getComputedStyle(rd).transform; }
+    this.rd = rd; rd.style.transform = 'matrix(' + [k, 0, 0, k, 500 * (1 - k), this.fit[0] + mid * (1 - k)].map(function (v) { return v.toFixed(3); }) + ')';
+    grad('hush', [[0, '#040818', .34], [.55, '#040818', .2], [1, '#040818', 0]], { cx: 0, cy: 0, r: 1 }, 1);
+    el('circle', { r: 1, fill: url('hush'), transform: 'translate(500 466) scale(235 150)', 'class': 'hush' }, rd);   /* a little quiet behind the figures */
     this.txt = [{ t: el('text', { x: 500, y: small ? 402 : 398, 'class': 'tm' }, rd), n: el('text', { x: 500, y: small ? 552 : 508, 'class': 'nn' }, rd), c: el('text', { x: 500, y: 553, 'class': 'cc' }, rd) }];
 
     /* the glass over it all */
@@ -198,7 +227,7 @@
   };
   Dial.prototype.isDay = function (h) { return light(this.d).some(function (i) { return h >= i[0] && h <= i[1]; }); };
   /* a stretch of the ring, inset so that its round-jointed outline gives it soft corners */
-  Dial.prototype.seg = function (a, b) { var k = .062; return b - a < 2 * k + .01 ? '' : band(this.rin + 5, this.rout - 5, a + k, b - k); };
+  Dial.prototype.seg = function (a, b, slim) { var k = .062, q = slim ? 11 : 5; return b - a < 2 * k + .01 ? '' : band(this.rin + q, this.rout - q, a + k, b - k); };
   Dial.prototype.drawEvents = function (move) {
     var me = this;
     this.cal.textContent = '';
@@ -229,8 +258,11 @@
     if (h >= 24) h -= 24; if (h < 0) h += 24;
     this.h = h;
     var li = minus(light(this.d), this.ev), a = after(li, h), r = reading(this.d, this.ev, h), n = dur(r.left);
-    var me = this, path = function (l) { return l.map(function (i) { return me.seg(i[0], i[1]); }).join('') || 'M0 0'; }, now = path(a);
+    var me = this, path = function (l, slim) { return l.map(function (i) { return me.seg(i[0], i[1], slim); }).join('') || 'M0 0'; }, now = path(a);
     this.spent.setAttribute('d', path(li)); this.lit.setAttribute('d', now); this.glow.setAttribute('d', now);
+    var ev = minus(evening(this.d), this.ev);
+    this.eveSpent.setAttribute('d', path(ev, 1)); this.eve.setAttribute('d', path(after(ev, h), 1));
+    this.num.forEach(function (n) { var far = Math.abs(WZ.sky.mod(h - n[1] + 12, 24) - 12) * 15 * R * 262; n[0].setAttribute('opacity', Math.max(0, Math.min(1, (far - 34) / 26)).toFixed(2)); });   /* a number steps aside for the sun */
     this.evEl.forEach(function (p, i) { p.classList.toggle('past', me.ev[i].e <= h); });
     var alt = WZ.sky.sunAt(this.d.at(h), this.d.place).alt, dark = Math.max(0, Math.min(1, (4 - alt) / 16));
     this.dusk.setAttribute('opacity', (dark * .62).toFixed(3)); this.bloom.setAttribute('opacity', (1 - dark * .86).toFixed(3));   /* the sky on the dial dims with the real one */
@@ -275,5 +307,5 @@
     });
   };
   WZ.Dial = Dial;
-  WZ.t = { clock: clock, ampm: ampm, dur: dur, light: light, minus: minus, after: after, total: total, reading: reading };
+  WZ.t = { clock: clock, ampm: ampm, dur: dur, light: light, minus: minus, after: after, total: total, reading: reading, clear: clear };
 })();
