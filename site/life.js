@@ -85,7 +85,7 @@
     const MEET = [[540, 570, 'Standup'], [660, 705, 'Dentist'], [840, 900, 'Budget review'], [990, 1020, 'Call Mom'], [1080, 1140, 'Dinner with Sarah']], at = m => `${(m / 60 | 0) % 12 || 12}:${String(m % 60 | 0).padStart(2, '0')}`;
     let m = 535, hold = 0, said = -1, drag = false, dial = null, WZ, date, SKY = [], rise = 0, high = () => 2;
     const tell = () => {
-      if (dial && !drag) dial.setTime(m / 60); const q = Math.floor(m / 5) * 5; if (q === said) return; said = q; clock.textContent = at(q); range.value = q;
+      if (dial && !drag) dial.setTime(m / 60); const q = Math.round(m) % 1440; if (q === said) return; said = q; clock.textContent = at(q); range.value = q;
       const now = MEET.find(([a, b]) => q >= a && q < b), sky = SKY.find(([t]) => q >= t - 5 && q < t + 40), then = MEET.find(([a]) => a > q);
       next.textContent = now ? `${now[2]}, until ${at(now[1])}` : sky ? `${sky[1]}, ${at(sky[0])}` : then ? `Yours until ${at(then[0])}: ${then[2]}` : 'Nothing left to owe today';
       range.setAttribute('aria-valuetext', dial ? `${at(q)}, ${WZ.t.dur(dial.r.left).map(Number).join(' h ')} min ${dial.r.say}` : at(q));
