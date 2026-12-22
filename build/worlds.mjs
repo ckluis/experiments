@@ -87,13 +87,16 @@ export function makeWorlds({ esc, linkAttrs, STATUS, groups }) {
   /* ---------- products: vending machine ---------- */
 
   const code = i => 'ABC'[Math.floor(i / 3)] + (i % 3 + 1);
+  /* the product in use: one picture for each move, from build/shots.mjs. Kolom's moves play in its own demo instead. */
+  const use = it => !it.moves ? '' : `<div class="use"><div class="screen">${it.slug === 'kolom' ? '<img class="on" src="previews/products/kolom-1.webp" alt="A Mac with a rail of app icons and three windows sharing a column" width="1360" height="850" loading="lazy"><div class="live" data-src="previews/kolom/index.html"></div>' : it.moves.map(([, say], n) => `<img${n ? '' : ' class="on"'} src="previews/products/${it.slug}-${n + 1}.webp" alt="${esc(say)}" width="1360" height="850" loading="lazy">`).join('')}</div>
+      <div class="moves" role="group" aria-label="${esc(it.name)} in use">${it.moves.map(([label], n) => `<button type="button" aria-pressed="${!n}">${esc(label)}</button>`).join('')}</div><ol class="told">${it.moves.map(([, say], n) => `<li${n ? '' : ' class="on"'}>${esc(say)}</li>`).join('')}</ol></div>`;
   const products = g => `${open(g, 'shop')}
   <div class="w"><header>${title(g)}<p>${esc(g.line)}</p></header>
   <div class="vend">
     <div class="machine" data-live><div class="glass">${live(g).map((it, i) => `<a class="slot" href="#${it.slug}" data-pick="${it.slug}"><svg viewBox="0 0 120 170" aria-hidden="true">${pack[it.slug] || `<rect x="16" y="30" width="88" height="132" rx="8" fill="#fff"/><text x="60" y="100" font-size="13" fill="#111">${esc(it.name)}</text>`}</svg><b>${code(i)}</b><span class="vh">${esc(it.name)}</span></a>`).join('')}<span class="slot out${live(g).length % 3 ? '' : ' wide'}" aria-hidden="true"><b>${code(live(g).length)}</b><i>Next <br>weekend</i></span></div>
-      <div class="side" aria-hidden="true"><output id="lcd">A1</output><div class="keys">${live(g).map((it, i) => `<i data-pick="${it.slug}">${code(i)}</i>`).join('')}</div><i class="coin"></i></div>
+      <div class="side" aria-hidden="true"><output id="lcd">A1</output><div class="keys">${live(g).map((it, i) => `<i data-pick="${it.slug}">${code(i)}</i>`).join('')}</div></div>
       <div class="tray" aria-hidden="true"><svg id="dropped" viewBox="0 0 120 170"></svg><span>Push</span></div></div>
-    <div class="tags">${live(g).map((it, i) => `<article class="tag${i ? '' : ' on'}" id="${it.slug}"><b>${code(i)}</b><h3>${name(it)}</h3><p>${esc(it.question)}</p><p class="more">${esc(it.body)}</p>${meta(it)}<a class="go"${linkAttrs(it.primary.href)}>${esc(it.primary.label)}</a></article>`).join('\n    ')}</div>
+    <div class="tags">${live(g).map((it, i) => `<article class="tag${i ? '' : ' on'}" id="${it.slug}"><header><b>${code(i)}</b><h3>${name(it)}</h3></header>${use(it)}<p>${esc(it.question)}</p>${it.note ? `<p class="note">${esc(it.note)}</p>` : `<p class="note">${esc(it.body)}</p>`}<div class="buy"><a class="go"${linkAttrs((it.go || it.primary).href)}>${esc((it.go || it.primary).label)}</a>${meta(it.go ? { ...it, links: [null, ...it.links] } : it)}</div></article>`).join('\n    ')}</div>
   </div></div>
 </section>`;
 

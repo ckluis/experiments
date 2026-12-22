@@ -60,11 +60,11 @@ folder and its metadata — don't edit it by hand.
 | Agent tools | **senkani** — token compression for coding agents | Swift · macOS · MCP | Archived | [live](https://ckluis.github.io/senkani) · [code](https://github.com/ckluis/senkani) |
 | Agent tools | **workflowForge** — paste a workflow, get a page you can send | Single-file HTML · SVG renderer · Bring your own model · No server | Shipped | [live](https://ckluis.github.io/workflowForge/) · [code](https://github.com/ckluis/workflowForge) |
 | Products | **Kolom** — every Mac window in a column of one scrolling strip | Swift · AppKit · SwiftUI · Accessibility API · Foundation Models · MCP | Shipped | [live demo](https://ckluis.github.io/kolom/) · [code](https://github.com/ckluis/kolom) |
-| Products | **aiCRO** — find the right customer before you fix the website | Claude Code plugin · Node.js · Self-contained HTML | Shipped | [live](https://ckluis.github.io/aiCRO/) · [example brief](https://ckluis.github.io/aiCRO/demo/brief/brief.html) · [code](https://github.com/ckluis/aiCRO) |
+| Products | **aiCRO** — find the right customer before you fix the website | Claude Code plugin · Node.js · Self-contained HTML | Shipped | [see how it works](https://ckluis.github.io/aiCRO/) · [example brief](https://ckluis.github.io/aiCRO/demo/brief/brief.html) · [code](https://github.com/ckluis/aiCRO) |
 | Products | **rssWiki** — turn the feeds you follow into a wiki | TypeScript · Remix 3 · SQLite · MCP | Shipped | [live demo](https://ckluis.github.io/rssWiki/) · [code](https://github.com/ckluis/rssWiki) |
-| Products | **terminalHelper** — you knew it yesterday | Go · Bubble Tea · SQLite | Shipped | [read the spec](terminalHelper.html) · [code](https://github.com/ckluis/terminalHelper) |
-| Products | **nonprofitEventPlanner** — everyone gets on the bus | Rails 8 · Hotwire · Postgres | Local | [read the spec](nonprofitEventPlanner.html) |
-| Products | **customCMS** — one basement, three bookshops | Go · SQLite · Claude Code | Local | [read the spec](customCMS.html) |
+| Products | **terminalHelper** — you knew it yesterday | Go · Bubble Tea · SQLite | Shipped | [try it](terminalHelper.html) · [code](https://github.com/ckluis/terminalHelper) |
+| Products | **nonprofitEventPlanner** — everyone gets on the bus | Rails 8 · Hotwire · Postgres | Local | [try it](nonprofitEventPlanner.html) |
+| Products | **customCMS** — one basement, three bookshops | Go · SQLite · Claude Code | Local | [try it](customCMS.html) |
 | Rewrite a product in a new language | **F# port** — Campfire in F#, translated from the Rust port | F# · .NET 10 · ASP.NET Core · Falco · SQLite | Shipped | [live](https://ckluis.github.io/once-campfire-fSharp/) · [code](https://github.com/ckluis/once-campfire-fSharp) · [compare the rewrites](rewrites/index.html) |
 | Rewrite a product in a new language | **onCrack** — Campfire in F#, every speed trick allowed | F# · .NET 10 · ASP.NET Core · Falco · SQLite · Native AOT | Shipped | [live](https://ckluis.github.io/once-campfire-fSharp-onCrack/) · [code](https://github.com/ckluis/once-campfire-fSharp-onCrack) · [compare the rewrites](rewrites/index.html) |
 | Rewrite a product in a new language | **theDotNetWay** — Campfire in F#, the way a .NET team would write it | F# · .NET 11 · ASP.NET Core · EF Core · Falco.Markup · AngleSharp | Shipped | [live](https://ckluis.github.io/once-campfire-fSharp-dotNetWay/) · [code](https://github.com/ckluis/once-campfire-fSharp-dotNetWay) · [compare the rewrites](rewrites/index.html) |
@@ -85,6 +85,11 @@ Each entry shows `preview.svg` from the item's folder: a drawing of the project'
 UI on a dark ground, in one shared style. The spec is in [`build/card-style.md`](build/card-style.md).
 Stars, forks and last-push dates in `registry.json` come from GitHub and are cached in `build/github-stats.json`; refresh them with
 `node build/build.mjs --stats`.
+
+Beside the vending machine each product is shown in use. In its `item.json`, `moves` is a list of `[button, what it shows]`,
+`note` says what kind of thing it is, and `go` replaces the first link as the big button. `build/shots.mjs` photographs one
+picture per move from the product's own page into `previews/products/`; run it again when that page changes. Kolom runs its own
+demo instead, from the copies in `previews/kolom/`.
 
 The index's own social card is generated from `previews/_social-experiments-src.html`:
 

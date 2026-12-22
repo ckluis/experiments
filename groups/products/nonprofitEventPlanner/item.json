@@ -12,9 +12,24 @@
   ],
   "links": [
     {
-      "label": "Read the spec",
+      "label": "Try it",
       "href": "nonprofitEventPlanner.html"
     }
   ],
-  "alt": "nonprofitEventPlanner — everyone gets on the bus"
+  "alt": "nonprofitEventPlanner — everyone gets on the bus",
+  "note": "A working app with private code, because it was built around real families.",
+  "moves": [
+    [
+      "Tonight",
+      "The volunteer opens it and sees the five things that are late."
+    ],
+    [
+      "Reply",
+      "A parent gets a link, not a login. They pay, sign, and they’re done."
+    ],
+    [
+      "Go",
+      "Every child who is paid up, signed and has a bed gets on the bus."
+    ]
+  ]
 }

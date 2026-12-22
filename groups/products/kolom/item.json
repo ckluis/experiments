@@ -34,5 +34,36 @@
    "href": "https://github.com/ckluis/kolom"
   }
  ],
- "alt": "Kolom: a Mac screen with a slim rail and app windows in columns, and an Ask Kolom bar reading 3×2 terminals"
+ "alt": "Kolom: a Mac screen with a slim rail and app windows in columns, and an Ask Kolom bar reading 3×2 terminals",
+ "note": "A real Mac app you can install today. Free and open source, macOS 13 or later, still alpha.",
+ "moves": [
+  [
+   "Click",
+   "Click a window’s icon and the strip glides to it. This is Kolom’s own demo, so take over whenever you like."
+  ],
+  [
+   "Swipe",
+   "Two fingers slide the whole strip. Keep going and you reach the desktop."
+  ],
+  [
+   "Stack",
+   "Drop one icon on another and up to three windows share a column."
+  ],
+  [
+   "Inspect",
+   "See which app is working your Mac hard, by CPU, GPU and memory."
+  ],
+  [
+   "Ask",
+   "Press ⌥K and type “3×2 terminals”. Apple’s on-device model works it out, and nothing leaves your Mac."
+  ],
+  [
+   "Pause",
+   "Pause or quit and every window goes back to where you had it."
+  ]
+ ],
+ "go": {
+  "label": "Install Kolom",
+  "href": "https://ckluis.github.io/kolom/#install"
+ }
 }

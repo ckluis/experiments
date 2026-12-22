@@ -22,5 +22,20 @@
       "href": "https://github.com/ckluis/rssWiki"
     }
   ],
-  "alt": "rssWiki: three articles from different feeds that mention the same name, joined into one topic page"
+  "alt": "rssWiki: three articles from different feeds that mention the same name, joined into one topic page",
+  "note": "Runs on your own computer and needs no API key. Free and open source.",
+  "moves": [
+    [
+      "Read",
+      "Every hour it reads what’s new in your feeds and marks the names."
+    ],
+    [
+      "Connect",
+      "A name gets a page of its own once a second article mentions it."
+    ],
+    [
+      "Look up",
+      "Each page gathers all the coverage of one name, whichever feed it came from."
+    ]
+  ]
 }

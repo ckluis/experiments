@@ -12,9 +12,24 @@
   ],
   "links": [
     {
-      "label": "Read the spec",
+      "label": "Try it",
       "href": "customCMS.html"
     }
   ],
-  "alt": "customCMS — one basement, three bookshops"
+  "alt": "customCMS — one basement, three bookshops",
+  "note": "A private experiment that runs on one computer.",
+  "moves": [
+    [
+      "Send",
+      "Pick a book. It goes up to all three shops at once."
+    ],
+    [
+      "Rewrite",
+      "Each shop gets its own review, checked and scored before it goes out."
+    ],
+    [
+      "Visit",
+      "What readers get is a plain page, with nothing to log in to."
+    ]
+  ]
 }

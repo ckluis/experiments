@@ -13,7 +13,7 @@
   ],
   "links": [
     {
-      "label": "Live",
+      "label": "See how it works",
       "href": "https://ckluis.github.io/aiCRO/"
     },
     {
@@ -25,5 +25,24 @@
       "href": "https://github.com/ckluis/aiCRO"
     }
   ],
-  "alt": "aiCRO: five customer groups scored on evidence, with one picked to go after first"
+  "alt": "aiCRO: five customer groups scored on evidence, with one picked to go after first",
+  "note": "A Claude Code plugin you can run on any company. Free and open source.",
+  "moves": [
+    [
+      "Pick",
+      "It scores up to six customer groups on evidence, picks one, and says who to stop chasing."
+    ],
+    [
+      "Write",
+      "Then it writes the offer, the first prospects to contact and the messages to send them."
+    ],
+    [
+      "Fix",
+      "Website changes come last, five at most, with the new wording written out."
+    ],
+    [
+      "Check",
+      "Ordinary code checks the quotes, the scores and the hours. A brief that fails doesn’t get built."
+    ]
+  ]
 }
