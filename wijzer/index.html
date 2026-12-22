@@ -2,884 +2,180 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="An open letter to Apple. wijzer draws your calendar and your sky on one 24-hour dial — so you can see not just what you owe, but how much of the day is still yours. It cannot be built, because watchOS does not open the face.">
-<title>wijzer — an open letter to Apple</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wijzer — how much of today is still yours?</title>
+<meta name="description" content="A watch face where noon is at the top, the hand points at the sun, and gold is the daylight nobody has booked. Drag the day around, move a meeting, and see it anywhere on any date.">
 <link rel="canonical" href="https://ckluis.github.io/experiments/wijzer/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ckluis / experiments">
 <meta property="og:url" content="https://ckluis.github.io/experiments/wijzer/">
-<meta property="og:title" content="wijzer — an open letter to Apple">
-<meta property="og:description" content="An open letter to Apple. wijzer draws your calendar and your sky on one 24-hour dial — so you can see not just what you owe, but how much of the day is still yours.">
+<meta property="og:title" content="wijzer — how much of today is still yours?">
+<meta property="og:description" content="A watch face where noon is at the top, the hand points at the sun, and gold is the daylight nobody has booked.">
 <meta property="og:image" content="https://ckluis.github.io/experiments/previews/social-wijzer.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The day has two halves. Your watch knows one. — the wijzer 24-hour almanac dial.">
+<meta property="og:image:alt" content="The wijzer dial over a beach at low tide: a gold ring of free daylight broken by red meetings, with the sun on the end of the hand.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@ckluis">
 <meta name="twitter:creator" content="@ckluis">
-<meta name="twitter:title" content="wijzer — an open letter to Apple">
-<meta name="twitter:description" content="An open letter to Apple. wijzer draws your calendar and your sky on one 24-hour dial — so you can see not just what you owe, but how much of the day is still yours.">
+<meta name="twitter:title" content="wijzer — how much of today is still yours?">
+<meta name="twitter:description" content="A watch face where noon is at the top, the hand points at the sun, and gold is the daylight nobody has booked.">
 <meta name="twitter:image" content="https://ckluis.github.io/experiments/previews/social-wijzer.png">
-<style>
-  /* ==========================================================================
-     wijzer — an open letter to Apple
-     Faces are baked, script-free SVGs (widgets/faces/*.svg) drawn from the live
-     studies in widgets/. The watch around them is pure CSS, scaled by --k
-     (1 = the 364-point study at 1:1). Nothing on this page needs JS to be seen.
-     Testing note: headless Chromium with SwiftShader cannot take a single
-     full-page screenshot taller than ~8,192 CSS px. Capture long pages in
-     viewport-sized segments; don't trim content to fit the tool.
-     ========================================================================== */
-  @property --k{syntax:'<number>';inherits:true;initial-value:1}
-  :root{
-    --paper:#f3f1ec;
-    --paper-2:#ebe7dd;
-    --sheet:#fbfaf6;
-    --ink:#191713;
-    --ink-2:#433f37;
-    --muted:#6b675d;
-    --hair:#d9d3c5;
-    --dark:#100e0a;
-    --dark-2:#17140f;
-    --cream:#efe8d8;
-    --cream-dim:#b0a792;
-    --cream-faint:#7a7260;
-    --gold:#c9a64e;
-    --gold-ink:#86661f;
-    --serif:"Didot","Bodoni 72","Bodoni 72 Oldstyle","Iowan Old Style","Playfair Display",Georgia,"Times New Roman",serif;
-    --text:"Iowan Old Style","Palatino","Book Antiqua",Georgia,serif;
-    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,system-ui,sans-serif;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-  body{background:var(--dark);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-  img{display:block}
-  a{color:inherit}
-  ::selection{background:#e2d5ae;color:var(--ink)}
-  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-
-  /* reveal: content is visible by default; JS only hides what is below the
-     fold, then reveals it. Reduced motion skips the whole thing. */
-  .rv-pre{opacity:0;transform:translateY(22px)}
-  .rv-on{transition:opacity .9s cubic-bezier(.2,.65,.2,1),transform .9s cubic-bezier(.2,.65,.2,1)}
-
-  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-  .kicker{font-size:10.5px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-ink)}
-  .dk .kicker{color:var(--gold)}
-  .sec-mark{display:flex;align-items:center;gap:14px;font-size:10.5px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-ink)}
-  .sec-mark b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:17px;letter-spacing:0;text-transform:none}
-  .sec-mark::after{content:"";flex:0 0 44px;height:1px;background:currentColor;opacity:.55}
-  .dk .sec-mark{color:var(--gold)}
-  h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.005em}
-  h1 em,h2 em{font-style:italic}
-
-  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;
-    font-size:13px;font-weight:600;letter-spacing:.02em;text-decoration:none;transition:background .25s,color .25s,border-color .25s,transform .25s}
-  .btn:hover{transform:translateY(-1px)}
-  .btn-solid{background:var(--cream);color:var(--dark)}
-  .btn-solid:hover{background:#fff}
-  .btn-line{border:1px solid rgba(239,232,216,.28);color:var(--cream)}
-  .btn-line:hover{border-color:var(--gold);color:#fff}
-  .btn .arr{font-size:15px;line-height:1}
-
-  /* ============================== THE WATCH ================================
-     Proportions follow a 49 mm-class rectangular watch: the screen is 410:502,
-     and the 364-point face sits across its full width. Every length is in u. */
-  .wt{--u:calc(var(--k) * 1px);--band:260;
-    position:relative;width:calc(424 * var(--u));height:calc(506 * var(--u));flex:0 0 auto}
-  .wt-band{position:absolute;left:50%;width:calc(318 * var(--u));transform:translateX(-50%);z-index:0;
-    height:calc((var(--band) + 60) * var(--u));
-    background:
-      linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 9%,rgba(255,255,255,.06) 30%,rgba(255,255,255,0) 50%,rgba(0,0,0,0) 86%,rgba(0,0,0,.6)),
-      linear-gradient(#2a2722,#2a2722);}
-  .wt-band.top{bottom:calc(100% - 60 * var(--u));border-radius:calc(30 * var(--u)) calc(30 * var(--u)) 0 0;
-    -webkit-mask-image:linear-gradient(to top,#000 60%,transparent);mask-image:linear-gradient(to top,#000 60%,transparent)}
-  .wt-band.bot{top:calc(100% - 60 * var(--u));border-radius:0 0 calc(30 * var(--u)) calc(30 * var(--u));
-    -webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent);mask-image:linear-gradient(to bottom,#000 60%,transparent)}
-  .wt-band.bot::before{content:"";position:absolute;left:50%;top:calc(130 * var(--u));transform:translateX(-50%);
-    width:calc(14 * var(--u));height:calc(150 * var(--u));
-    background:radial-gradient(circle at 50% 50%,#0c0b09 0 calc(4.4 * var(--u)),rgba(255,255,255,.07) calc(5.2 * var(--u)),transparent calc(6 * var(--u))) 0 0/100% calc(30 * var(--u)) repeat-y}
-  .wt-band::after{content:"";position:absolute;inset:0;border-radius:inherit;
-    background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 2px,rgba(0,0,0,.02) 2px 4px)}
-  .wt-case{position:absolute;inset:0;z-index:2;border-radius:calc(92 * var(--u));
-    background:
-      linear-gradient(158deg,#f1ede5 0%,#b9b4aa 13%,#7d7870 34%,#5d5952 52%,#8f8a81 72%,#cfcac0 90%,#efebe3 100%);
-    box-shadow:
-      inset 0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(255,255,255,.65),
-      inset 0 calc(-3 * var(--u)) calc(5 * var(--u)) rgba(0,0,0,.4),
-      inset calc(3 * var(--u)) 0 calc(4 * var(--u)) rgba(255,255,255,.25),
-      0 calc(46 * var(--u)) calc(90 * var(--u)) rgba(0,0,0,.55),
-      0 calc(12 * var(--u)) calc(26 * var(--u)) rgba(0,0,0,.42)}
-  .wt-glass{position:absolute;inset:calc(16 * var(--u));border-radius:calc(77 * var(--u));background:#050505;
-    box-shadow:inset 0 0 0 calc(1 * var(--u)) rgba(255,255,255,.10),0 0 0 calc(1.5 * var(--u)) rgba(0,0,0,.55)}
-  .wt-screen{position:absolute;inset:calc(13 * var(--u));border-radius:calc(64 * var(--u));overflow:hidden;
-    background:var(--paper);transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black)}
-  .wt-glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
-    background:linear-gradient(128deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,0) 26%)}
-  .wt-crown{position:absolute;z-index:1;right:calc(-17 * var(--u));top:calc(128 * var(--u));
-    width:calc(22 * var(--u));height:calc(70 * var(--u));border-radius:calc(7 * var(--u));border:0;padding:0;
-    background:
-      linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,255,255,.18) 45%,rgba(0,0,0,.35)),
-      repeating-linear-gradient(180deg,#6e6a63 0 calc(1.6 * var(--u)),#d6d1c7 calc(1.6 * var(--u)) calc(3.6 * var(--u)));
-    background-position:0 var(--crown,0px);
-    box-shadow:calc(3 * var(--u)) calc(4 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.45);transition:background-position .45s cubic-bezier(.3,.7,.2,1)}
-  .wt-btn{position:absolute;z-index:1;right:calc(-6 * var(--u));top:calc(244 * var(--u));width:calc(10 * var(--u));
-    height:calc(96 * var(--u));border-radius:calc(5 * var(--u));
-    background:linear-gradient(90deg,#5c5851,#c9c4ba 55%,#77736b)}
-  .wt-face{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-  .wt-face img{width:calc(364 * var(--u));height:calc(382 * var(--u));flex:0 0 auto;user-select:none;-webkit-user-drag:none}
-  .bg-dial{background:#f3f1ec}
-  .bg-outdoor{background:linear-gradient(#c3d8e3 0,#c3d8e3 8%,#93a9aa 92%,#8fa6a7 100%)}
-  .bg-work{background:#fafafa}
-
-  /* ============================== HERO ===================================== */
-  .hero{position:relative;overflow:hidden;background:
-      radial-gradient(60% 70% at 74% 52%,rgba(201,166,78,.16),transparent 70%),
-      linear-gradient(180deg,#0c0a07,#17140f);color:var(--cream);min-height:100vh;display:flex;flex-direction:column}
-  .lh{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding-top:30px;padding-bottom:16px;border-bottom:1px solid rgba(239,232,216,.12)}
-  .lh .mark{font-size:13px;font-weight:700;letter-spacing:.5em;color:var(--cream)}
-  .lh .meta{font-size:10px;letter-spacing:.26em;color:var(--cream-faint);text-align:right;line-height:1.7;text-transform:uppercase}
-  .hero>.wrap{width:100%}
-  .hero-in{flex:1;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:40px;padding-top:40px;padding-bottom:40px}
-  .hero h1{font-size:clamp(46px,6.1vw,88px);line-height:1.02;color:#f6f0e1;margin:22px 0 26px}
-  .hero .lede{font-family:var(--text);font-size:19px;line-height:1.6;color:var(--cream-dim);max-width:30em}
-  .hero .lede strong{color:var(--cream);font-weight:400;font-style:italic}
-  .hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
-  .hero-art{position:relative;display:flex;justify-content:center;align-items:center;min-height:640px}
-  .hero-art .wt{--k:.95;--band:190}
-  .hero-art .wt-band.top{-webkit-mask-image:linear-gradient(to top,#000 45%,transparent);mask-image:linear-gradient(to top,#000 45%,transparent)}
-  .lh{position:relative;z-index:3}
-  .ephem{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid rgba(239,232,216,.12);padding-top:18px;padding-bottom:26px;
-    font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cream-faint);position:relative;z-index:3}
-  .ephem span{padding-right:22px;margin-right:22px;border-right:1px solid rgba(239,232,216,.12);white-space:nowrap;line-height:2.2}
-  .ephem span:last-child{border:0}
-  .ephem b{color:var(--cream);font-weight:600}
-
-  /* ============================== I · READ THE DIAL ======================== */
-  .plate{background:var(--paper);padding:110px 0 100px}
-  .plate-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:34px}
-  .plate-head h2{font-size:clamp(34px,4.4vw,56px);line-height:1.05;margin-top:18px;color:var(--ink)}
-  .plate-head p{font-family:var(--text);font-size:17px;line-height:1.65;color:var(--ink-2);max-width:31em}
-  .anno{width:100%;height:auto;display:block}
-  .anno .lt{font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.2em;fill:var(--gold-ink)}
-  .anno .lb{font-family:var(--text);font-size:14px;fill:var(--ink-2)}
-  .anno .ll{fill:none;stroke:var(--gold);stroke-width:1}
-  .anno .pt{fill:var(--gold);stroke:var(--paper);stroke-width:2.5}
-  .anno-m{display:none}
-  .plate-note{margin-top:30px;padding-top:18px;border-top:1px solid var(--hair);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
-    font-size:12px;letter-spacing:.04em;color:var(--muted)}
-  .plate-note em{font-family:var(--text)}
-
-  /* ============================== II · THE LETTER ========================== */
-  .letter{background:var(--paper-2);padding:110px 0 110px}
-  .sheet{max-width:760px;margin:0 auto;background:var(--sheet);padding:76px 84px 70px;position:relative;
-    box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 30px 70px -30px rgba(40,32,16,.28),0 2px 8px rgba(40,32,16,.06)}
-  .sheet-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--hair);padding-bottom:16px;margin-bottom:44px;
-    font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--muted)}
-  .sheet-head b{color:var(--ink);letter-spacing:.48em;font-weight:700}
-  .salut{font-family:var(--serif);font-size:30px;line-height:1.2;margin-bottom:26px;color:var(--ink)}
-  .sheet p{font-family:var(--text);font-size:18px;line-height:1.72;color:var(--ink-2);margin-bottom:20px}
-  .sheet p em{font-style:italic}
-  .sheet p strong{font-weight:600;color:var(--ink)}
-  .sheet p.first::first-letter{float:left;font-family:var(--serif);font-size:70px;line-height:.8;padding:7px 10px 0 0;color:var(--gold-ink)}
-  .pull{margin:34px -20px;padding:26px 20px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
-    font-family:var(--serif);font-style:italic;font-size:27px;line-height:1.3;color:var(--ink);text-align:center}
-  .sheet h3{font-size:11px;font-weight:700;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-ink);margin:46px 0 18px}
-  .halves{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:30px 0 8px}
-  .half h4{font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);padding-bottom:10px;border-bottom:1px solid var(--ink)}
-  .half .sub{font-size:12.5px;line-height:1.55;color:var(--muted);margin:10px 0 6px;min-height:3.1em}
-  .ledger{width:100%;border-collapse:collapse;font-size:13px}
-  .ledger td{padding:8px 0;border-bottom:1px solid #e7e2d6;vertical-align:baseline}
-  .ledger .t{width:56px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
-  .ledger .d{color:var(--ink-2)}
-  .ledger .v{text-align:right;color:var(--muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .sw{display:inline-block;width:3px;height:11px;border-radius:2px;margin-right:7px;vertical-align:-1px}
-  .finding{margin-top:30px;background:var(--paper);padding:24px 26px;border-left:2px solid var(--gold)}
-  .finding .k{font-size:10.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:8px}
-  .finding p{margin:0;font-size:17px}
-  .pto{margin-top:40px;text-align:right;font-family:var(--serif);font-style:italic;font-size:17px;color:var(--gold-ink)}
-  .pto a{text-decoration:none;border-bottom:1px solid rgba(134,102,31,.35)}
-
-  /* ============================== III · TRY THE FACES ====================== */
-  #swipe{position:relative;overflow:hidden;color:var(--cream);padding:110px 0 110px;scroll-margin-top:0;
-    background:radial-gradient(55% 60% at 70% 50%,rgba(201,166,78,.13),transparent 70%),linear-gradient(180deg,#17140f,#0e0c09)}
-  .try{display:grid;grid-template-columns:.9fr 1.1fr;grid-template-areas:'copy stage' 'list stage';grid-template-rows:auto 1fr;column-gap:56px;align-items:start}
-  .try-copy{grid-area:copy;align-self:end}
-  .faces{grid-area:list}
-  .stage-col{grid-area:stage;align-self:center}
-  .try h2{font-size:clamp(38px,4.8vw,64px);line-height:1.04;color:#f6f0e1;margin:20px 0 18px}
-  .try .intro{font-family:var(--text);font-size:17.5px;line-height:1.6;color:var(--cream-dim);max-width:28em}
-  .faces{list-style:none;margin-top:30px;border-top:1px solid rgba(239,232,216,.12)}
-  .faces li{border-bottom:1px solid rgba(239,232,216,.12)}
-  .faces a{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;padding:18px 0 18px;text-decoration:none;position:relative;transition:opacity .3s}
-  .faces .n{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--cream-faint);grid-row:span 3;padding-top:3px;transition:color .3s}
-  .faces .nm{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--cream)}
-  .faces .ds{font-size:14px;line-height:1.6;color:var(--cream-dim)}
-  .faces .fn{font-size:12px;line-height:1.55;color:var(--cream-faint);font-style:italic;font-family:var(--text)}
-  .faces a::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--gold);transition:width .5s cubic-bezier(.3,.7,.2,1)}
-  .js-try .faces a{opacity:.48}
-  .js-try .faces a:hover{opacity:.8}
-  .js-try .faces a.on{opacity:1}
-  .js-try .faces a.on::before{width:100%}
-  .js-try .faces a.on .n{color:var(--gold)}
-  .stage{display:flex;flex-direction:column;align-items:center}
-  .stage-box{position:relative;height:780px;width:100%;display:flex;align-items:center;justify-content:center}
-  .stage .wt{--k:1.02;--band:150;transition:--k .7s cubic-bezier(.3,.7,.2,1)}
-  .stage.actual .wt{--k:.5632}
-  @media (prefers-reduced-motion:reduce){.stage .wt{transition:none}.wt-crown{transition:none}}
-  .rail{display:flex;width:100%;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
-    scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab}
-  .rail::-webkit-scrollbar{display:none}
-  .rail.drag{cursor:grabbing;scroll-snap-type:none}
-  .rail .wt-face{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
-  .rail:focus-visible{outline:none}
-  .wt:has(.rail:focus-visible) .wt-glass{box-shadow:0 0 0 calc(2 * var(--u)) var(--gold)}
-  .dots{display:flex;gap:9px;justify-content:center;margin-top:8px}
-  .dots i{width:6px;height:6px;border-radius:50%;background:rgba(239,232,216,.22);transition:background .3s,transform .3s}
-  .dots i.on{background:var(--gold);transform:scale(1.2)}
-  .controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;margin-top:22px}
-  .hint{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cream-faint)}
-  .hint kbd{font-family:var(--sans);font-size:10px;border:1px solid rgba(239,232,216,.2);border-radius:4px;padding:1px 5px;margin:0 1px}
-  .h-touch{display:none}
-  @media (hover:none){.h-kb{display:none}.h-touch{display:inline}}
-  .size-btn{display:none;font:600 12px var(--sans);letter-spacing:.04em;color:var(--cream);background:transparent;border:1px solid rgba(239,232,216,.25);
-    border-radius:999px;padding:9px 16px;cursor:pointer;transition:border-color .25s,background .25s}
-  .size-btn:hover{border-color:var(--gold)}
-  .size-btn[aria-pressed="true"]{background:var(--cream);color:var(--dark);border-color:var(--cream)}
-  .js-try .size-btn{display:inline-block}
-  .size-note{max-width:440px;text-align:center;margin:14px auto 0;font-size:12.5px;line-height:1.6;color:var(--cream-faint);min-height:3.2em}
-  .js-try .size-note .off{display:inline}
-  .size-note .on{display:none}
-  .stage.actual + .size-note .on{display:inline}
-  .stage.actual + .size-note .off{display:none}
-
-  /* ============================== IV · LEDGER ============================== */
-  .ledger-sec{background:var(--paper);padding:110px 0 100px}
-  .lg-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;align-items:start}
-  .lg-grid h2{font-size:clamp(32px,3.8vw,48px);line-height:1.08;margin:18px 0 20px;color:var(--ink)}
-  .lg-grid .lede{font-family:var(--text);font-size:17px;line-height:1.65;color:var(--ink-2)}
-  .honest{margin-top:28px;padding-top:22px;border-top:1px solid var(--hair)}
-  .honest p{font-family:var(--text);font-size:15.5px;line-height:1.65;color:var(--ink-2);margin-bottom:14px}
-  .honest strong{color:var(--ink);font-weight:600}
-  .revs{list-style:none;border-top:1px solid var(--ink)}
-  .revs li{display:grid;grid-template-columns:1fr auto;gap:2px 20px;padding:13px 0;border-bottom:1px solid var(--hair);align-items:baseline}
-  .revs .w{font-size:14.5px;color:var(--ink);font-weight:500}
-  .revs .y{font-size:12.5px;color:var(--muted);grid-column:1}
-  .revs .c{grid-column:2;grid-row:1 / span 2;align-self:center;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px;text-align:right}
-  .revs .c s{color:#a39c8c;text-decoration:none}
-  .revs .c i{font-style:normal;color:var(--gold);margin:0 8px}
-  .revs .c b{color:var(--ink);font-weight:700}
-
-  /* ============================== V · THE ASK ============================== */
-  #ask{background:var(--paper-2);padding:110px 0 110px}
-  .ask-top{display:grid;grid-template-columns:.85fr 1.15fr;gap:64px;align-items:start;margin-bottom:56px}
-  .ask-top h2{font-size:clamp(32px,3.8vw,48px);line-height:1.08;margin-top:18px;color:var(--ink)}
-  .ask-top p{font-family:var(--text);font-size:17px;line-height:1.68;color:var(--ink-2);margin-bottom:16px}
-  .ask-top p em{font-style:italic}
-  .asks{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-  .ask{background:var(--sheet);padding:34px 30px 32px;border-top:2px solid var(--ink);box-shadow:0 18px 40px -26px rgba(40,32,16,.3)}
-  .ask:last-child{border-top-color:var(--gold);background:#fffdf7}
-  .ask .n{font-family:var(--serif);font-style:italic;font-size:34px;color:var(--gold-ink);line-height:1;margin-bottom:18px}
-  .ask .sz{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
-  .ask h3{font-size:19px;font-weight:600;line-height:1.25;color:var(--ink);margin-bottom:12px;letter-spacing:-.005em}
-  .ask p{font-size:14px;line-height:1.7;color:var(--ink-2)}
-
-  /* ============================== CLOSE ==================================== */
-  #closer{background:radial-gradient(50% 60% at 50% 30%,rgba(201,166,78,.12),transparent 70%),var(--dark);color:var(--cream);text-align:center;padding:130px 0 70px}
-  #closer h2{font-size:clamp(38px,5.4vw,72px);line-height:1.04;color:#f6f0e1;margin:22px 0 24px}
-  #closer .body{font-family:var(--text);font-size:18px;line-height:1.65;color:var(--cream-dim);max-width:34em;margin:0 auto 14px}
-  .sig{margin:46px auto 0}
-  .sig .yours{font-family:var(--text);font-style:italic;font-size:17px;color:var(--cream-dim);margin-bottom:10px}
-  .sig .name{font-family:var(--serif);font-style:italic;font-size:40px;color:#f6f0e1;line-height:1}
-  .sig .who{margin-top:14px;font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--cream-faint);line-height:1.9}
-  #closer .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:40px}
-  footer{background:var(--dark);text-align:center;padding:40px 24px 90px;border-top:1px solid rgba(239,232,216,.08)}
-  footer .fm{font-size:11px;font-weight:700;letter-spacing:.46em;color:var(--cream);margin-bottom:12px}
-  footer p{font-size:12px;color:var(--cream-faint);line-height:1.9}
-  footer em{font-family:var(--text)}
-
-  /* house backlink chip */
-  .xa-back{position:fixed;left:18px;bottom:18px;z-index:99999;display:inline-flex;align-items:center;gap:7px;
-    font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.02em;color:#1c1811;background:#fbf7ee;
-    border:1px solid #d9cfbd;border-radius:100px;padding:8px 15px;text-decoration:none;
-    box-shadow:0 6px 20px -8px rgba(28,24,17,.4);transition:transform .18s ease,box-shadow .18s ease}
-  .xa-back:hover{transform:translateY(-2px);box-shadow:0 10px 26px -8px rgba(28,24,17,.55)}
-  .xa-back .xa-arrow{transition:transform .18s ease}
-  .xa-back:hover .xa-arrow{transform:translateX(-2px)}
-  @media (prefers-reduced-motion:reduce){.xa-back,.xa-back .xa-arrow,.btn{transition:none}}
-
-  /* ============================== RESPONSIVE =============================== */
-  @media (max-width:1080px){
-    .hero-art .wt{--k:.78}
-    .stage .wt{--k:.9}
-    .stage-box{height:700px}
-  }
-  @media (max-width:900px){
-    .hero-in{grid-template-columns:1fr;gap:10px;padding-top:44px}
-    .hero-art{min-height:0;padding:70px 0 60px}
-    .hero-art .wt{--k:.7;--band:150}
-    .plate-head,.lg-grid,.ask-top{grid-template-columns:1fr;gap:18px}
-    .lg-grid{gap:40px}
-    .try{grid-template-columns:1fr;grid-template-areas:'copy' 'stage' 'list';grid-template-rows:auto;row-gap:10px}
-    .faces{margin-top:16px}
-    .asks{grid-template-columns:1fr}
-    .anno-d{display:none}
-    .anno-m{display:block}
-  }
-  @media (max-width:560px){
-    .wrap{padding-left:18px;padding-right:18px}
-    .lh{padding-top:22px;align-items:flex-start}
-    .lh .meta{font-size:9px;letter-spacing:.2em}
-    .hero h1{font-size:44px;margin:18px 0 20px}
-    .hero .lede{font-size:17px}
-    .hero-art{padding:64px 0 54px}
-    .ephem{font-size:10px;letter-spacing:.12em}
-    .ephem span{padding-right:12px;margin-right:12px}
-    .plate,.letter,.ledger-sec,#ask{padding:54px 0 50px}
-    #swipe{padding:56px 0 46px}
-    #closer{padding:90px 0 50px}
-    .plate-head{margin-bottom:16px}
-    .faces a{padding:14px 0}
-    .ask-top{margin-bottom:30px}
-    .asks{gap:0}
-    .ask:last-child{background:transparent}
-    .ask .n{font-size:26px;margin-bottom:10px}
-    .legend li{padding:9px 0}
-    .finding{padding:18px 18px}
-    .finding p{font-size:16px}
-    .sheet h3{margin:34px 0 14px}
-    .honest p{font-size:14.5px}
-    .revs li{padding:10px 0}
-    .lg-grid{gap:26px}
-    .lg-grid h2,.ask-top h2{margin:14px 0 14px}
-    .halves{grid-template-columns:1fr 1fr;gap:16px;margin:22px 0 4px}
-    .ledger{font-size:12px}
-    .ledger .v{display:none}
-    .ledger .t{width:44px}
-    .ledger td{padding:6px 0}
-    .sw{display:none}
-    .pto{display:none}
-    .sheet-head{margin-bottom:24px}
-    .pull{font-size:20px;margin:22px 0;padding:16px 0}
-    .faces .nm{font-size:12px}
-    .size-note{margin-top:10px}
-    .ask{background:transparent;box-shadow:none;padding:16px 0 14px;display:grid;grid-template-columns:36px 1fr;column-gap:8px}
-    .ask .n{grid-row:span 3;font-size:24px;margin:0}
-    .ask h3{font-size:17px;margin-bottom:6px}
-    .ask p{font-size:13.5px;line-height:1.55}
-    .ask-top p{font-size:15.5px;line-height:1.6}
-    .sig{margin-top:30px}
-    #closer .ctas{margin-top:28px}
-    footer{padding:24px 18px 76px}
-    #closer{padding:70px 0 40px}
-    .legend{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
-    .legend li{grid-template-columns:24px 1fr;padding:8px 0}
-    .legend b{font-size:9.5px;letter-spacing:.14em;line-height:1.5;padding-top:3px}
-    .plate-note{margin-top:18px;font-size:11px}
-    .hero-art{padding:34px 0 26px}
-    .hero-in{padding-top:26px;padding-bottom:0}
-    .ephem{padding-top:12px;padding-bottom:18px}
-    .hero h1{margin:14px 0 16px}
-    .hero .ctas{margin-top:24px}
-    .hero-art .wt{--k:.58;--band:110}
-    .stage-box{height:390px}
-    .stage .wt{--k:.62;--band:50}
-    #closer .btn-line{display:none}
-    #closer .body{font-size:16px}
-    #closer h2{font-size:38px;margin:16px 0 18px}
-    .honest{margin-top:0;padding-top:0;border:0}
-    .hero h1{font-size:42px}
-    .plate-head p{font-size:16px}
-    .letter{padding-left:0;padding-right:0}
-    .letter .wrap{padding:0 10px}
-    .sheet{padding:30px 20px 28px}
-    .sheet-head{flex-direction:column;gap:6px;margin-bottom:32px}
-    .sheet p{font-size:16px;line-height:1.64}
-    .pull{font-size:22px;margin:28px 0;padding:20px 0}
-    .half .sub{display:none}
-    .half h4{margin-bottom:4px}
-    .revs .c{font-size:13px}
-    .revs .c i{margin:0 5px}
-    .ask{padding:28px 24px 26px}
-  }
-  @media (max-width:360px){
-    .hero-art .wt{--k:.56}
-    .stage .wt{--k:.6}
-  }
-  .anno-m{position:relative;max-width:420px;margin:0 auto}
-  .anno-m .pin{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--gold);color:#1a150a;
-    font:700 10.5px/20px var(--sans);text-align:center;box-shadow:0 0 0 2.5px var(--paper),0 2px 6px rgba(60,45,10,.3)}
-  .anno-m img{width:100%;height:auto}
-  .legend{list-style:none;counter-reset:lg;margin-top:22px;border-top:1px solid var(--hair)}
-  .legend li{display:grid;grid-template-columns:30px 1fr;gap:2px 8px;padding:12px 0;border-bottom:1px solid var(--hair)}
-  .legend .pn{grid-row:span 2;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1a150a;font:700 10.5px/20px var(--sans);text-align:center;margin-top:1px}
-  .legend b{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-ink)}
-  .legend span{font-family:var(--text);font-size:15px;line-height:1.55;color:var(--ink-2)}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&family=Inter:opsz,wght@14..32,300..600&family=Literata:ital,opsz,wght@0,7..72,400..600;1,7..72,400..600&display=swap">
+<link rel="icon" href="dial.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="sea" aria-hidden="true"></canvas>
 
-<a href="../index.html" class="xa-back" aria-label="Back to all experiments"><span class="xa-arrow">←</span> Experiments</a>
+<nav class="top open">
+  <a href="../index.html" aria-label="Back to all experiments">← Experiments</a>
+  <span>wijzer</span>
+</nav>
 
-<!-- ================================ HERO ================================= -->
-<header class="hero dk">
-  <div class="wrap lh">
-    <div class="mark">WIJZER</div>
-    <div class="meta">An open letter to Apple<br>23 August 2026</div>
+<main>
+<header class="hero open" data-scene="hero">
+  <div class="hero-copy">
+    <h1>How much of today is still yours?</h1>
+    <p class="lede">wijzer is a watch face. One turn is one day, noon is at the top, and the hand points at the sun. The gold is daylight nobody has booked.</p>
+    <p class="go"><a class="btn" href="#move">Move a meeting</a><a class="lnk" href="#letter">Read the letter<span class="wide"> to Apple</span></a></p>
   </div>
-  <div class="wrap hero-in">
-    <div class="hero-copy">
-      <div class="kicker">A watch face that cannot be built</div>
-      <h1>The day has two halves. Your watch knows <em>one.</em></h1>
-      <p class="lede">wijzer is a 24-hour dial that draws your calendar and your sky together —
-        meetings as arcs, the sun, moon and tide resting at their true hours — so you can see
-        <strong>how much of the day is still yours.</strong> It works. It cannot ship, because
-        watchOS does not open the face.</p>
-      <div class="ctas">
-        <a class="btn btn-solid" href="#swipe">Try the faces <span class="arr">→</span></a>
-        <a class="btn btn-line" href="#letter">Read the letter</a>
-      </div>
-    </div>
-    <div class="hero-art" aria-hidden="false">
-      <div class="wt" role="img" aria-label="A watch wearing the wijzer dial: Thursday 30 July 2026, 8:55 in the morning. Meetings as colored arcs around a 24-hour face; sunrise, sunset, moonrise, moonset and the tides rest under the rim at their true hours.">
-        <div class="wt-band top"></div><div class="wt-band bot"></div>
-        <div class="wt-case">
-          <span class="wt-crown" style="display:block"></span><span class="wt-btn"></span>
-          <div class="wt-glass"><div class="wt-screen">
-            <div class="wt-face bg-dial"><img src="widgets/faces/dial.svg" width="364" height="382" alt=""></div>
-          </div></div>
-        </div>
-      </div>
-    </div>
+  <div class="hero-dial">
+    <div class="dial-box big-dial" id="dHero"><img src="dial.svg" alt="The wijzer dial at 8:55 in the morning in Newport, Rhode Island: 7 hours 25 minutes of daylight still free." width="1000" height="1000"></div>
   </div>
-  <div class="wrap ephem" aria-label="The sky on this page">
-    <span>Sky computed for <b>Thu 30 Jul 2026</b></span>
-    <span><b>41.49° N · 71.31° W</b></span>
-    <span>Sunrise <b>5:38</b></span>
-    <span>Sunset <b>8:07</b></span>
-    <span>Moonrise <b>8:50</b></span>
-    <span>Moon <b>98%</b>, one day past full</span>
+  <div class="hero-foot">
+    <button class="play" id="play" type="button" aria-pressed="true"><i aria-hidden="true"></i><span>Pause the day</span></button>
+    <p id="heroNow">Thursday, July 30, 2026, in Newport, Rhode Island</p>
+    <p class="hint">Drag the sun</p>
   </div>
 </header>
 
-<!-- ============================ I · READ THE DIAL ======================== -->
-<section class="plate" id="dial">
-  <div class="wrap">
-    <div class="plate-head" data-r>
-      <div>
-        <div class="sec-mark"><b>I.</b> The dial</div>
-        <h2>One revolution is <em>one day.</em></h2>
-      </div>
-      <p>Midnight at the top, noon at the bottom, the hand going round once. Your meetings
-        sit inside as arcs. Under the rim, as if the watch had been laid down on its own
-        almanac, rest the sun, the moon and the tide — each on the hour it actually happens.
-        You stop reading a list and start reading a shape.</p>
-    </div>
+<section class="build" id="dial">
+  <div class="build-dial"><div class="dial-box big-dial" id="dBuild"></div></div>
+  <ol class="steps">
+    <li data-step="1"><h2>Put noon at the top</h2><p>Morning climbs the left side and evening comes down the right. The hand ends in a sun, and when the real one is at its highest, so is the hand.</p></li>
+    <li data-step="2"><h2>Join sunrise to sunset</h2><p>That line is the horizon. Light sits above it. Below it dusk fades in three steps, each marked with a fine line, and then it’s night. In June the line sinks and in December it climbs. It leans a little because clocks do: on this day in Newport the sun is highest at 12:52, not 12:00.</p></li>
+    <li data-step="3"><h2>Lay down what’s booked</h2><p>Red belongs to other people. There are five things on this Thursday, and together they take 3 hours 45 minutes. On a calendar, that looks like a full day.</p></li>
+    <li data-step="4"><h2>Keep what’s left</h2><p>Gold is daylight with nothing in it. It burns down as the hand goes round, and the number in the middle counts what remains. At 8:55 in the morning, this full day still has 7 hours 25 minutes of light to give away.</p></li>
+    <li data-step="5"><h2>Let in the water and the moon</h2><p>Blue is the tide, as high at each hour as the sea will be. Silver marks the hours the moon is up, with its shape where it rises. Neither one is on your calendar, and both of them have a schedule.</p></li>
+  </ol>
+</section>
 
-    <!-- desktop: annotated plate. Face drawn at 1.5x; every leader ends on the
-         exact angle the widget computed (hour / 24 × 360°, clockwise from top). -->
-    <svg class="anno anno-d" viewBox="0 0 1200 640" role="img" aria-labelledby="anno-t" data-r>
-      <title id="anno-t">The wijzer dial for Thursday 30 July 2026, annotated: midnight at the top; meetings as arcs; one hand at 8:55; sunrise at 5:38; moonrise at 8:50 PM; the brass daylight arc; high tide at 10:22 in rain; and the next three meetings listed below the dial.</title>
-      <g transform="translate(20,0)">
-      <image href="widgets/faces/dial.svg" x="307" y="30" width="546" height="573"/>
-      <!-- right column -->
-      <g><polyline class="ll" points="890,52 860,52 580,60"/><circle class="pt" cx="580" cy="60" r="4.5"/>
-        <text class="lt" x="890" y="56">MIDNIGHT, AT THE TOP</text>
-        <text class="lb" x="890" y="80">Twenty-four hours on one turn. The night’s<tspan x="890" dy="20">conditions gather here: humidity, sky, wind.</tspan></text></g>
-      <g><polyline class="ll" points="890,206 860,206 771.7,233.6"/><circle class="pt" cx="771.7" cy="233.6" r="4.5"/>
-        <text class="lt" x="890" y="210">SUNRISE 5:38 AM</text>
-        <text class="lb" x="890" y="234">Sun, moon and tide rest under the rim at<tspan x="890" dy="20">the hours they occur. Computed, not drawn.</tspan></text></g>
-      <g><polyline class="ll" points="890,346 860,346 645,314"/><circle class="pt" cx="645" cy="314" r="4.5"/>
-        <text class="lt" x="890" y="350">ONE HAND · 8:55 AM</text>
-        <text class="lb" x="890" y="374">A single black hand carries the time alone.<tspan x="890" dy="20">Standup is the blue arc it is about to touch.</tspan></text></g>
-      <g><polyline class="ll" points="890,486 860,486 659.8,427"/><circle class="pt" cx="659.8" cy="427" r="4.5"/>
-        <text class="lt" x="890" y="490">HIGH TIDE 10:22 AM, IN RAIN</text>
-        <text class="lb" x="890" y="514">Forecast weather rides the tide it meets:<tspan x="890" dy="20">two glyphs, one spoke, one moment.</tspan></text></g>
-      <!-- left column -->
-      <g><polyline class="ll" points="270,96 300,96 438,122"/><circle class="pt" cx="438" cy="122" r="4.5"/>
-        <text class="lt" x="270" y="100" text-anchor="end">MOONRISE 8:50 PM</text>
-        <text class="lb" x="270" y="124" text-anchor="end">43 minutes after sunset, 98% lit — what<tspan x="270" dy="20">a moon one day past full actually does.</tspan></text></g>
-      <g><polyline class="ll" points="270,226 300,226 458,236"/><circle class="pt" cx="458" cy="236" r="4.5"/>
-        <text class="lt" x="270" y="230" text-anchor="end">WHAT YOU OWE</text>
-        <text class="lb" x="270" y="254" text-anchor="end">Meetings as arcs in their calendar colors.<tspan x="270" dy="20">Dinner with Sarah, six to seven.</tspan></text></g>
-      <g><polyline class="ll" points="270,366 300,366 453,379"/><circle class="pt" cx="453" cy="379" r="4.5"/>
-        <text class="lt" x="270" y="370" text-anchor="end">THE LIGHT</text>
-        <text class="lb" x="270" y="394" text-anchor="end">A brass arc on the rim runs from sunrise<tspan x="270" dy="20">to sunset: the daylight that is left.</tspan></text></g>
-      <g><polyline class="ll" points="270,516 300,516 341,529.5"/><circle class="pt" cx="341" cy="529.5" r="4.5"/>
-        <text class="lt" x="270" y="520" text-anchor="end">WHAT IS NEXT</text>
-        <text class="lb" x="270" y="544" text-anchor="end">The next three entries, in plain words,<tspan x="270" dy="20">for the glance that has no time for dials.</tspan></text></g>
-      </g>
-    </svg>
-
-    <!-- phone: numbered pins at the same computed coordinates, legend below -->
-    <div class="anno-m">
-      <img src="widgets/faces/dial.svg" width="364" height="382" alt="The wijzer dial for Thursday 30 July 2026 at 8:55 AM.">
-      <span class="pin" style="left:50%;top:5.24%">1</span>
-      <span class="pin" style="left:27.66%;top:35.94%">2</span>
-      <span class="pin" style="left:61.9%;top:49.6%">3</span>
-      <span class="pin" style="left:85.1%;top:35.5%">4</span>
-      <span class="pin" style="left:23.98%;top:16.05%">5</span>
-      <span class="pin" style="left:26.8%;top:60.9%">6</span>
-      <span class="pin" style="left:64.6%;top:69.3%">7</span>
-      <span class="pin" style="left:6.2%;top:87.2%">8</span>
+<section class="move open" id="move" data-scene="move">
+  <div class="move-dial"><div class="dial-box big-dial" id="dMove"></div></div>
+  <div class="move-copy">
+    <h2>Low tide is at 2:34. You’re <span id="whereYou">in the budget review</span>.</h2>
+    <p>The sea goes out twice a day and doesn’t send an invite. Drag the bright red block somewhere else on the ring and take the beach back.</p>
+    <div class="slip" id="slip">
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <ul id="agenda"></ul>
+      <button class="lnk" id="reset" type="button">Put it back</button>
     </div>
-    <ol class="legend anno-m">
-      <li><i class="pn">1</i><b>Midnight, at the top</b><span>Twenty-four hours on one turn; the night’s conditions gather here.</span></li>
-      <li><i class="pn">2</i><b>What you owe</b><span>Meetings as arcs in their calendar colors — here, dinner, six to seven.</span></li>
-      <li><i class="pn">3</i><b>One hand · 8:55 AM</b><span>About to touch the blue arc: standup in five minutes.</span></li>
-      <li><i class="pn">4</i><b>Sunrise 5:38 AM</b><span>Sun, moon and tide rest under the rim at their true hours.</span></li>
-      <li><i class="pn">5</i><b>Moonrise 8:50 PM</b><span>43 minutes after sunset, 98% lit — one day past full.</span></li>
-      <li><i class="pn">6</i><b>The light</b><span>The brass arc on the rim runs sunrise to sunset.</span></li>
-      <li><i class="pn">7</i><b>High tide 10:22 AM, in rain</b><span>Weather rides the tide it meets: one spoke, one moment.</span></li>
-      <li><i class="pn">8</i><b>What is next</b><span>The next three entries, in plain words.</span></li>
-    </ol>
+  </div>
+  <svg class="feet" id="feet" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+</section>
 
-    <div class="plate-note" data-r>
-      <span>Plate I · the face at 1.5× its 364-point study size</span>
-      <span><em>Sunrise, sunset, moonrise, moonset and phase from the ephemeris; tide heights illustrative.</em></span>
+<section class="where open" id="anywhere" data-scene="where">
+  <div class="where-head">
+    <h2>Any day, by any sea</h2>
+    <p>The sun, moon and tide are worked out here in your browser, from six real tide stations. Pick one and pull the line through its year.</p>
+  </div>
+  <div class="where-dial"><div class="dial-box big-dial" id="dWhere"></div></div>
+  <div class="panel">
+    <div class="chips" id="chips" role="group" aria-label="Place"></div>
+    <div class="year">
+      <canvas id="year" width="730" height="240" tabindex="0" role="slider" aria-label="Day of the year" aria-valuemin="1" aria-valuemax="365"></canvas>
+      <div class="months" aria-hidden="true"></div>
     </div>
+    <p class="cap">One year at this spot. Each column is a day, with noon in the middle. The pale streaks are moonlight, and the jolts are the clocks changing.</p>
+    <div class="row"><b id="whenTxt"></b><span><button class="lnk" id="playYear" type="button" aria-pressed="false">Play the year</button><button class="lnk" id="today" type="button">Today</button></span></div>
+    <dl id="facts"></dl>
   </div>
 </section>
 
-<!-- ============================== II · THE LETTER ======================== -->
+<section class="wrist" id="swipe">
+  <div class="wrist-copy">
+    <h2>On the wrist</h2>
+    <p>This is the size it would be: 205 points across, the width of an Ultra 2 screen. At that size the small print goes and the numbers grow. Turn the crown to look ahead through the day, then let go and it comes back to now.</p>
+    <p>Every part of the dial is told apart by its place and its shape, so it still works when the color goes. That matters on a watch that dims itself, and on faces that tint everything one color.</p>
+  </div>
+  <div class="watch-wrap">
+    <div class="watch" id="watch">
+      <div class="strap a"></div><div class="strap b"></div>
+      <div class="case"><div class="glass"><div class="dial-box" id="dWrist"></div><p class="next" id="next"></p></div></div>
+      <div class="crown" id="crown" tabindex="0" role="slider" aria-label="Crown: look ahead" aria-valuemin="0" aria-valuemax="1440"><i></i></div>
+    </div>
+    <p class="hint">Drag the crown, or use the arrow keys</p>
+  </div>
+  <div class="minis">
+    <figure><div class="mini"><div class="dial-box" id="dDim"></div></div><figcaption>Wrist down: outlines only</figcaption></figure>
+    <figure><div class="mini tinted"><div class="dial-box" id="dTint"></div></div><figcaption>Tinted by the face</figcaption></figure>
+  </div>
+</section>
+
 <section class="letter" id="letter">
-  <div class="wrap">
-    <article class="sheet" data-r>
-      <div class="sheet-head"><b>WIJZER</b><span>23 August 2026 · Re: the watch face</span></div>
-      <p class="salut">Dear Apple,</p>
-
-      <p class="first">You have built the best calendar I wear. The next event, the minutes
-        until it, the tap on the wrist that arrives exactly when it should. I am not writing to
-        complain about any of it.</p>
-
-      <p>I am writing because a calendar is a ledger of what you owe other people. It knows the
-        meeting and not the morning — not when the sun comes up, when the tide turns, or whether
-        the moon will be out when you finally close the laptop. A watch built only on the
-        calendar shows a full day and an empty one and makes them look identical. And every
-        wellbeing feature grades me afterwards; none of them help with the question asked in the
-        morning: <em>how much of today is mine, and when?</em></p>
-
-      <p class="pull">Balance is not a number you close at midnight. It is seeing the whole
-        shape of a day early enough to do something about it.</p>
-
-      <h3>The Thursday on this page</h3>
-      <p>Rather than argue the case, here is an ordinary working day: Thursday, 30 July 2026, at
-        41.49° N, 71.31° W on the New England coast. The sky half comes out of the ephemeris for
-        that date and place — computed, not invented.</p>
-
-      <div class="halves">
-        <div class="half">
-          <h4>The calendar</h4>
-          <p class="sub">The half you already have. Read as a list, a full day with no room in it.</p>
-          <table class="ledger">
-            <tr><td class="t"><i class="sw" style="background:#4a7fd4"></i>09:00</td><td class="d">Team standup</td><td class="v">30 min</td></tr>
-            <tr><td class="t"><i class="sw" style="background:#45a06b"></i>11:00</td><td class="d">Dentist</td><td class="v">45 min</td></tr>
-            <tr><td class="t"><i class="sw" style="background:#de7b3a"></i>14:00</td><td class="d">Lunch</td><td class="v">1 hr</td></tr>
-            <tr><td class="t"><i class="sw" style="background:#e0b23c"></i>16:30</td><td class="d">Call Mom</td><td class="v">30 min</td></tr>
-            <tr><td class="t"><i class="sw" style="background:#9268c8"></i>18:00</td><td class="d">Dinner with Sarah</td><td class="v">1 hr</td></tr>
-          </table>
-        </div>
-        <div class="half">
-          <h4>The sky &amp; the sea</h4>
-          <p class="sub">The half no calendar knows. None of it is on your wrist today.</p>
-          <table class="ledger">
-            <tr><td class="t">05:38</td><td class="d">Sunrise</td><td class="v">68°</td></tr>
-            <tr><td class="t">06:28</td><td class="d">Moonset</td><td class="v">98% lit</td></tr>
-            <tr><td class="t">10:22</td><td class="d">High tide, showers</td><td class="v">4.2 ft</td></tr>
-            <tr><td class="t">16:37</td><td class="d">Low tide</td><td class="v">0.0 ft</td></tr>
-            <tr><td class="t">20:07</td><td class="d">Sunset</td><td class="v">76°</td></tr>
-            <tr><td class="t">20:50</td><td class="d">Moonrise</td><td class="v">98% lit</td></tr>
-          </table>
-        </div>
-      </div>
-
-      <div class="finding">
-        <div class="k">The finding</div>
-        <p>Dinner ends around seven. Forty-three minutes after sunset, a moon one day past full
-          rises over a spring tide — the widest range of the month. Neither half of the day
-          contains that fact. Only the dial does, on the same revolution as the standup.</p>
-      </div>
-
-      <p class="pto"><a href="#swipe">Please turn over — and try it on →</a></p>
-    </article>
-  </div>
-</section>
-
-<!-- ============================ III · TRY THE FACES ====================== -->
-<section id="swipe" class="dk" aria-labelledby="try-h">
-  <div class="wrap try">
-    <div class="try-copy" data-r>
-      <div class="sec-mark"><b>II.</b> Try the faces</div>
-      <h2 id="try-h">One watch. Three faces. <em>A swipe apart.</em></h2>
-      <p class="intro">On the wrist the faces are one surface: the day, the shore, the
-        schedule. This is the working prototype at true proportions — swipe the screen,
-        turn the crown, or pick a face.</p>
-    </div>
-      <ol class="faces" id="faceList">
-        <li><a href="#face-dial" data-i="0" class="on">
-          <span class="n">i.</span><span class="nm">The Dial</span>
-          <span class="ds">Everything at once: arcs for the meetings, glyphs for the sky, the tide at the rim, and one black hand carrying the time.</span>
-          <span class="fn">8:55 Thursday. Standup in five minutes; the tide turns at 10:22, and it will be raining when it does.</span></a></li>
-        <li><a href="#face-outdoor" data-i="1">
-          <span class="n">ii.</span><span class="nm">Outdoor</span>
-          <span class="ds">The meetings fall away. The sun crosses its arc above a true tide curve, cosine-interpolated between the day’s four extremes.</span>
-          <span class="fn">3.7 feet and rising. High at 10:22, then the long fall to 4:37. The moon waits for its 8:50 rise.</span></a></li>
-        <li><a href="#face-work" data-i="2">
-          <span class="n">iii.</span><span class="nm">Work</span>
-          <span class="ds">The sky falls away. Five slots, a red rule for now, and how long you have — on a Swiss grid where the hour axis and the type share columns.</span>
-          <span class="fn">The mode you leave, not the one you live in. 3.75 hours booked of 24; free after seven.</span></a></li>
-      </ol>
-
-    <div class="stage-col">
-      <div class="stage" id="stage">
-        <div class="stage-box">
-          <div class="wt">
-            <div class="wt-band top"></div><div class="wt-band bot"></div>
-            <div class="wt-case">
-              <button class="wt-crown" id="crown" type="button" aria-label="Turn the crown: next face"></button><span class="wt-btn"></span>
-              <div class="wt-glass"><div class="wt-screen">
-                <div class="rail" id="rail" tabindex="0" role="region" aria-roledescription="carousel" aria-label="wijzer faces — swipe, or use the arrow keys">
-                  <div class="wt-face bg-dial" id="face-dial" role="group" aria-label="Face 1 of 3: the Dial"><img src="widgets/faces/dial.svg" width="364" height="382" alt="The Dial face: a 24-hour dial at 8:55 AM with meetings as arcs and the sun, moon and tides at their true hours, the next three meetings listed below." draggable="false"></div>
-                  <div class="wt-face bg-outdoor" id="face-outdoor" role="group" aria-label="Face 2 of 3: Outdoor"><img src="widgets/faces/outdoor.svg" width="364" height="382" alt="The Outdoor face: 8:55 AM, 72° partly cloudy; the sun's arc from 5:38 AM to 8:07 PM above a tide curve, 3.7 feet and rising toward a 4.2 foot high at 10:22 AM; moonrise 8:50 PM." draggable="false"></div>
-                  <div class="wt-face bg-work" id="face-work" role="group" aria-label="Face 3 of 3: Work"><img src="widgets/faces/work.svg" width="364" height="382" alt="The Work face: 8:55 AM, a 24-hour axis with five calendar slots and a red rule for now; standup in 5 minutes, 3.75 hours booked today, free after 19:00." draggable="false"></div>
-                </div>
-              </div></div>
-            </div>
-          </div>
-        </div>
-        <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
-        <div class="controls">
-          <span class="hint"><span class="h-kb">Drag · <kbd>←</kbd> <kbd>→</kbd> · or turn the crown</span><span class="h-touch">Swipe the screen · or tap the crown</span></span>
-          <button class="size-btn" id="sizeBtn" type="button" aria-pressed="false">Show actual size</button>
-        </div>
-      </div>
-      <p class="size-note"><span class="off">The study is drawn on a 364-point canvas. Fitted to an Ultra-class screen, the face is 205 points wide.</span><span class="on">Now 205 points wide. On an iPhone, where a CSS pixel is a point, that is within about a tenth of the real thing — which is why the type still has work to do.</span></p>
-    </div>
-  </div>
-</section>
-
-<!-- ================================ IV · LEDGER ========================== -->
-<section class="ledger-sec" id="revisions">
-  <div class="wrap lg-grid">
-    <div data-r>
-      <div class="sec-mark"><b>III.</b> A ledger of revisions</div>
-      <h2>What your guidelines <em>changed.</em></h2>
-      <p class="lede">I took the watchOS guidance to the dial rather than to the argument.
-        Eleven measurable changes, all in the faces above — because a letter asking you to open
-        the face ought to prove it can be trusted with one.</p>
-      <div class="honest">
-        <p><strong>The glyph row was my mistake, not yours.</strong> An earlier draft showed a 67%
-          moon rising fifteen minutes before sunset — not a thing the sky does — and nudged two
-          glyphs 2.5° off their hours. Computing the real ephemeris fixed both: the moon became a
-          day past full, and every glyph went back onto its exact hour.</p>
-        <p><strong>And the type is still not large enough.</strong> At 10.5 px on the 364-point
-          study, fitted to an Ultra’s 205 points, the graduation lands near 5.9 pt — half of
-          Caption2. The shipping dial drops the temperature graduation and promotes the sun and
-          moon glyphs into the space.</p>
-      </div>
-    </div>
-    <ol class="revs" data-r>
-      <li><span class="w">Smallest type on the dial</span><span class="y">Below the Caption2 floor</span><span class="c"><s>9.2 px</s><i>→</i><b>10.5 px</b></span></li>
-      <li><span class="w">Smallest type anywhere</span><span class="y">Same, across all three faces</span><span class="c"><s>9.0 px</s><i>→</i><b>10.0 px</b></span></li>
-      <li><span class="w">Temperature graduation</span><span class="y">Density traded for legibility</span><span class="c"><s>6 / 4 h</s><i>→</i><b>4 / 6 h</b></span></li>
-      <li><span class="w">Thinnest graticule stroke</span><span class="y">Sub-pixel marks die in always-on</span><span class="c"><s>0.80 px</s><i>→</i><b>1.00 px</b></span></li>
-      <li><span class="w">Ticks suppressed for numerals</span><span class="y">Graduation moved to the cardinals</span><span class="c"><s>4</s><i>→</i><b>0</b></span></li>
-      <li><span class="w">Dial header contrast</span><span class="y">Muted greys failed on paper</span><span class="c"><s>2.4:1</s><i>→</i><b>3.7:1</b></span></li>
-      <li><span class="w">Hour numeral contrast</span><span class="y">Same</span><span class="c"><s>2.4:1</s><i>→</i><b>3.3:1</b></span></li>
-      <li><span class="w">Duration column contrast</span><span class="y">Same</span><span class="c"><s>3.1:1</s><i>→</i><b>3.9:1</b></span></li>
-      <li><span class="w">Sunrise / sunset degree labels</span><span class="y">Printed a temperature the ring already had</span><span class="c"><s>2</s><i>→</i><b>0</b></span></li>
-      <li><span class="w">Glyphs off their true hour</span><span class="y">Honest ephemeris removed the crowding</span><span class="c"><s>2</s><i>→</i><b>0</b></span></li>
-      <li><span class="w">Dead space in Work mode</span><span class="y">A quarter of the face said nothing</span><span class="c"><s>100 px</s><i>→</i><b>36 px</b></span></li>
+  <article>
+    <p class="date">December 22, 2026</p>
+    <h2>Dear Apple,</h2>
+    <p>You have built the best calendar I wear. The next event, the minutes until it, the tap on the wrist that arrives exactly when it should. I am not writing to complain about any of it.</p>
+    <p>I am writing because a calendar is a ledger of what you owe other people. It knows the meeting and not the morning. It doesn’t know when the sun comes up, when the tide turns, or whether the moon will be out when you finally close the laptop. A full day and an empty one get the same small line of text. And every wellbeing feature grades me afterwards. None of them helps with the question I ask in the morning: how much of today is mine, and when?</p>
+    <p>This face answers it at a glance. I can draw it, I can run it in a browser, and I can’t put it on my watch, because there is still no way for anyone but you to make a face. An app that opens over the clock is not a face. A complication is a small part of one.</p>
+    <p>The worry has always been battery and taste, and it’s a fair one. But Google now requires every new Wear OS face to use a <a href="https://developer.android.com/training/wearables/wff">Watch Face Format</a> that describes the face and runs no code of the maker’s. The system draws it. That is a fence, and a fence is a better answer than a wall.</p>
+    <h3>Two things to ask for</h3>
+    <ol>
+      <li><b>The small one.</b> Give the Smart Stack one full-screen slot, reached by the crown and never in place of the clock. A round dial needs the whole screen.</li>
+      <li><b>The real one.</b> A described face: arcs, hands, shapes and a fixed budget for redraws, reviewed like any app. You keep the battery and the taste bar. The rest of us bring you dials you haven’t thought of.</li>
     </ol>
+    <p>With admiration, and impatience,</p>
+    <p class="sig">Chris Kluis</p>
+  </article>
+</section>
+
+<section class="notes">
+  <div>
+    <h2>What the first version got wrong</h2>
+    <p>This page replaces a study from August 2026. Rebuilding it meant checking it, and some of it didn’t hold.</p>
+    <dl>
+      <dt>Midnight was at the top</dt><dd>So the hand pointed at the ground all afternoon. Turning the dial over is what made room for the horizon.</dd>
+      <dt>The tides were off by up to two hours</dt><dd>It put high tide at 10:22 and low at 4:37 in the afternoon. NOAA’s tables say 9:02 and 2:33.</dd>
+      <dt>The weather was made up</dt><dd>It’s gone. Everything on the dial now is either on the calendar or can be worked out years ahead.</dd>
+      <dt>Free time wasn’t drawn at all</dt><dd>The old dial promised to show what was still yours and only drew what wasn’t.</dd>
+    </dl>
+    <p class="more"><a href="widgets/multimode.html">See the first study</a></p>
+  </div>
+  <div>
+    <h2>How close the sky is</h2>
+    <p>The page’s own numbers against the official tables, for five dates at six stations.</p>
+    <table>
+      <thead><tr><th scope="col"></th><th scope="col">Compared with</th><th scope="col">Events</th><th scope="col">Typical gap</th><th scope="col">Worst gap</th></tr></thead>
+      <tbody id="acc">
+        <tr><th scope="row">Sunrise and sunset</th><td>US Naval Observatory</td><td>56</td><td>18 seconds</td><td>30 seconds</td></tr>
+        <tr><th scope="row">Moonrise and moonset</th><td>US Naval Observatory</td><td>56</td><td>16 seconds</td><td>32 seconds</td></tr>
+        <tr><th scope="row">Tide times</th><td>NOAA</td><td>106</td><td>1 minute</td><td>6 minutes</td></tr>
+        <tr><th scope="row">Tide heights</th><td>NOAA</td><td>106</td><td>0.01 feet</td><td>0.18 feet</td></tr>
+      </tbody>
+    </table>
+    <p>The meetings are invented. The sky and the sea are not. Don’t steer a boat by it. <a href="https://github.com/ckluis/experiments/tree/main/wijzer">The code and the check are on GitHub.</a></p>
   </div>
 </section>
 
-<!-- ================================ V · THE ASK ========================== -->
-<section id="ask">
-  <div class="wrap">
-    <div class="ask-top" data-r>
-      <div>
-        <div class="sec-mark"><b>IV.</b> The ask</div>
-        <h2>Why none of this can ship — <em>and three ways it could.</em></h2>
-      </div>
-      <div>
-        <p>There is no third-party watch face API, and there never has been. WidgetKit
-          complications render accented — effectively two-tone — which is fatal to a design whose
-          argument is that calendar color, water blue and a brass daylight arc mean different
-          things. A shared <em>.watchface</em> file configures one of your faces; it carries no
-          custom art. An app behind <em>Return to Clock</em> is not a face, and should not
-          pretend to be.</p>
-        <p>Yet the same design is buildable on Wear OS this afternoon, because Watch Face Format
-          exists: declarative, sandboxed, no arbitrary code at render time, and cheap enough on
-          power that Google made it the only supported route. The battery-and-jank worry has
-          been answered — by a constrained format, not a closed door.</p>
-      </div>
-    </div>
-    <div class="asks">
-      <div class="ask" data-r>
-        <div class="n">i.</div><div class="sz">Costs you least</div>
-        <h3>Full-color accessory rendering</h3>
-        <p>Let a complication opt into its own palette the way a widget can. Even a narrow,
-          reviewed allowance with a monochrome fallback you require would let much of this
-          dial exist inside your faces tomorrow.</p>
-      </div>
-      <div class="ask" data-r>
-        <div class="n">ii.</div><div class="sz">Leaves the face alone</div>
-        <h3>A larger canvas in the Smart Stack</h3>
-        <p>The rectangular family is about a quarter of the screen, and a 24-hour dial needs
-          a circle. A full-screen slot reached by the crown — never replacing your clock —
-          would carry almost all of this.</p>
-      </div>
-      <div class="ask" data-r>
-        <div class="n">iii.</div><div class="sz">The real ask</div>
-        <h3>A declarative face format</h3>
-        <p>Not a code-executing face — a described one. Arcs, glyphs, hands, complication
-          slots, a fixed refresh budget, review like any app. You keep the power envelope, the
-          frame budget and the taste bar; the rest of us bring you dials you have not thought of.</p>
-      </div>
-    </div>
-  </div>
+<section class="end open" data-scene="end">
+  <h2>The moon is up at 8:48.</h2>
+  <p>Dinner with Sarah ends at 7. The sun goes at 8:05, and 43 minutes later an almost full moon comes out of the sea. Nobody booked it.</p>
+  <p class="go"><a class="btn" href="https://www.linkedin.com/in/ckluis">Tell me what you’d move</a></p>
+  <footer>
+    <p><i>Wijzer</i> is Dutch for the hand of a clock. It also means <i>wiser</i>.</p>
+    <p><a href="../index.html">More experiments</a> · <a href="https://ckluis.com">Chris Kluis</a></p>
+  </footer>
 </section>
-
-<!-- ================================ CLOSE ================================ -->
-<section id="closer" class="dk">
-  <div class="wrap">
-    <div class="sec-mark" style="justify-content:center"><b>V.</b> In closing</div>
-    <h2 data-r>This watch does not exist. <em>Yet.</em></h2>
-    <p class="body" data-r>A design study — prototyped in HTML and SVG at true widget scale,
-      refined through six aesthetic directions and five permutations to the dial above, and
-      revised once more against your own guidance. The sky is computed. The tides are a real
-      shape. The only fictional part is that anyone can wear it.</p>
-    <div class="sig" data-r>
-      <div class="yours">With admiration, and impatience,</div>
-      <div class="name">Chris Kluis</div>
-      <div class="who">Product &amp; marketing · builder of small instruments<br>ckluis.com</div>
-    </div>
-    <div class="ctas">
-      <a class="btn btn-solid" href="https://www.linkedin.com/in/ckluis" target="_blank" rel="noopener">Reply on LinkedIn</a>
-      <a class="btn btn-line" href="#swipe">Try the faces again</a>
-    </div>
-  </div>
-</section>
-<footer>
-  <div class="fm">WIJZER</div>
-  <p><em>wijzer</em> — Dutch for the hand of a clock. Also: <em>wiser.</em></p>
-  <p>Sky computed for 41.49° N, 71.31° W · Thursday 30 July 2026 · tide heights illustrative ·
-    <a href="widgets/multimode.html">the original live study</a></p>
-</footer>
-
-<script>
-(function(){
-  'use strict';
-  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---- reveal: only what starts below the fold, and only with motion ---- */
-  if(!reduce&&'IntersectionObserver' in window){
-    var vh=innerHeight, pending=[];
-    document.querySelectorAll('[data-r]').forEach(function(el){
-      if(el.getBoundingClientRect().top>vh*0.92){ el.classList.add('rv-pre'); pending.push(el); }
-    });
-    var io=new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){ var t=e.target; t.classList.add('rv-on'); t.classList.remove('rv-pre'); io.unobserve(t);} });
-    },{rootMargin:'0px 0px -8% 0px'});
-    pending.forEach(function(el){ io.observe(el); });
-    setTimeout(function(){ pending.forEach(function(el){ el.classList.remove('rv-pre'); }); },6000);
-  }
-
-  /* ---- try the faces ---- */
-  var sec=document.getElementById('swipe'), rail=document.getElementById('rail');
-  if(!rail) return;
-  sec.classList.add('js-try');
-  var links=[].slice.call(document.querySelectorAll('#faceList a')),
-      dots=[].slice.call(document.querySelectorAll('#dots i')),
-      crown=document.getElementById('crown'), stage=document.getElementById('stage'),
-      sizeBtn=document.getElementById('sizeBtn'), N=3, idx=0, crownPos=0, touched=false, lockUntil=0;
-
-  function w(){ return rail.clientWidth||1; }
-  function mark(i){
-    idx=i;
-    links.forEach(function(a,j){ a.classList.toggle('on',j===i); a.setAttribute('aria-current',j===i?'true':'false'); });
-    dots.forEach(function(d,j){ d.classList.toggle('on',j===i); });
-  }
-  function go(i,instant){
-    i=(i+N)%N; touched=true; lockUntil=Date.now()+(reduce||instant?80:1100);
-    rail.scrollTo({left:i*w(),behavior:(reduce||instant)?'auto':'smooth'});
-    mark(i);
-  }
-  var st;
-  rail.addEventListener('scroll',function(){
-    clearTimeout(st);
-    st=setTimeout(function(){
-      if(Date.now()<lockUntil) return;            /* a programmatic move is in flight */
-      var i=Math.round(rail.scrollLeft/w()); if(i!==idx) mark(Math.max(0,Math.min(N-1,i)));
-    },120);
-  },{passive:true});
-  links.forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault(); go(+a.dataset.i); }); });
-  /* arrow keys work while the watch is on screen (not only when focused) */
-  var inView=false;
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){ inView=es[0].isIntersecting; },{threshold:.5}).observe(rail);
-  }
-  document.addEventListener('keydown',function(e){
-    if(e.altKey||e.ctrlKey||e.metaKey) return;
-    if(!(inView||document.activeElement===rail)) return;
-    var t=document.activeElement&&document.activeElement.tagName;
-    if(t==='INPUT'||t==='TEXTAREA') return;
-    if(e.key==='ArrowRight'){ e.preventDefault(); go(idx+1); }
-    if(e.key==='ArrowLeft'){ e.preventDefault(); go(idx-1); }
-  });
-
-  /* the crown: click, or roll it with the wheel/trackpad while over it */
-  function turn(dir){ crownPos+=dir*14; crown.style.setProperty('--crown',crownPos+'px'); go(idx+dir); }
-  crown.addEventListener('click',function(){ turn(1); });
-  var acc=0, lock=false;
-  crown.addEventListener('wheel',function(e){
-    e.preventDefault(); if(lock) return; acc+=e.deltaY;
-    if(Math.abs(acc)>40){ turn(acc>0?1:-1); acc=0; lock=true; setTimeout(function(){lock=false;},420); }
-  },{passive:false});
-
-  /* mouse drag (touch uses native scroll-snap) */
-  var dx0=null, sl0=0, moved=0;
-  rail.addEventListener('pointerdown',function(e){
-    if(e.pointerType!=='mouse'||e.button!==0) return;
-    dx0=e.clientX; sl0=rail.scrollLeft; moved=0; rail.classList.add('drag'); rail.setPointerCapture(e.pointerId);
-  });
-  rail.addEventListener('pointermove',function(e){
-    if(dx0===null) return; moved=e.clientX-dx0; rail.scrollLeft=sl0-moved;
-  });
-  function up(){
-    if(dx0===null) return; dx0=null; rail.classList.remove('drag');
-    var base=Math.round(sl0/w());
-    go(moved<-50?Math.min(base+1,N-1):moved>50?Math.max(base-1,0):base);
-  }
-  rail.addEventListener('pointerup',up); rail.addEventListener('pointercancel',up);
-
-  /* actual size */
-  sizeBtn.addEventListener('click',function(){
-    var on=!stage.classList.contains('actual');
-    stage.classList.toggle('actual',on);
-    sizeBtn.setAttribute('aria-pressed',on?'true':'false');
-    sizeBtn.textContent=on?'Back to study size':'Show actual size';
-    setTimeout(function(){ rail.scrollTo({left:idx*w(),behavior:'auto'}); }, reduce?0:720);
-  });
-  window.addEventListener('resize',function(){ rail.scrollTo({left:idx*w(),behavior:'auto'}); });
-
-  /* one gentle peek the first time the watch is in view, so the screen
-     announces that it moves. Skipped with reduced motion or after any touch. */
-  if(!reduce&&'IntersectionObserver' in window){
-    var pk=new IntersectionObserver(function(es){
-      if(!es[0].isIntersecting) return; pk.disconnect();
-      setTimeout(function(){
-        if(touched) return;
-        rail.style.scrollSnapType='none';
-        rail.scrollTo({left:w()*0.16,behavior:'smooth'});
-        setTimeout(function(){ rail.scrollTo({left:0,behavior:'smooth'}); setTimeout(function(){ rail.style.scrollSnapType=''; },600); },650);
-      },700);
-    },{threshold:.6});
-    pk.observe(rail);
-  }
-})();
-</script>
+</main>
+<noscript><style>.build,.move,.where,.wrist,.play,.hint{display:none!important}#sea{display:none}body{background:#8ccbe6}</style></noscript>
+<script src="src/sky.js"></script>
+<script src="src/places.js"></script>
+<script src="src/dial.js"></script>
+<script src="src/scene.js"></script>
+<script src="src/page.js"></script>
 </body>
 </html>
