@@ -19,7 +19,10 @@ for (const [p, by] of M.chatter) assert(M.places[p] && M.people[by]);
 for (const lines of Object.values(M.talk)) for (const l of lines) if (l.fact) assert(M.may[l.f], l.f + ' acts on a fact with no stated permission');
 assert.equal(M.day.all, 960); assert.equal(M.day.quiet, 953);
 assert.equal(Object.keys(M.talk).length, Object.keys(M.places).length);
-same(M.groups.flatMap(g => g[1]), Object.keys(M.places), 'the app lists every conversation once');
+same(Object.values(M.nodes).flatMap(n => [...(n.kids || []), ...(M.places[n.main] ? [n.main] : [])]), Object.keys(M.places), 'every place belongs to exactly one part of the org');
+for (const n of Object.values(M.nodes)) assert(n.nodes ? n.nodes.every(k => M.nodes[k]) : M.places[n.main] || M.mains[n.main]);
+for (const p in M.places) assert(M.projects[p], p);
+for (const id in M.smoke) for (const h of M.smoke[id].hits) { assert(M.places[h.p] && M.people[h.by] && h.x.length === 2); if (M.decisions[id]) assert(M.decisions[id].at !== h.p, 'smoke lands somewhere other than the fire'); }
 for (const [p, lines] of Object.entries(M.routine)) { assert(M.places[p]); for (const l of lines) assert(M.people[l[0]]?.job, 'only agents post routine updates'); }
 for (const [p] of M.digest) assert(M.places[p]);
 for (const a of M.answers) { assert(M.springs[a.fact] && M.may[a.by]); assert.match(a.x, /\[.+\]/); }

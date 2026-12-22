@@ -44,7 +44,9 @@
     halcyon:  { at: [36, -68], n: 'Halcyon migration', ch: '#cust-halcyon', homes: 3 },
     pricing:  { at: [-72, 36], n: 'Pricing v3', ch: '#launch-ops', homes: 3 },
     bramble:  { at: [18, 50], n: 'Bramble renewal', ch: '#cust-bramble', homes: 3 },
-    design:   { at: [-90, -14], n: 'design-review', ch: '#design-review', homes: 2 }
+    design:   { at: [-90, -14], n: 'design-review', ch: '#design-review', homes: 2 },
+    secure:   { at: [12, -76], n: 'Halcyon security review', ch: '#cust-halcyon', homes: 2 },
+    expand:   { at: [38, 66], n: 'Bramble seats', ch: '#cust-bramble', homes: 2 }
   };
 
   // Water. `via` bends a stream; `arm` marks the two courses of the pricing decision.
@@ -60,7 +62,8 @@
     { id: 'price-pricing', a: 'price', b: 'pricing', via: [[-96, 26], [-84, 26]] },
     { id: 'arm-24', a: 'pricing', b: 'bramble', via: [[-52, 34], [-30, 34], [-8, 44]], arm: 'a' },
     { id: 'arm-29', a: 'pricing', b: 'bramble', via: [[-58, 54], [-34, 62], [-8, 60]], arm: 'b' },
-    { id: 'pii-halcyon', a: 'pii', b: 'halcyon', via: [[20, -86], [32, -80]] },
+    { id: 'pii-secure', a: 'pii', b: 'secure', via: [[13, -90], [11, -84]] },
+    { id: 'pii-halcyon', a: 'pii', b: 'halcyon', via: [[22, -88], [32, -80]] },
     { id: 'qbr-sea', a: 'qbr', b: 'sea', via: [[46, -32], [62, -34]] },
     { id: 'tickets-sea', a: 'tickets', b: 'sea', via: [[50, 0], [68, 0]] },
     { id: 'halcyon-sea', a: 'halcyon', b: 'sea', via: [[48, -66], [66, -66]] },
@@ -118,11 +121,70 @@
     design: [
       m('quill', '1:58', 'Three hero options are up. Ren’s pick is B.'),
       m('ren', '2:02', 'B, but warmer.')
+    ],
+    secure: [
+      m('sable', '2:10', 'Their questionnaire has 26 questions. I’ve answered 22 from facts on file.'),
+      m('sable', '2:49', 'Question 14 asks how long we keep customer emails. I can say [24 hours], once the migration stops breaking that rule.', 'pii')
+    ],
+    expand: [
+      m('relay', '2:27', 'The order for 60 seats is ready. It goes in when the renewal is signed.')
     ]
   };
 
-  // The app's list of conversations. The order is fixed, so everything stays where you left it.
-  const groups = [['Launch', ['launch', 'website', 'pricing', 'design']], ['Customers', ['qbr', 'tickets', 'onboard', 'halcyon', 'bramble']], ['Agents', ['forge', 'fleet']]];
+  /* How the org is laid out. A node has one main channel and the projects under it; Customers holds a node per customer.
+     `main` is a place in the valley, or the node's own id when the channel has no place of its own. */
+  const org = ['customers', 'product', 'platform'];
+  const nodes = {
+    customers: { n: 'Customers', nodes: ['northwind', 'halcyonco', 'brambleco'] },
+    northwind: { n: 'Northwind', up: 'customers', main: 'northwind', kids: ['qbr', 'onboard', 'tickets'], about: ['248 seats', 'renews in Q1', 'Priya looks after them'], next: 'QBR on Thursday, Oct 8' },
+    halcyonco: { n: 'Halcyon', up: 'customers', main: 'halcyonco', kids: ['halcyon', 'secure'], about: ['90 seats', 'moving off their old system', 'Marcus looks after them'], next: 'Cutover on Oct 15' },
+    brambleco: { n: 'Bramble', up: 'customers', main: 'brambleco', kids: ['bramble', 'expand'], about: ['140 seats', 'wants 60 more', 'you look after them'], next: 'Contract ends Oct 31' },
+    product: { n: 'Product launch', main: 'launch', kids: ['website', 'pricing', 'design'], about: ['launching {launch}', 'Ren runs it'] },
+    platform: { n: 'Platform', main: 'fleet', kids: ['forge'], about: ['ten agents', 'Ren runs it'] }
+  };
+
+  // Each project in a few words. `after` replaces `state` once the named decision is made.
+  const projects = {
+    qbr: { n: 'QBR', state: 'Deck drafted, 11 slides', due: 'Thursday, Oct 8' },
+    onboard: { n: 'SAML sign-in', state: 'Waiting on their IT lead', due: 'Oct 12' },
+    tickets: { n: 'Support', state: 'All three tickets answered', due: '' },
+    halcyon: { n: 'Data migration', state: 'Stopped at the contacts table', after: ['ttl', 'Copying contacts'], due: 'Cutover Oct 15' },
+    secure: { n: 'Security review', state: '22 of 26 questions answered', due: 'Auditor starts Oct 12' },
+    bramble: { n: 'Renewal', state: 'Drafted, not signed', after: ['sign', 'Signed and sent'], due: 'Oct 31' },
+    expand: { n: '60 more seats', state: 'Can’t start until the renewal is signed', after: ['sign', 'Ready to order'], due: '' },
+    website: { n: 'Website relaunch', state: 'Copy needs approval', after: ['copy', 'Copy approved'], due: '{launch}' },
+    pricing: { n: 'Pricing v3', state: 'Two prices worked out', after: ['price', 'Team tier set at {tier}'], due: '' },
+    design: { n: 'Design review', state: 'Option B picked, making it warmer', due: '' },
+    forge: { n: 'The build', state: '62% built, no errors', due: '' },
+    launch: { n: 'launch-ops', state: '', due: '' }, fleet: { n: 'agent-fleet', state: '', due: '' }
+  };
+
+  // Main channels that aren't places of their own.
+  const mains = {
+    northwind: [['priya', '1:50', 'The QBR is Thursday. Dana from their IT team will be in the room.'], ['relay', '2:05', 'Three things are moving for them: the review, SAML, and support. I’m keeping one page on all of it.'], ['marcus', '2:41', 'Dana asked if the new pricing touches them. I said we’d know by the review.']],
+    halcyonco: [['marcus', '2:02', 'Cutover is booked for Oct 15. They close their books the next day, so it can’t slip.'], ['sable', '2:48', 'Their auditor starts on Oct 12 and will ask how long we keep customer emails.']],
+    brambleco: [['relay', '2:03', 'They said yes to three years on Monday.'], ['priya', '2:26', 'They want 60 more seats the day it’s signed.']]
+  };
+
+  /* Smoke: what each open decision would change somewhere else. `cols` are the ways it can go, and each effect is
+     one way. `told` marks an effect the decision already announces itself. */
+  const smoke = {
+    copy: { cols: ['Oct 14', 'Oct 21'], hits: [
+      { p: 'qbr', by: 'relay', x: ['Slide 9 stays as it is', 'Slide 9 changes before Thursday'], told: 1 },
+      { p: 'halcyon', by: 'atlas', x: ['Cutover lands in launch week', 'Cutover is done a week before launch'] },
+      { p: 'expand', by: 'relay', x: ['New seats open on Oct 14', '60 new seats wait another week'] },
+      { p: 'forge', by: 'forge', x: ['The edge cache has to start today', 'The edge cache fits easily'], told: 0 }] },
+    ttl: { cols: ['If you allow it', 'If it waits'], hits: [
+      { p: 'secure', by: 'sable', x: ['Their auditor sees a 24-hour limit', 'Their auditor finds emails with no expiry'] },
+      { p: 'onboard', by: 'atlas', x: ['Atlas is free to set up SAML', 'Atlas can’t start their SAML setup'] }] },
+    sign: { cols: ['If you sign', 'If it waits'], hits: [
+      { p: 'expand', by: 'relay', x: ['60 more seats can be ordered', 'Seats stay on hold'] },
+      { p: 'pricing', by: 'ledger', x: ['Bramble’s margin rides on the price: 71%, or 64% at $24', 'You can settle the price first'] }] },
+    price: { cols: ['$24', '$29'], hits: [
+      { p: 'bramble', by: 'ledger', x: ['Margin falls to 64%, under our floor', 'Margin stays at 71%'] },
+      { p: 'qbr', by: 'relay', x: ['New slide: they pay 17% less', 'Nothing changes for them'] },
+      { p: 'website', by: 'quill', x: ['The pricing page changes to $24', 'The pricing page stays as it is'] }] }
+  };
 
   // Routine updates. The app folds these into one line, because nobody has to read them.
   const routine = {
@@ -155,7 +217,7 @@
       yes: 'Approve for Oct 14', no: 'Approve for Oct 21', undo: true, did: 'Approved the hero copy for Oct 14', didNo: 'Approved the hero copy and moved the launch to Oct 21' },
     ttl: { at: 'halcyon', by: 'sable', ask: 'Let contact emails wait here for 24 hours?', why: 'It costs nothing and fits the privacy rule. Without it the copy loses an hour.',
       yes: 'Allow it once', always: 'Always allow this', undo: true, did: 'Allowed a 24-hour limit on the contacts copy' },
-    sign: { at: 'bramble', by: 'relay', ask: 'Sign the Bramble renewal?', why: 'Three years, 12% uplift, 71% margin. Once it leaves, it’s binding.',
+    sign: { at: 'bramble', by: 'relay', ask: 'Sign the Bramble renewal?', why: 'Three years at a 12% uplift. Once it leaves, it’s binding.',
       yes: 'Sign it', undo: false, did: 'Signed the Bramble renewal' },
     margin: { at: 'bramble', by: 'ledger', ask: 'Accept a 64% margin on Bramble?', why: 'The $24 tier pulls it under the 65% floor. You saw this one coming before you chose.',
       yes: 'Accept it', undo: true, did: 'Accepted a 64% margin on Bramble' }
@@ -198,6 +260,6 @@
     return { places: [...seen.keys()], streams: via };
   }
 
-  const M = { people, may, chatter, groups, routine, digest, answers, springs, places, streams, talk, decisions, recall, futures, day, downstream };
+  const M = { people, may, chatter, org, nodes, projects, mains, smoke, routine, digest, answers, springs, places, streams, talk, decisions, recall, futures, day, downstream };
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else root.Overlook = M;
 })(typeof window === 'undefined' ? globalThis : window);

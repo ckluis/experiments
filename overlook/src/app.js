@@ -8,14 +8,15 @@
   const v3 = a => new THREE.Vector3(...a);
 
   /* ---------- what's true right now ---------- */
-  const S = { open: { copy: 1, ttl: 1, sign: 1 }, retry: 3, recall: 'idle', left: new Set(), future: null, try: null, keeper: false, ttlN: 1, passed: 0, launch: 'Oct 14',
+  const S = { open: { copy: 1, ttl: 1, sign: 1 }, retry: 3, recall: 'idle', left: new Set(), future: null, try: null, price: true, keeper: false, ttlN: 1, passed: 0, launch: 'Oct 14',
     unread: { launch: 3, website: 2, forge: 1, fleet: 4, qbr: 2, tickets: 3, onboard: 2, halcyon: 1, pricing: 1, design: 1 }, said: { launch: 1, qbr: 1, onboard: 1 }, log: [], place: null, walk: null, map: false, stop: 'hero', clock: 172 };
   const talk = JSON.parse(JSON.stringify(M.talk));
+  for (const k in M.mains) talk[k] = M.mains[k].map(([f, t, x]) => ({ f, t, x }));
   for (const k in M.routine) talk[k].unshift(...M.routine[k].map(([f, t, x]) => ({ f, t, x, r: 1 })));
   const time = () => { S.clock += 1; return Math.floor(S.clock / 60) + ':' + String(S.clock % 60).padStart(2, '0'); };
   const note = x => { S.log.unshift([time(), x]); if (!$('#log').hidden) drawLog(); };
   S.log = [['2:47', 'Marcus confirmed: Stripe retries failed payments for 3 days'], ['2:38', 'Forge’s notes say Oct 21. The launch plan says Oct 14.'], ['Tue', 'Forge filed: Stripe retries failed payments for 3 days']];
-  const fill = (x, place) => { const n = place && S.left.has(place) ? 3 : S.retry; return x.replace('{retry}', ({ 3: 'three', 5: 'five' })[n]).replace('{hours}', n * 24).replace('{plan}', M.springs.plan.says).replace('{tier}', S.future ? '$' + M.futures[S.future].price : 'not decided yet'); };
+  const fill = (x, place) => { const n = place && S.left.has(place) ? 3 : S.retry; return x.replace('{retry}', ({ 3: 'three', 5: 'five' })[n]).replace('{hours}', n * 24).replace('{launch}', S.launch).replace('{plan}', M.springs.plan.says).replace('{tier}', S.future ? '$' + M.futures[S.future].price : 'not decided yet'); };
   const says = k => fill(M.springs[k].says);
   const plain = x => x.replace(/[[\]]/g, '');
   let desk = null;
@@ -125,7 +126,7 @@
   /** An agent answers from a fact on file, or says it doesn't have one. */
   function reply(k, x) {
     const ans = M.answers.find(a => a.on.test(x)); const by = ans ? ans.by : (talk[k].find(m => M.people[m.f].job) || { f: 'scout' }).f;
-    setTimeout(() => post(k, by, ans ? ans.x + (M.springs[ans.fact].sure ? '' : ' Nobody has confirmed that one yet.') : 'I don’t have a confirmed fact for that, so I won’t guess. I’ve asked Priya, and her answer will show up here.', true, ans ? { fact: ans.fact } : {}), still ? 200 : 1300);
+    setTimeout(() => post(k, by, ans ? ans.x + (M.springs[ans.fact].sure || ans.fact === 'price' ? '' : ' Nobody has confirmed that one yet.') : 'I don’t have a confirmed fact for that, so I won’t guess. I’ve asked Priya, and her answer will show up here.', true, ans ? { fact: ans.fact } : {}), still ? 200 : 1300);
   }
   function redraw() { light(); once(); if (S.place) drawPlace(); }
   let fireI = 0;
@@ -148,9 +149,10 @@
   };
   let mx = 0, my = 0;
   function aim(first) {
-    const s = STOPS[S.stop], W = V.want, T = V.state, tall = innerWidth / innerHeight < 1, near = S.place || S.walk, D = S.stop === 'app' && desk && !near && !S.map ? desk.view() : null, onMap = !near && (S.map || s.map); let p, t, fov = 34;
+    const s = STOPS[S.stop], W = V.want, T = V.state, tall = innerWidth / innerHeight < 1, near = S.place || S.walk, D = S.stop === 'app' && desk && !near && !S.map ? desk.view() : null, onMap = !near && (S.map || s.map); let p, t, fov = 34, wide = 0;
     if (S.walk) { const w = S.walk, P = w.pts, i = Math.min(P.length - 1, Math.floor(w.u * (P.length - 1))), a = P[i]; p = [a.x + 6 + 6 * w.u, a.y + 21 + 4 * w.u, a.z + 36]; t = [a.x, a.y + 2, a.z]; }
     else if (S.place) { const a = V.town[S.place], q = M.places[S.place].at; p = [q[0] - 9, a.y + 17, q[1] + 34]; t = [q[0], a.y + 2.5, q[1]]; }
+    else if (D && (D.group || D.fire && D.smoke.length)) { const g = (D.group || [D.fire, ...D.smoke]).map(k => M.places[k].at), x = g.reduce((s, a) => s + a[0], 0) / g.length, z = g.reduce((s, a) => s + a[1], 0) / g.length, r = Math.max(20, ...g.map(a => Math.hypot(a[0] - x, a[1] - z))); p = [x - 8, 20 + r * (r > 45 ? 1.05 : 1.3), z + 30 + r * 1.9]; t = [x, 4, z - r * .32]; wide = Math.min(62, 44 + r * .3); }
     else if (D && D.at) { const a = V.town[D.at], q = M.places[D.at].at; p = [q[0] - 10, a.y + 20, q[1] + 46]; t = [q[0], a.y + 4, q[1]]; }
     else if (D && D.flood) [p, t] = STOPS.downhill.c;
     else [p, t] = (S.map ? STOPS.map : s).c;
@@ -158,7 +160,7 @@
     if (tall) fov = near ? 46 : onMap ? 60 : s.fires || S.stop === 'once' ? 56 : 64;
     W.p.set(...p); W.t.set(...t); W.fov = fov;
     const card = S.stop !== 'hero' && S.stop !== 'app' && !S.map; W.ox = tall || small() ? 0 : near ? -.16 : S.map ? 0 : card ? .16 : 0; W.oy = tall || small() ? (near ? -.27 : card ? -.22 : S.stop === 'hero' && !S.map ? .1 : 0) : 0;
-    if (D) { W.oy = D.mid - .5; W.fov = tall ? (D.at ? 50 : 62) : D.at ? 40 : D.flood ? 50 : 54; }
+    if (D) { W.oy = D.mid - .5; W.fov = tall ? (D.at ? 50 : 66) : wide ? wide : D.at ? 40 : D.flood ? 50 : 54; }
     if (!onMap && !near) { W.p.x += mx * 3; W.p.y -= my * 1.5; }
     T.mood = near && S.stop === 'map' ? 'dawn' : D && D.clear ? 'golden' : s.mood; T.chat = near || S.map ? 0 : s.chat || 0; T.day = near || S.map ? 0 : s.day || 0; T.map = onMap ? 1 : 0;
     T.ghost = S.stop === 'fork' && !S.future ? S.try : null; if (!S.future) T.wet = { a: T.ghost === 'b' ? 0 : 1, b: T.ghost === 'a' ? 0 : 1 };
@@ -166,7 +168,8 @@
   }
 
   /* ---------- signs ---------- */
-  const signs = {}; const host = $('#signs');
+  const signs = {}; const host = $('#signs'); let trailD = '';
+  host.innerHTML = '<svg class="trails" aria-hidden="true"><path/></svg>'; const trailEl = host.querySelector('path');
   for (const k in M.places) { const b = document.createElement('button'); b.type = 'button'; b.className = 'sign'; b.innerHTML = '<span></span>'; b.onclick = () => openPlace(k); host.append(b); signs[k] = { el: b, sp: b.firstChild, w: {} }; }
   for (const k in M.springs) { const b = document.createElement('div'); b.className = 'sign fact'; b.innerHTML = '<span></span>'; host.append(b); signs[k] = { el: b, sp: b.firstChild, w: {} }; }
   function drawSigns() {
@@ -174,7 +177,7 @@
     for (const k in signs) {
       const o = signs[k], sp = M.springs[k]; let show = (all && (!sp || S.map)) || (!near && ((s.at || []).includes(k) || (s.facts || []).includes(k))), cls = '', sub = '';
       if (!near && s.fires && f.has(k) && !sp) show = true; if (S.walk && S.walk.step && k === S.walk.m.fact) show = true; if (S.walk && !S.walk.step && k === S.walk.k) show = true;
-      if (D) { if (D.at) show = k === D.at; else if (D.flood) show = STOPS.downhill.at.includes(k) || k === 'stripe'; }
+      if (D) { if (D.group) { show = D.group.includes(k) && (!D.over || f.has(k)); if (show && D.smoke.includes(k) && !f.has(k)) cls = 'smoke'; } else if (D.at) show = k === D.at; else if (D.flood) show = STOPS.downhill.at.includes(k) || k === 'stripe'; else if (!sp) { show = k === D.fire || D.smoke.includes(k); if (k !== D.fire) cls = show ? 'smoke' : ''; } }
       if (!all && !near && s.chat) show = false;
       if (!sp && f.has(k) && !(s.chat || s.day)) cls = 'hot';
       if (S.stop === 'fork' && !near && !S.map) { if (marks) { sub = marks[k] || ''; if (!sub && k !== 'pricing') show = false; if (k === 'bramble' && (S.future || S.try) === 'a') cls = 'hot'; else if (sub && sub !== 'No change') cls = cls || 'good'; } else show = k === 'pricing' || k === 'bramble'; }
@@ -182,7 +185,7 @@
         const hit = S.recall !== 'idle' && V.reached(reach.places.length ? stepAt[k] : 0); cls = ''; sub = '';
         if (S.recall === 'done') { cls = S.left.has(k) ? 'bad' : 'good'; sub = S.left.has(k) ? 'Still on the old fact' : fixes[k].sent ? 'Correction sent' : fixes[k].now; } else if (hit) { cls = 'bad'; sub = fixes[k].what + ': ' + (fixes[k].sent ? 'already sent' : fixes[k].was); }
       }
-      const n = S.unread[k], txt = sp ? (S.recall !== 'idle' && k === 'stripe' && S.recall !== 'done' ? 'Stripe retries failed payments for 5 days' : says(k)) : `${M.places[k].n}${n && !cls && !sub && !D ? `<em>${n} new</em>` : ''}${sub ? `<i>${sub}</i>` : ''}`;
+      const n = S.unread[k], txt = sp ? (S.recall !== 'idle' && k === 'stripe' && S.recall !== 'done' ? 'Stripe retries failed payments for 5 days' : says(k)) : `${D ? desk.label(k) : M.places[k].n}${n && !cls && !sub && !D ? `<em>${n} new</em>` : ''}${sub ? `<i>${sub}</i>` : ''}`;
       if (o.txt !== txt) { o.sp.innerHTML = txt; o.txt = txt; } const c = 'sign' + (sp ? ' fact' : '') + (cls ? ' ' + cls : ''); o.show = show; if (o.c !== c) { o.c = c; o.el.className = c; o.vis = false; }
       if (!sp) o.el.tabIndex = show ? 0 : -1;
     }
@@ -204,6 +207,10 @@
       put.push([l, p.y - post - m[1], m[0], m[1]]); o.post = o.post == null || !o.vis ? post : o.post + (post - o.post) * .2;
       o.sp.style.marginLeft = dx.toFixed(1) + 'px'; o.el.style.setProperty('--post', o.post.toFixed(1) + 'px'); o.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
     }
+    // Smoke: a trail from the fire you're looking at to each place it would change.
+    const D = S.stop === 'app' && desk && !S.map ? desk.view() : null; let d = '';
+    if (D && D.fire && !D.group && !D.at && !D.flood) { const a = V.project(V.town[D.fire].fire); for (const k of D.smoke) { const b = V.project(V.top(k)); b.y += 10; if (a.z < 1 && b.z < 1) d += `M${a.x.toFixed(1)} ${(a.y - 14).toFixed(1)}Q${((a.x + b.x) / 2).toFixed(1)} ${(Math.min(a.y, b.y) - 34).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`; } }
+    if (d !== trailD) trailEl.setAttribute('d', trailD = d);
     for (const k in signs) { const o = signs[k]; if (o.now !== o.vis) { o.vis = o.now; o.el.classList.toggle('show', o.now); } }
   }
 
@@ -252,7 +259,7 @@
     const keep = JSON.stringify({ open: S.open, future: S.future, keeper: S.keeper, ttlN: S.ttlN, passed: S.passed, launch: S.launch, unread: S.unread, log: S.log }), said = JSON.stringify(talk), plan = M.springs.plan.says;
     return () => { Object.assign(S, JSON.parse(keep)); Object.assign(talk, JSON.parse(said)); M.springs.plan.says = plan; S.try = null; V.keeper('halcyon', S.keeper ? 1 : 0); for (const k in S.open) if (S.open[k] && !boats[M.decisions[k].at]) dock(M.decisions[k].at); fork(); redraw(); aim(); };
   }
-  desk = window.Desk($('#desk'), { M, S, talk, name, esc, fill, says, plain, fires, askText, decide, choose, flood, fixes, reach, words, reply, post, light, snapshot, still, small, aim: () => { aim(); drawSigns(); } });
+  desk = window.Desk($('#desk'), { M, S, talk, name, esc, fill, says, plain, fires, askText, decide, choose, flood, fix, fixes, reach, words, reply, post, light, snapshot, still, small, aim: () => { aim(); drawSigns(); } });
 
   /* ---------- go ---------- */
   const hp = v3(HERO[0]), ht = v3(HERO[1]), dir = ht.clone().sub(hp).setY(0).normalize(); V.ledgeAt(hp.clone().addScaledVector(dir, 21).setY(38.2), ht.clone().setY(38.2));
