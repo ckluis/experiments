@@ -9,204 +9,134 @@
 <meta property="og:site_name" content="ckluis / experiments">
 <meta property="og:url" content="https://ckluis.github.io/experiments/nonprofitEventPlanner.html">
 <meta property="og:title" content="nonprofitEventPlanner — one place to get everyone on the bus">
-<meta property="og:description" content="One place for a volunteer to run a whole youth trip — rooming, chaperones, money tracked (not chased), and parents onboarded by magic link.">
+<meta property="og:description" content="Six kids are still on the kerb. Collect the money, get the slips signed, find everyone a bed, and the bus can leave. A planner for volunteers who never asked to be project managers.">
 <meta property="og:image" content="https://ckluis.github.io/experiments/previews/social-nonprofitEventPlanner.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="nonprofitEventPlanner — Local, 05 — Tools &amp; products. One place for a volunteer to run a whole youth trip — rooming, chaperones, money">
+<meta property="og:image:alt" content="A yellow bus under a pale blue sky with six children still waiting beside it. Title: Everyone gets on the bus.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@ckluis">
 <meta name="twitter:creator" content="@ckluis">
 <meta name="twitter:title" content="nonprofitEventPlanner — one place to get everyone on the bus">
-<meta name="twitter:description" content="One place for a volunteer to run a whole youth trip — rooming, chaperones, money tracked (not chased), and parents onboarded by magic link.">
+<meta name="twitter:description" content="Six kids are still on the kerb. Collect the money, get the slips signed, find everyone a bed, and the bus can leave. A planner for volunteers who never asked to be project managers.">
 <meta name="twitter:image" content="https://ckluis.github.io/experiments/previews/social-nonprofitEventPlanner.png">
-<meta name="description" content="A planning tool that lets a non-technical volunteer run a multi-day youth trip from their phone — rooming, chaperones, money, and parents, in one place.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;450;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="description" content="Six kids are still on the kerb. Collect the money, get the slips signed, find everyone a bed, and the bus can leave. A planner for volunteers who never asked to be project managers.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-  :root{
-    --paper:#f8f3ea; --paper-deep:#f1eadd; --paper-band:#f4ede0; --card:#fbf7ee;
-    --ink:#1c1811; --muted:#6e6455; --faint:#a89c86;
-    --line:#d9cfbd; --line-soft:#e5dccb;
-    --accent:#3f7d55; --accent-ink:#2f6142;
-    --display:"Fraunces","Charter","Iowan Old Style",Georgia,serif;
-    --body:"Inter","Helvetica Neue",system-ui,-apple-system,sans-serif;
-    --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
-  body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-  a{color:inherit}
-  ::selection{background:rgba(63,125,85,.18)}
-  .wrap{max-width:940px;margin:0 auto;padding:0 clamp(22px,5vw,48px)}
-
-  nav{position:sticky;top:0;z-index:50;background:rgba(248,243,234,.82);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line-soft)}
-  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;max-width:940px}
-  .brand{font-family:var(--display);font-weight:600;font-size:19px}
-  .brand b{color:var(--accent-ink)}
-  .tag{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:4px 11px}
-
-  header.hero{padding:clamp(56px,11vw,120px) 0 clamp(36px,6vw,64px)}
-  .eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:26px}
-  .eyebrow::before{content:"";display:inline-block;width:26px;height:1.5px;background:var(--accent);vertical-align:middle;margin-right:12px;margin-bottom:4px}
-  h1{font-family:var(--display);font-weight:600;font-size:clamp(40px,7.5vw,80px);line-height:.98;letter-spacing:-.02em;max-width:15ch}
-  h1 em{font-style:italic;color:var(--accent-ink)}
-  .lede{margin-top:clamp(24px,4vw,38px);max-width:60ch;font-size:clamp(18px,2vw,21px);line-height:1.55;color:#3a342a}
-  .lede b{font-weight:600;color:var(--ink)}
-  .quote{margin-top:26px;font-family:var(--display);font-style:italic;font-size:clamp(18px,2.4vw,24px);color:var(--muted);padding-left:18px;border-left:2px solid var(--accent)}
-
-  section.band{padding:clamp(44px,7vw,80px) 0;border-top:1px solid var(--line-soft)}
-  section.band.alt{background:var(--paper-band)}
-  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:14px}
-  h2{font-family:var(--display);font-weight:600;font-size:clamp(27px,4.4vw,42px);line-height:1.05;letter-spacing:-.015em;max-width:20ch}
-  h2 + .sub{margin-top:14px;max-width:58ch;color:var(--muted);font-size:17px}
-
-  .cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:34px}
-  .pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
-  .pcard h3{font-family:var(--display);font-weight:600;font-size:20px;margin-bottom:3px}
-  .pcard .role{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:12px}
-  .pcard p{font-size:14.5px;color:var(--muted);line-height:1.55}
-  .pcard .said{margin-top:12px;font-family:var(--display);font-style:italic;font-size:15px;color:var(--ink)}
-
-  .features{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:34px}
-  .feat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
-  .feat .num{font-family:var(--display);font-style:italic;font-size:26px;color:var(--accent);line-height:1}
-  .feat h3{font-family:var(--display);font-weight:600;font-size:19px;margin:10px 0 6px}
-  .feat p{font-size:14.5px;color:var(--muted);line-height:1.55}
-
-  .stack{margin-top:32px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-  .stack .row{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:16px;padding:13px 20px;border-bottom:1px solid var(--line-soft);font-size:15px}
-  .stack .row:last-child{border-bottom:0}
-  .stack .row:nth-child(odd){background:var(--card)}
-  .stack .k{font-family:var(--mono);font-size:12.5px;color:var(--accent-ink);align-self:center}
-  .stack .v{color:#3a342a}
-  .stack .v b{color:var(--ink);font-weight:600}
-
-  .goals{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:30px}
-  .goal{border-left:2px solid var(--accent);padding:4px 0 4px 18px}
-  .goal h3{font-family:var(--display);font-weight:600;font-size:20px;margin-bottom:6px}
-  .goal p{font-size:15px;color:var(--muted);line-height:1.55}
-
-  .statusnote{margin-top:32px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;font-size:15.5px;color:#3a342a}
-  .statusnote b{color:var(--ink)}
-  .statusnote .pill{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9a5a3c;border:1px solid #9a5a3c;border-radius:100px;padding:3px 10px;margin-bottom:12px}
-
-  footer{border-top:1px solid var(--line);padding:44px 0 90px;color:var(--faint);font-family:var(--mono);font-size:12px}
-
-  .xa-back{position:fixed;left:18px;bottom:18px;z-index:99999;display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.02em;color:#1c1811;background:#fbf7ee;border:1px solid #d9cfbd;border-radius:100px;padding:8px 15px;text-decoration:none;box-shadow:0 6px 20px -8px rgba(28,24,17,.4);transition:transform .18s ease,box-shadow .18s ease}
-  .xa-back:hover{transform:translateY(-2px);box-shadow:0 10px 26px -8px rgba(28,24,17,.55)}
-  .xa-back .xa-arrow{transition:transform .18s ease}
-  .xa-back:hover .xa-arrow{transform:translateX(-2px)}
-  @media (prefers-reduced-motion: reduce){.xa-back,.xa-back .xa-arrow{transition:none}}
+:root{--sky:#b5e2ff;--grass:#1f7a45;--dark:#0d2b1b;--bus:#ffc01f;--pale:#e9f6ec;--red:#d23a1c;--pad:max(18px,3.4vw)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sky);color:var(--dark);font:400 18.5px/1.46 Gabarito,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--dark);outline-offset:2px}
+.top{display:flex;justify-content:space-between;gap:16px;padding:6px var(--pad);font-weight:500}.top a{text-decoration:none;padding:9px 0}.top a:hover{text-decoration:underline}
+h1,h2{font-weight:900;letter-spacing:-.035em;line-height:.96;text-wrap:balance}
+.open{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:10px 4vw;align-items:end;padding:0 var(--pad)}h1{font-size:clamp(46px,6.8vw,124px)}.open p{max-width:31em}
+#road{display:block;width:100%;height:clamp(200px,32vh,320px);overflow:hidden;margin-top:4px}
+#road text{font:700 16px Gabarito,Arial,sans-serif}.kid{cursor:pointer}.kid:hover .sign,.kid.sel .sign{fill:#fff}
+/* tonight */
+.night{background:var(--grass);padding:22px var(--pad) 40px;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1.2fr) minmax(0,.86fr);gap:22px;align-items:stretch;min-height:380px}
+.night h2{font-size:26px;letter-spacing:-.02em;line-height:1.1;margin-bottom:12px}
+.todo{color:#fff}.todo ul{list-style:none}.todo button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 11px;width:100%;text-align:left;padding:11px 12px;border-radius:12px;line-height:1.25}.todo button:hover{background:#17653a}.todo [aria-pressed=true]{background:var(--dark)!important}.todo i{width:24px;height:24px;border:3px solid #fff;border-radius:50%;grid-row:span 2}.todo .ok i{background:var(--bus);border-color:var(--bus)}.todo b{font-weight:700;font-size:19px}.todo span{font-size:16.5px}.todo .ok b{text-decoration:line-through;text-decoration-thickness:2px}
+.desk{background:#fff;border-radius:18px;padding:20px 22px;min-width:0}.desk p{max-width:34em}.desk p+*{margin-top:12px}
+.act{background:var(--dark);color:#fff;font-weight:700;border-radius:99px;padding:9px 20px;min-height:46px}.act:hover{background:var(--grass)}.act.b{background:none;color:var(--dark);box-shadow:inset 0 0 0 2.5px var(--dark)}.act.b:hover{background:var(--dark);color:#fff}.row{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.phone{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.sms{background:var(--grass);color:#fff;border-radius:18px 18px 18px 5px;padding:11px 16px;line-height:1.35;max-width:26em}.sms u{text-underline-offset:3px}.page{background:var(--pale);border-radius:14px;padding:15px 18px}.page h3{font-weight:900;font-size:25px;letter-spacing:-.02em;line-height:1.1;margin-bottom:4px}
+.beds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.beds button{background:var(--pale);border-radius:13px;padding:11px 13px;text-align:left;display:flex;flex-direction:column;gap:1px;line-height:1.3;min-height:150px}.beds button:hover{background:#cfead7}.beds b{font-weight:900;font-size:20px}.beds span{font-size:16.5px}.beds .free{color:var(--grass);font-weight:700}
+.who{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.who button{border-radius:99px;padding:6px 16px;min-height:42px;font-weight:700;box-shadow:inset 0 0 0 2.5px var(--dark)}.who [aria-pressed=true]{background:var(--dark);color:#fff}
+#why{color:var(--red);font-weight:700;margin-top:10px;min-height:1.4em}
+.book{color:#fff}.book dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px}.book dt,.book dd{border-bottom:1.5px solid #5aa878;padding:7px 0;font-variant-numeric:tabular-nums;line-height:1.3}.book dd{font-weight:700;text-align:right}.book .new{color:var(--bus)}.book .sum{border:0;font-weight:900;font-size:24px;letter-spacing:-.02em}
+html:not(.js) .night,html:not(.js) #road{display:none}
+/* reading */
+.for{background:#fff;padding:clamp(60px,9vh,110px) var(--pad)}.for h2,.how h2,.cost h2{font-size:clamp(38px,5vw,92px)}.for dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 3.4vw;margin-top:34px}.for dt{font-weight:900;font-size:clamp(25px,2.2vw,36px);letter-spacing:-.025em;line-height:1.08;margin-bottom:8px}.for dd{max-width:28em}
+.how{background:var(--bus);padding:clamp(60px,9vh,110px) var(--pad);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}.how h2{grid-column:1/8}.how div{grid-column:8/13;display:grid;gap:14px;align-content:start}
+.cost{padding:clamp(60px,9vh,110px) var(--pad)}.cost dl{columns:2;column-gap:5vw;margin-top:32px}.cost dl div{break-inside:avoid;padding-bottom:22px}.cost dt{font-weight:900;font-size:23px;letter-spacing:-.02em;line-height:1.2}.cost dd{max-width:34em}
+.end{background:var(--dark);color:#fff;padding:22px var(--pad) 42px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+@media(max-width:1040px){.night{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.book{grid-column:1/-1}}
+@media(max-width:760px){body{font-size:17.5px}.open,.night,.for dl{grid-template-columns:minmax(0,1fr)}.how>*{grid-column:1/-1!important}.cost dl{columns:1}#road{height:150px;position:sticky;top:0;z-index:2;background:var(--sky);margin:0}.desk{padding:17px 16px;scroll-margin:165px 0 14px}.beds button{padding:10px}.beds span{font-size:15.5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
-<nav><div class="wrap">
-  <div class="brand"><b>nonprofit</b>EventPlanner</div>
-  <div class="tag">Private · Concept</div>
-</div></nav>
-
-<header class="hero"><div class="wrap">
-  <div class="eyebrow">A planning tool for volunteer-run youth events</div>
-  <h1>One place to get <em>everyone</em> on the bus.</h1>
-  <p class="lede">A three-day trip for fifteen families is a project-management job handed to someone who
-    never asked to be a project manager. <b>nonprofitEventPlanner</b> gives that volunteer one place —
-    on their phone, after dinner — to see what's late, collect money without chasing it, and put every
-    kid in a room without a single parent getting upset.</p>
-  <p class="quote">"I don't want to be a project manager. I just want everyone to get on the bus."</p>
-</div></header>
-
-<section class="band alt"><div class="wrap">
-  <div class="kicker">Who it's for</div>
-  <h2>Every feature has to help one of these three people.</h2>
-  <p class="sub">If it doesn't earn its place for a leader, a parent, or a treasurer, it gets cut.</p>
-  <div class="cards">
-    <div class="pcard">
-      <div class="role">Primary · Event leader</div>
-      <h3>Jessica</h3>
-      <p>Volunteer troop leader. Works full-time, not technical, planning her first multi-day event.
-        Wants to open the app after dinner and act on each open item in under a minute.</p>
-      <p class="said">"Three families haven't paid, one deposit is due Friday, rooming isn't set."</p>
-    </div>
-    <div class="pcard">
-      <div class="role">Parent · Payer</div>
-      <h3>Mark</h3>
-      <p>Gets a link in a text. Has never seen the app. Wants to know what he owes, pay it, confirm his
-        kid is set — and never make an account.</p>
-      <p class="said">"Just tell me what to pay and where."</p>
-    </div>
-    <div class="pcard">
-      <div class="role">Treasurer · Co-leader</div>
-      <h3>Linda</h3>
-      <p>Retired accountant, the troop's money person. Detail-oriented. Needs every dollar reconciled
-        and every deposit accounted for, without a spreadsheet that breaks.</p>
-      <p class="said">"Show me the money that's in, out, and still owed."</p>
-    </div>
-  </div>
+<nav class="top" aria-label="Site"><a href="index.html">← All experiments</a><a href="#about">About the planner</a></nav>
+<main>
+<header class="open"><h1>Everyone gets on the bus.</h1><p>Jessica volunteered to run one camping trip. It’s Tuesday evening, dinner’s done, and six kids can’t get on yet. Help her clear the list and they’ll hop aboard.</p></header>
+<div class="trip"><svg id="road" role="img" aria-label="A yellow bus with the children who are ready on board, and the others waiting beside it"></svg>
+<section class="night" aria-label="Jessica’s list for tonight"><div class="todo"><h2 id="left"></h2><ul id="list"></ul></div><div class="desk" id="desk" aria-live="polite"></div><div class="book"><h2>What Linda sees</h2><dl id="book"></dl></div></section></div>
+<section class="for" id="about"><h2>It has to help one of three people</h2><dl>
+  <div><dt>Jessica runs the trip</dt><dd>She has a full-time job and has never planned three days for a dozen kids. She wants to open the app, see what’s late, and deal with each thing in under a minute.</dd></div>
+  <div><dt>Mark is a parent</dt><dd>He gets a link in a text. He wants to know what he owes and whether his kid is set. He never makes an account and never learns the app’s name.</dd></div>
+  <div><dt>Linda looks after the money</dt><dd>She used to be an accountant. She wants every dollar in, out and still owed, without a spreadsheet that breaks when someone sorts it.</dd></div>
+</dl></section>
+<section class="how"><h2>Boring to run, on purpose</h2><div>
+  <p>It’s a working Rails app with one Postgres database. Hosting it costs a few dollars a month, and there’s nothing else to look after.</p>
+  <p>The app doesn’t take payments. It writes down who paid, how and when, whether that was a check, Venmo, Zelle or cash in an envelope.</p>
+  <p>It doesn’t send email either. It writes the message and opens it in your own mail app, so it comes from you and people answer you.</p>
+  <p>A volunteer with an AI helper should be able to add something in a weekend. Everything that would make that harder was left out.</p>
 </div></section>
-
-<section class="band"><div class="wrap">
-  <div class="kicker">What it does</div>
-  <h2>The whole trip, in four moving parts.</h2>
-  <div class="features">
-    <div class="feat"><div class="num">01</div><h3>Rooming &amp; chaperones</h3>
-      <p>Assign scouts to rooms and adults to chaperone duty with guardianship rules respected — so no
-        assignment ever puts the wrong two people together.</p></div>
-    <div class="feat"><div class="num">02</div><h3>Money without chasing</h3>
-      <p>Track what each family owes, what's been paid, and which deposits are due — check, Venmo, Zelle,
-        or cash. Recorded, not processed. Fundraising pots offset the balance.</p></div>
-    <div class="feat"><div class="num">03</div><h3>Parents by magic link</h3>
-      <p>One signed URL per guardian per event. Parents tap a text, see what they owe, pay or mark a
-        check sent, confirm the permission slip — no account, ever.</p></div>
-    <div class="feat"><div class="num">04</div><h3>Logistics &amp; vendors</h3>
-      <p>Buses, hotels, meals, and their deposits tracked as an org-level vendor catalog, with a schedule
-        and cost lines that roll up into the family balances.</p></div>
-  </div>
-</div></section>
-
-<section class="band alt"><div class="wrap">
-  <div class="kicker">Design north stars</div>
-  <h2>Built so a volunteer and an AI can keep it alive.</h2>
-  <div class="goals">
-    <div class="goal"><h3>AI-maintainable</h3>
-      <p>A future AI — or future you — can read one small slice and safely change it. Boring Rails
-        conventions over clever abstractions.</p></div>
-    <div class="goal"><h3>Weekend-shippable</h3>
-      <p>A solo volunteer plus an AI can add a feature in a weekend without yak-shaving on infrastructure.</p></div>
-    <div class="goal"><h3>Boring to operate</h3>
-      <p>No Redis, no deliverability plumbing, no payments processor to reconcile. Cheap to host, dull to run.</p></div>
-  </div>
-
-  <div class="kicker" style="margin-top:44px">How it's built</div>
-  <div class="stack">
-    <div class="row"><div class="k">Framework</div><div class="v"><b>Ruby on Rails 8</b> + Hotwire (Turbo + Stimulus) — server-rendered HTML, a sprinkle of JS for drag-and-drop</div></div>
-    <div class="row"><div class="k">Database</div><div class="v"><b>Postgres</b> — multi-tenant with an audit log, so SQLite doesn't cut it</div></div>
-    <div class="row"><div class="k">Jobs &amp; cache</div><div class="v"><b>Solid Queue</b> + <b>Solid Cache</b> — built into Rails 8, no Redis</div></div>
-    <div class="row"><div class="k">Payments</div><div class="v"><b>Track-only.</b> Amounts, methods, references recorded. No Stripe, no reconciliation surface</div></div>
-    <div class="row"><div class="k">Email</div><div class="v"><b>mailto: compose</b> — opens the leader's own mail client with a pre-drafted message. No SendGrid, no deliverability</div></div>
-    <div class="row"><div class="k">Parent auth</div><div class="v"><b>Magic-link tokens</b> — one signed URL per guardian per event; leaders use a password + session</div></div>
-    <div class="row"><div class="k">Deploy</div><div class="v"><b>Fly.io</b>, ~$4–8/month. Active Storage → S3-compatible (Tigris / R2). Sentry inert until a DSN is set</div></div>
-  </div>
-</div></section>
-
-<section class="band"><div class="wrap">
-  <div class="kicker">Status</div>
-  <h2>Real, working, and deliberately private.</h2>
-  <div class="statusnote">
-    <span class="pill">Local · not published</span>
-    <p>A working Rails 8 application with a full domain model — organizations, events, rooms, chaperone
-      assignments, guardianship, fundraising pots, a vendor catalog, an org-level contacts CRM, and a
-      family portal. It carries real ADRs, personas, and a data-retention policy. It stays private because
-      it holds a shape of data — <b>minors, guardianships, family contact details</b> — that has no business
-      on a public remote. The concept lives here; the code stays home.</p>
-  </div>
-</div></section>
-
-<footer><div class="wrap">nonprofitEventPlanner · a concept explainer · part of ckluis / experiments</div></footer>
-
-<a href="index.html" class="xa-back" aria-label="Back to all experiments"><span class="xa-arrow">←</span> Experiments</a>
+<section class="cost" id="honest"><h2>What it won’t do</h2><dl>
+  <div><dt>You can’t download it</dt><dd>The app is real, but the code stays private. It was built around children, guardians and home phone numbers. Everyone on this page is made up.</dd></div>
+  <div><dt>Someone still opens Venmo</dt><dd>Because it only keeps the record, a person has to see the money arrive and tick it off.</dd></div>
+  <div><dt>A link is a key</dt><dd>Anyone who has Mark’s link can see Mark’s page. That is the price of having no passwords, so the page shows only his own family.</dd></div>
+  <div><dt>It can’t judge people</dt><dd>It can stop a room that breaks a rule. Knowing which two kids shouldn’t share a tent is still Jessica’s job.</dd></div>
+</dl></section>
+</main>
+<footer class="end"><span>The bus, the money and the messages on this page are pretend. Nothing you press is sent anywhere.</span><a href="index.html">All experiments</a></footer>
+<script>
+const $ = s => document.querySelector(s), still = matchMedia("(prefers-reduced-motion:reduce)").matches, TRIP = 120, usd = n => "$" + n.toLocaleString("en");
+const LOOK = [["#f2c29b", "#4a2a17", "#d23a1c"], ["#8d5a3b", "#1d1410", "#6b3fd4"], ["#e8b088", "#c4622d", "#1668c7"], ["#c98e62", "#1d1410", "#e8590c"], ["#f7d3b5", "#e5b94c", "#c2255c"], ["#6f4530", "#120c09", "#0b8f7a"]];
+const kids = [["Ada"], ["Mina"], ["Zoe"], ["Priya"], ["Fern"], ["Rosa"], ["Noa", { parent: "Mark", owes: 120, slip: 1 }], ["Ivy", { parent: "Dana", owes: 60 }], ["Tess", { parent: "Omar", owes: 0, slip: 1 }], ["June", { bed: 1 }], ["Bea", { bed: 1 }], ["Lena", { bed: 1 }]].map(([name, n = {}], i) => ({ name, i, parent: n.parent, owes: n.owes || 0, slip: !n.slip, room: n.bed ? null : "x", on: i < 6, seat: i < 6 ? i : -1 }));
+const kid = n => kids.find(k => k.name === n), rooms = [{ name: "Pine", beds: 4, in: ["Ada", "Mina", "Zoe"] }, { name: "Birch", beds: 4, in: ["Priya", "Fern"] }, { name: "Oak", beds: 2, in: ["Linda"], adult: "Linda" }];
+let pot = 75, bus = false, sel = "Noa", texted = {}, pickKid = "June", gone = false, ledger = [["Trip fees in", kids.reduce((t, k) => t + TRIP - k.owes, 0)], ["Bake sale left", pot]], fresh = "";
+const ready = k => !k.owes && k.slip && k.room, needsBed = () => kids.filter(k => !k.room);
+const TASKS = [...["Noa", "Ivy", "Tess"].map(n => ({ id: n, done: () => ready(kid(n)), title: () => { const k = kid(n); return ready(k) ? `${n} is all set` : k.owes && !k.slip ? `${n} owes ${usd(k.owes)} and has no slip` : k.owes ? `${n} still owes ${usd(k.owes)}` : `${n}’s permission slip`; }, sub: () => ready(kid(n)) ? "On the bus" : texted[n] ? `Waiting for ${kid(n).parent}` : `${kid(n).parent} hasn’t heard from you yet` })), { id: "beds", done: () => !needsBed().length, title: () => needsBed().length ? `${needsBed().length} ${needsBed().length > 1 ? "kids have" : "kid has"} no bed` : "Everyone has a bed", sub: () => needsBed().map(k => k.name).join(", ") || "All three cabins checked" }, { id: "bus", done: () => bus, title: () => "Second half of the bus", sub: () => bus ? "Paid" : "$400, due Friday" }];
+function draw() {
+  const left = TASKS.filter(t => !t.done()).length; $("#left").textContent = gone ? "They’re off" : left ? `${left} ${left > 1 ? "things" : "thing"} for tonight` : "Nothing left tonight";
+  $("#list").innerHTML = TASKS.map(t => `<li><button type="button" class="${t.done() ? "ok" : ""}" data-t="${t.id}" aria-pressed="${sel === t.id}"><i></i><b>${t.title()}</b><span>${t.sub()}</span></button></li>`).join("");
+  const owed = kids.reduce((s, k) => s + k.owes, 0), fees = kids.reduce((s, k) => s + TRIP - k.owes, 0) - (75 - pot), line = (k, l, v) => `<dt class="${fresh === k ? "new" : ""}">${l}</dt><dd class="${fresh === k ? "new" : ""}">${v}</dd>`;
+  $("#book").innerHTML = line("fees", "Paid by families", usd(fees)) + line("owed", "Still owed", usd(owed)) + line("pot", `Bake sale, ${pot < 75 ? "used" : "not used yet"}`, usd(pot < 75 ? 75 - pot : 75)) + line("bus", "Bus, first half", "−$400") + (bus ? line("bus2", "Bus, second half", "−$400") : "") + `<dt class="sum">In the tin</dt><dd class="sum">${usd(fees + 75 - 400 - (bus ? 400 : 0))}</dd>`; desk();
+}
+function desk(why = "") {
+  const d = $("#desk"), b = (a, t, c = "") => `<button type="button" class="act ${c}" data-a="${a}">${t}</button>`;
+  if (gone) { d.innerHTML = `<h2>Twelve kids, one bus</h2><p>All paid, all signed, all with a bed. Jessica never opened a spreadsheet, and nobody was chased twice.</p><div class="row">${b("again", "Start over")}</div>`; return; }
+  if (TASKS.every(t => t.done())) { d.innerHTML = `<h2>That’s everyone</h2><p>Twelve on board, and Linda’s book adds up.</p><div class="row">${b("drive", "Send them off")}</div>`; return; }
+  if (sel === "beds") { const need = needsBed(); if (!need.some(k => k.name === pickKid)) pickKid = need[0]?.name; d.innerHTML = need.length ? `<h2>Who sleeps where?</h2><p>Pick a kid, then a cabin.</p><div class="who">${need.map(k => `<button type="button" data-k="${k.name}" aria-pressed="${k.name === pickKid}">${k.name}</button>`).join("")}</div><div class="beds">${rooms.map((r, i) => `<button type="button" data-r="${i}"><b>${r.name}</b>${r.in.map(n => `<span>${n}${r.adult === n ? ", adult" : ""}</span>`).join("")}<span class="free">${r.beds - r.in.length || "No"} free</span></button>`).join("")}</div><p id="why" role="alert">${why}</p>` : `<h2>Everyone has a bed</h2><p>No child shares a room with an adult who isn’t their own.</p>`; return; }
+  if (sel === "bus") { d.innerHTML = bus ? `<h2>The bus is paid</h2><p>Linda’s book has it, with the date and how it was paid.</p>` : `<h2>Second half of the bus</h2><p>The bus company wants the other $400 by Friday, or it lets the bus go. The planner doesn’t pay for you. It remembers the date, and writes down that you did it.</p><div class="row">${b("paid-check", "I sent a check")}${b("paid-zelle", "I paid by Zelle", "b")}</div>`; return; }
+  const k = kid(sel), P = k.parent; if (ready(k)) { d.innerHTML = `<h2>${k.name} is on the bus</h2><p>${P} did it from a link, without making an account.</p>`; return; }
+  if (!texted[k.name]) { d.innerHTML = `<h2>A message for ${P}</h2><div class="phone"><p class="sms">Hi ${P}! ${k.owes && !k.slip ? `${k.name} is almost set for camp. There’s ${usd(k.owes)} to pay and a slip to sign.` : k.owes ? `There’s ${usd(k.owes)} left for ${k.name}’s camp trip.` : `${k.name} is paid up for camp. I just need the slip signed.`} It’s all here, no login: <u>your page</u>. Jessica</p></div><div class="row">${b("text", "Send it")}${k.owes && k.owes <= pot ? b("pot", "Use bake sale money", "b") : ""}</div>`; return; }
+  d.innerHTML = `<h2>Now you’re ${P}</h2><div class="page"><h3>${k.name}, camp trip</h3><p>${k.owes ? `You owe <b>${usd(k.owes)}</b>.` : "You’ve paid. Thank you."} ${k.slip ? "The slip is signed." : "The permission slip isn’t signed."} ${k.name} has a bed.</p><div class="row">${k.owes ? b("venmo", "I paid by Venmo") + b("check", "I sent a check", "b") : ""}${k.slip ? "" : b("slip", "Sign the slip", k.owes ? "b" : "")}</div></div>`;
+}
+$("#list").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b || gone) return; sel = b.dataset.t; draw(); show(); });
+const show = () => { if (innerWidth <= 760) $("#desk").scrollIntoView({ block: "nearest", behavior: still ? "auto" : "smooth" }); };
+$("#desk").addEventListener("click", e => { const q = e.target.closest("button"); if (!q) return; const { a, k: who, r } = q.dataset; fresh = "";
+  if (who) { pickKid = who; return desk(); }
+  if (r) { const m = rooms[r], k = kid(pickKid); if (m.adult) return desk(`${k.name} can’t go in Oak. ${m.adult} isn’t her parent or guardian, so they’d never be put in a room together.`); if (m.in.length >= m.beds) return desk(`${m.name} is full.`); m.in.push(k.name); k.room = m.name; draw(); return board(k); }
+  const k = kid(sel); switch (a) { case "text": texted[sel] = 1; break; case "pot": pot -= k.owes; k.owes = 0; fresh = "pot"; break; case "venmo": case "check": k.owes = 0; fresh = "fees"; break; case "slip": k.slip = true; break; case "paid-check": case "paid-zelle": bus = true; fresh = "bus2"; break; case "drive": return drive(); case "again": return location.reload(); }
+  draw(); if (k && ready(k)) board(k); else paint(); });
+/* ---------- the road ---------- */
+const svg = $("#road"); let W, H, u, bx, bw, gy;
+const face = ([skin, hair, coat], sign) => `${sign ? `<g class="flag"><path d="M0-86v-10" stroke="#0d2b1b" stroke-width="3"/><rect class="sign" x="-17" y="-126" width="34" height="30" rx="8" fill="#ffc01f" stroke="#0d2b1b" stroke-width="3"/><text y="-105" text-anchor="middle" fill="#0d2b1b">${sign}</text></g>` : ""}<path d="M-9-20V0M9-20V0" stroke="#0d2b1b" stroke-width="8" stroke-linecap="round"/><path d="M-17-19V-40a17 17 0 0 1 34 0V-19Z" fill="${coat}"/><circle cy="-65" r="19" fill="${skin}"/><path d="M-20-62a20 20 0 0 1 40 0q-9-12-20-12t-20 12Z" fill="${hair}"/><circle cx="-1" cy="-63" r="2.3"/><circle cx="10" cy="-63" r="2.3"/><path d="M1-55q4 4 8 0" fill="none" stroke="#0d2b1b" stroke-width="2.4" stroke-linecap="round"/>`;
+const sign = k => k.owes ? "$" : !k.slip ? "✎" : !k.room ? "Zz" : "";
+const waiting = () => kids.filter(k => !k.on), spot = k => { const w = waiting(), n = w.indexOf(k), room = bx - 34 * u - 14; return { x: room - n * Math.min(76 * u, (room - 22 * u) / 5.4), y: gy + (n % 2 ? 7 : 0) * u }; };
+const seat = n => ({ x: bx + (52 + (n % 6) * 66 + (n >= 6 ? 24 : 0)) * u, y: gy - 118 * u });
+function paint() {
+  W = svg.clientWidth; H = svg.clientHeight; u = Math.min(1.18, Math.max(.5, W / 1130), H / 235); bw = 500 * u; bx = W - bw - Math.max(14, W * .035); gy = H - 26 * u; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const tree = (x, s) => `<g transform="translate(${W * x} ${gy + 4}) scale(${s * u})"><path d="M0 0V-40" stroke="#5a3a1f" stroke-width="12"/><path d="M-46-28 0-160 46-28Z" fill="#1f7a45"/></g>`;
+  svg.innerHTML = `${tree(.04, .8)}${tree(.13, 1.05)}${tree(.42, .7)}${tree(.97, 1.1)}<path d="M0 ${gy}H${W}V${H}H0Z" fill="#3b4a44"/><path d="M0 ${gy + 14 * u}H${W}" stroke="#fff" stroke-width="${3 * u}" stroke-dasharray="${28 * u} ${22 * u}"/>
+  <g id="bus"><g transform="translate(${bx} ${gy}) scale(${u})"><path d="M8-22V-172Q8-190 26-190H428Q446-190 452-174L464-112L488-104Q498-100 498-88V-22Z" fill="#ffc01f" stroke="#0d2b1b" stroke-width="5"/>${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${28 + i * 66}" y="-168" width="56" height="54" rx="8" fill="#dff2ff" stroke="#0d2b1b" stroke-width="4"/>`).join("")}</g>
+  <g id="in"></g><g transform="translate(${bx} ${gy}) scale(${u})"><path d="M10-112H424V-26H10Z" fill="#ffc01f"/><path d="M10-90H494M10-52H498" stroke="#0d2b1b" stroke-width="4"/><path d="M432-164H440L454-114H432Z" fill="#dff2ff" stroke="#0d2b1b" stroke-width="4" stroke-linejoin="round"/><text x="216" y="-63" text-anchor="middle" style="font-size:26px;letter-spacing:.04em" fill="#0d2b1b">CAMP TRIP</text>${[92, 402].map(x => `<g class="wheel" transform="translate(${x} -20)"><circle r="31" fill="#0d2b1b"/><circle r="13" fill="#fff"/><path d="M0-13V13M-13 0H13" stroke="#0d2b1b" stroke-width="4"/></g>`).join("")}</g></g><g id="line"></g>`;
+  $("#in").innerHTML = kids.filter(k => k.on).map(k => { const s = seat(k.seat); return `<g transform="translate(${s.x} ${s.y}) scale(${u * .72})"><g transform="translate(0 40)">${face(LOOK[k.i % 6])}</g></g>`; }).join("");
+  $("#line").innerHTML = waiting().map(k => { const p = spot(k); return `<g class="kid ${sel === k.name || (sel === "beds" && !k.room) ? "sel" : ""}" data-kid="${k.name}" transform="translate(${p.x} ${p.y}) scale(${u})"><title>${k.name}</title>${face(LOOK[k.i % 6], sign(k))}</g>`; }).join("");
+}
+svg.addEventListener("click", e => { const g = e.target.closest("[data-kid]"); if (!g || gone) return; const k = kid(g.dataset.kid); sel = k.parent ? k.name : "beds"; if (!k.parent) pickKid = k.name; draw(); paint(); show(); });
+function board(k) { // hop to the door, then up to a window
+  if (k.on) return; const g = svg.querySelector(`[data-kid="${k.name}"]`), p = spot(k), n = Math.max(-1, ...kids.map(q => q.seat)) + 1, s = seat(n), end = () => { k.on = true; k.seat = n; paint(); }; k.seat = n; g?.querySelector(".flag")?.remove(); if (!g || still || document.hidden) return end();
+  const hops = Math.max(3, Math.round((bx - p.x) / (46 * u))), f = []; for (let i = 0; i <= hops * 2; i++) { const t = i / (hops * 2); f.push({ transform: `translate(${p.x + (bx - 6 * u - p.x) * t}px,${p.y - (i % 2 ? 24 * u : 0)}px) scale(${u})` }); } f.push({ transform: `translate(${bx + 20 * u}px,${gy - 60 * u}px) scale(${u * .85})` }, { transform: `translate(${s.x}px,${s.y + 29 * u}px) scale(${u * .72})` });
+  g.animate(f, { duration: 260 * hops / 1.6 + 380, easing: "linear", fill: "forwards" }).finished.then(end, end);
+}
+async function drive() { gone = true; draw(); const b = $("#bus"); if (still) { b.style.display = "none"; return; } for (const w of svg.querySelectorAll(".wheel")) { const t = w.getAttribute("transform").match(/-?\d+/g); w.animate([{ transform: `translate(${t[0]}px,${t[1]}px) rotate(0)` }, { transform: `translate(${t[0]}px,${t[1]}px) rotate(1440deg)` }], { duration: 3600, easing: "cubic-bezier(.5,0,.9,.6)" }); }
+  await b.animate([{ transform: "none" }, { transform: `translate(${-14 * u}px,0)`, offset: .13 }, { transform: `translate(${W - bx + 60}px,0)` }], { duration: 3600, easing: "cubic-bezier(.5,0,.9,.6)", fill: "forwards" }).finished.catch(() => {}); }
+draw(); paint(); addEventListener("resize", paint); document.fonts?.ready.then(paint);
+</script>
 </body>
 </html>
