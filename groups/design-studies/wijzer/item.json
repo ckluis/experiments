@@ -3,12 +3,12 @@
   "order": 20,
   "status": "concept",
   "line": "an open letter to Apple",
-  "question": "What if your watch showed how much of the day is still yours?",
-  "body": "A watch face that draws your calendar and your sky on one 24-hour dial — meetings as arcs, the sun, moon and tide resting at their true hours. Three faces, prototyped in HTML at true widget scale, with the ephemeris computed rather than invented. Written up as an open letter to Apple, because watchOS does not open the face.",
+  "question": "How much of today is still yours?",
+  "body": "A watch face with noon at the top, so the hand points at the sun. A straight horizon joins sunrise to sunset, gold is daylight nobody has booked, red is meetings, and the tide runs round the outside. Sun, moon and tides are computed in the browser and checked against the US Naval Observatory and NOAA. An open letter to Apple, because watchOS does not open the face.",
   "stack": [
     "SVG",
-    "Computed ephemeris",
-    "True scale",
+    "Checked against NOAA",
+    "Any date, six harbors",
     "No-build"
   ],
   "links": [
@@ -17,9 +17,9 @@
       "href": "wijzer/index.html"
     },
     {
-      "label": "Try the faces",
-      "href": "wijzer/index.html#swipe"
+      "label": "Move a meeting",
+      "href": "wijzer/index.html#move"
     }
   ],
-  "alt": "wijzer — a 24-hour almanac watch face"
+  "alt": "wijzer — a 24-hour watch face with noon at the top and gold for the daylight nobody has booked"
 }

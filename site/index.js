@@ -61,10 +61,6 @@
     });
   }
 
-  /* ---- metro: trains stop when nobody is looking ---- */
-  const map = $('.map svg');
-  if (map) { map.pauseAnimations(); if (!still) new IntersectionObserver(([e]) => e.isIntersecting ? map.unpauseAnimations() : map.pauseAnimations()).observe(map); }
-
   /* ---- vending machine ---- */
   const machine = $('.machine');
   if (machine) {
@@ -178,19 +174,13 @@
     const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); build().catch(() => run.classList.remove('live')); } }, { rootMargin: '1600px' }); near.observe(run);
   }
 
-  /* ---- gallery ---- */
-  $$('.scrub').forEach(s => {
-    const n = s.children.length;
-    s.addEventListener('pointermove', e => { const b = s.getBoundingClientRect(); s.dataset.n = [1, 2, 0][clamp((e.clientX - b.left) / b.width * n | 0, 0, n - 1)]; });
-    s.addEventListener('pointerleave', () => { delete s.dataset.n; });
-  });
-  const hand = $('#hand'); if (hand) { const tell = () => { const d = new Date(); hand.style.transform = `rotate(${(d.getHours() + d.getMinutes() / 60 - 12) * 15}deg)`; }; tell(); setInterval(tell, 30000); }
-
   /* ---- finder ---- */
   const fb = $$('.fl button');
   fb.forEach(b => b.addEventListener('click', () => { fb.forEach(x => x.setAttribute('aria-pressed', String(x === b))); $$('.cols li').forEach(l => l.classList.toggle('off', b.dataset.filter !== 'all' && l.dataset.status !== b.dataset.filter)); }));
   /* a link to one product turns the machine to it first */
-  const reveal = () => { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.classList.contains('tag')) { window.pickProduct(t.id); t.scrollIntoView({ block: 'center' }); } };
+  const reveal = () => { const t = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (t && t.classList.contains('tag')) { window.pickProduct(t.id); t.scrollIntoView({ block: 'center', behavior: 'instant' }); } else if (t && t.id) t.scrollIntoView({ behavior: 'instant' }); };
   addEventListener('hashchange', reveal); reveal();
+  /* Fonts and pictures move the page while it loads, so land again on a shared link until the reader takes over. */
+  if (location.hash) { let mine = true; for (const n of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(n, () => { mine = false; }, { once: true, passive: true }); const again = () => mine && reveal(); addEventListener('load', () => { again(); for (const d of [150, 600, 1500]) setTimeout(again, d); }); document.fonts.ready.then(again); }
   $$('.cols a').forEach(a => a.addEventListener('click', () => { if (a.hash === location.hash) setTimeout(reveal); }));
 })();
