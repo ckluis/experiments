@@ -72,39 +72,31 @@ fieldset input:focus-visible+span{outline:3px solid var(--a);outline-offset:2px}
 .tally dt{font-size:15px;color:var(--soft)}.tally dd{font-family:var(--display);font-size:46px;line-height:1;font-variant-numeric:tabular-nums lining-nums}
 .tally .bad dd{color:var(--s)}
 .prose{padding:0 var(--pad) clamp(64px,10vh,130px);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}
-.prose h2,.room h2,.cost h2{font-size:clamp(34px,4.6vw,74px);line-height:.98}
+.prose h2,.cost h2{font-size:clamp(34px,4.6vw,74px);line-height:.98}
 .prose h2{grid-column:1/8}.prose .text{grid-column:8/13;display:grid;gap:16px;align-content:start}
 .text p{max-width:34em}
-/* the room */
-.room{background:var(--ink);color:var(--paper);padding:clamp(56px,9vh,110px) var(--pad)}
-.room .intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 24px;align-items:end;margin-bottom:36px}
-.room h2{grid-column:1/8}.room .intro p{grid-column:8/13}
-.room :focus-visible{outline-color:#ffc94d}
-.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(280px,.9fr);gap:22px}
-.phone{background:var(--paper);color:var(--ink);border-radius:22px;padding:18px;display:flex;flex-direction:column;min-height:452px}
-.phone header{display:flex;justify-content:space-between;gap:10px;font-size:15px;color:var(--soft)}
-.phone header b{color:var(--ink)}
-.plan{font-family:var(--display);font-size:29px;line-height:1.1;padding:12px 0 10px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.plan .time{padding:0 6px;margin-right:-6px;border-radius:6px}
-.msgs{list-style:none;flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;padding:14px 0;font-size:16px;line-height:1.35;overflow:hidden;height:236px}
-.msgs li{align-self:flex-start;background:#c3d5c4;padding:8px 13px;border-radius:15px;max-width:88%}
-.msgs .me{align-self:flex-end;background:var(--ink);color:var(--paper)}.msgs .wait{opacity:.5}
-.msgs .note{background:none;padding:0;color:var(--soft);align-self:center;text-align:center}
-.fresh{animation:fresh 1s ease-out}@keyframes fresh{0%{background:#ffc94d;color:var(--ink)}}
-.phone form{display:flex;gap:8px}.phone input{flex:1;min-width:0;border:1.5px solid var(--ink);background:none;border-radius:99px;padding:8px 15px;font-size:16px;min-height:44px}
-.phone input::placeholder{color:var(--soft)}
-.phone.past form{visibility:hidden}.phone.away{background:#b9c9ba}
-.racks{display:grid;gap:10px;align-content:start}
-.rack{border:1.5px solid #4a6a5c;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;transition:background .3s}
-.rack h3{font:600 17px/1.2 var(--body)}.rack p{font-size:15px;color:#b4cbb9;min-height:23px}
-.rack button{grid-column:2;grid-row:1/3;font-size:15px;padding:8px 13px}.rack button:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
-.rack.down{background:#3a1410;border-color:#b5452f}
-.wire{font:14px/1.5 var(--mono);color:#b4cbb9;overflow-wrap:anywhere;min-height:6em;margin-top:6px}.wire b{color:var(--paper);font-weight:500}
-.tape{margin-top:30px;border-top:1.5px solid #4a6a5c;padding-top:22px;display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:14px 40px;align-items:center}
-.tape h3{font:500 clamp(24px,2.2vw,32px)/1.12 var(--display);letter-spacing:-.01em}
-.tape output{display:block;font-size:17px;min-height:3.1em}
-.tape input{width:100%;height:44px;accent-color:#ffc94d;cursor:pointer}
-.tape .live{margin-top:4px}.tape .live:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+/* the night */
+.night{background:var(--ink);color:var(--paper);padding:clamp(56px,9vh,110px) var(--pad) 40px}
+.night .intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 24px;align-items:end;margin-bottom:22px}
+.night h2{grid-column:1/8;font-size:clamp(34px,4.6vw,74px);line-height:.98}.night .intro p{grid-column:8/13}
+.night :focus-visible{outline-color:#ffc94d}.night button:hover{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.house{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:start}.house>:first-child{grid-column:1/8;padding-right:2vw}.house>.side{grid-column:8/13}
+.hallbox{position:relative}#seats{display:block;width:100%;height:auto}
+.now{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:17px}.now b{display:block;font:500 clamp(34px,4vw,62px)/1 var(--display);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em}
+#seats g{cursor:pointer}#seats circle{fill:transparent;stroke:#5a7c6d;stroke-width:1.5}#seats path{fill:none}
+#seats .held circle{stroke:#ffc94d;stroke-width:3}#seats .sold circle{fill:var(--paper);stroke:var(--paper)}#seats .twice circle{fill:#ff5a38;stroke:#ff5a38}#seats .twice path{fill:var(--ink)}#seats .twice{animation:shake .4s}#seats .on circle{stroke:#ffc94d;stroke-width:5}#seats g:hover circle{stroke:#ffc94d}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:16px;list-style:none;justify-content:center;margin-top:12px}.key i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:2px solid #ffc94d}.key .b{background:var(--paper);border-color:var(--paper)}.key .c{background:linear-gradient(90deg,#ff5a38 50%,var(--ink) 50%);border-color:#ff5a38}
+.side{display:grid;gap:20px}
+#tale{min-height:206px}#tale h3{font:500 32px/1.1 var(--display);margin-bottom:8px}#tale ol{list-style:none;display:grid;gap:3px;font-size:17px;line-height:1.4}#tale button{border:0;padding:3px 0;min-height:0;font-weight:400;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;font-variant-numeric:tabular-nums;border-radius:3px}.night .bad{color:#ff8a70}#tale p.bad{margin-top:6px;font-weight:600}
+.rule{background:#1b362c;border-radius:4px;padding:16px 18px;font:14.5px/1.75 var(--mono);white-space:pre;overflow-x:auto}.rule input{width:3.9em;font:inherit;font-weight:600;background:var(--paper);color:var(--ink);border:0;border-radius:4px;padding:2px 2px 2px 7px;min-height:28px}
+.rule button{font:600 15px/1.2 var(--body);padding:5px 14px;min-height:36px;border-radius:99px;background:#ffc94d;color:var(--ink);border-color:#ffc94d;margin:2px 0}.rule mark{background:#ffc94d;color:var(--ink);padding:2px 0}.rule #dropguard{background:none;color:var(--paper);border-color:#5a7c6d}
+#verdict{font-size:18px;line-height:1.4;min-height:4.2em}
+.strip{position:relative;margin-top:14px}#stave{display:block;width:100%;height:150px}
+#stave .ln{stroke:#4a6a5c;fill:none}#stave .dead{stroke:var(--paper);stroke-dasharray:3 4;fill:none}#stave text{fill:var(--paper);font:15px var(--body)}#stave ellipse{fill:var(--paper)}#stave .stem{stroke:var(--paper);fill:none}#stave ellipse.hold{fill:var(--ink);stroke:#ffc94d;stroke-width:2}#stave .stem.hold{stroke:#ffc94d}#stave ellipse.bad{fill:#ff5a38}#stave .stem.bad{stroke:#ff5a38;stroke-width:2}#stave .no{stroke:#8fb3a2;stroke-width:2.4;fill:none}#stave .head{stroke:#ffc94d;stroke-width:3}
+#when{position:absolute;left:0;top:0;width:100%;height:150px;opacity:0;cursor:ew-resize;margin:0}.strip:focus-within{outline:3px solid #ffc94d;outline-offset:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}.acts .main{background:var(--paper);color:var(--ink)}.night .acts .main:hover{background:#ffc94d;border-color:#ffc94d}.acts p{flex:1 1 20em;font-size:17px;color:#b4cbb9}
+html:not(.js) .night{display:none}
+@keyframes shake{25%{translate:-4px 0}75%{translate:4px 0}}
 /* spec */
 .code{grid-column:1/8;background:#c6d7c7;padding:26px 28px;overflow-x:auto;font:15px/1.62 var(--mono);tab-size:4;border-radius:4px}
 .code i{font-style:normal;color:#456054}.code b{color:var(--b);font-weight:600}
@@ -115,16 +107,16 @@ fieldset input:focus-visible+span{outline:3px solid var(--a);outline-offset:2px}
 .cost dl{columns:2;column-gap:5vw}.cost dl div{break-inside:avoid;padding-bottom:26px}
 .cost dt{font:500 24px/1.2 var(--display);margin-bottom:4px}.cost dd{max-width:36em}
 .end{border-top:1.5px solid var(--ink);padding:24px var(--pad) 44px;display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
-@media(max-width:1040px){.bench{grid-template-columns:1fr 1fr}.racks{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}.wire{grid-column:1/-1;min-height:4.5em}.rack{grid-template-columns:1fr}.rack button{grid-column:1;grid-row:auto}}
-@media(max-width:860px){.open,.news,.tape{grid-template-columns:1fr}.prose>*,.room .intro>*{grid-column:1/-1!important}fieldset{margin-left:0}.cost dl{columns:1}.tape{gap:10px}}
+@media(max-width:1040px){.house{grid-template-columns:minmax(0,1fr)}.house>*{grid-column:1!important;padding:0!important}#tale{min-height:0}}
+@media(max-width:860px){.open,.news{grid-template-columns:1fr}.prose>*,.night .intro>*{grid-column:1/-1!important}fieldset{margin-left:0}.cost dl{columns:1}}
 @media(max-width:640px){
   body{font-size:17px}
   .lane{height:158px}
   .tag{width:100%;height:54px;padding:5px var(--pad);flex-direction:row;align-items:center;gap:10px;border:0;background:none}
   .tag h2{font-size:21px;white-space:nowrap}.who{min-height:0;flex:1;flex-wrap:nowrap;font-size:14px;gap:7px;min-width:0}.tag button{margin:0;padding:7px 12px}
   .who li.long{display:none}
-  .bench{grid-template-columns:1fr}.racks{grid-template-columns:1fr;grid-row:2}.rack{grid-template-columns:1fr auto}.rack button{grid-column:2;grid-row:1/3}
-  .phone{min-height:0}.msgs{height:190px}.tally{gap:24px}.tally dd{font-size:38px}.code{margin-inline:calc(var(--pad)*-1);padding:22px var(--pad);font-size:13.5px;border-radius:0}
+  .now{position:static;margin-top:-34px}.rule{margin-inline:calc(var(--pad)*-1);border-radius:0;font-size:13.5px}.key{justify-content:flex-start}
+  .tally{gap:24px}.tally dd{font-size:38px}.code{margin-inline:calc(var(--pad)*-1);padding:22px var(--pad);font-size:13.5px;border-radius:0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -134,7 +126,7 @@ fieldset input:focus-visible+span{outline:3px solid var(--a);outline-offset:2px}
 <main>
 <header class="open">
   <h1><span>Kill a server.</span> <span>The music keeps going.</span></h1>
-  <p>Four voices are playing a fugue. Each voice is its own small program, living on one of three servers. Pull the plug on any of them and listen: the voice moves, finds its place in the score and catches up.</p>
+  <p>Four voices are playing a fugue, and each is its own small program on one of three servers. Pull a plug in the middle of a bar. Ship an update at noon. Your app does what the music does: it carries on.</p>
 </header>
 
 <section class="score" id="killtest" aria-label="The score, one staff per server">
@@ -147,6 +139,7 @@ fieldset input:focus-visible+span{outline:3px solid var(--a);outline-offset:2px}
 <div class="deck">
   <button type="button" class="main" id="sound" aria-pressed="false">Turn the sound on</button>
   <button type="button" id="pause">Pause</button>
+  <button type="button" id="ship">Ship an update</button>
   <fieldset><legend>Each voice keeps its place in</legend>
     <label><input type="radio" name="keep" value="db" checked><span>the database</span></label>
     <label><input type="radio" name="keep" value="mem"><span>its server’s memory</span></label>
@@ -158,57 +151,56 @@ fieldset input:focus-visible+span{outline:3px solid var(--a);outline-offset:2px}
 </div>
 
 <section class="prose" id="spec">
-  <h2>An app framework where nothing you build lives on a server</h2>
+  <h2>Never go down. Never wonder what happened.</h2>
   <div class="text">
-    <p>Fugue is a design for a web framework in <a href="https://davidobando.github.io/gsharp/docs/tour">G#</a>, a young language that runs on .NET. Every cart, document and chat room in your app is a small program with a name. You ask for “room 42” and never learn, or care, which machine it is on.</p>
+    <p>Fugue is a design for a web framework in <a href="https://davidobando.github.io/gsharp/docs/tour">G#</a>, a young language that runs on .NET. Every cart, document and chat room in your app is a small program with a name. You ask for “hall 42” and never learn, or care, which machine it is on. Lose a machine and it wakes up on another, where it left off.</p>
+    <p>And because every message to it is kept, you can play any of them back: a customer’s broken order, last Friday’s sale, the ten seconds before a crash.</p>
     <p>Microsoft’s <a href="https://learn.microsoft.com/en-us/dotnet/orleans/overview">Orleans</a> has run programs like that for over a decade, including behind Halo. What it never had is what Phoenix gave Elixir: a pleasant way to build a whole web app on top. Fugue is that missing half.</p>
     <p>It is a spec, not software. The servers on this page are simulated in your browser, following the rules a real cluster would.</p>
   </div>
 </section>
 
-<section class="room" id="recorder">
-  <div class="intro"><h2>Now swap the voices for people</h2>
-  <p>Ana and Ben are planning dinner. The room is a program, and so is each of their screens. Send a message, then pull a plug before it arrives.</p></div>
-  <div class="bench">
-    <div class="phone" data-p="Ana"><header><b>Ana’s screen</b><span class="st">Connected</span></header><div class="plan"><span>Dinner</span><span class="time"></span></div><ul class="msgs"></ul><form><input aria-label="Message as Ana" placeholder="Say something as Ana" maxlength="70" autocomplete="off"><button>Send</button></form></div>
-    <div class="phone" data-p="Ben"><header><b>Ben’s screen</b><span class="st">Connected</span></header><div class="plan"><span>Dinner</span><span class="time"></span></div><ul class="msgs"></ul><form><input aria-label="Message as Ben" placeholder="Say something as Ben" maxlength="70" autocomplete="off"><button>Send</button></form></div>
-    <div class="racks">
-      <div class="rack"><h3>Server A</h3><p></p><button type="button">Unplug</button></div>
-      <div class="rack"><h3>Server B</h3><p></p><button type="button">Unplug</button></div>
-      <div class="rack"><h3>Server C</h3><p></p><button type="button">Unplug</button></div>
-      <div class="wire" aria-label="What was sent to the screens"></div>
+<section class="night" id="recorder">
+  <div class="intro"><h2>Go back to the moment it broke</h2>
+  <p>Seats for the fugue went on sale at eight. By ten past, eighteen of them had two owners. In most apps you would be guessing from logs. Fugue kept every press, so drag the evening back, change the rule, and play the same night again.</p></div>
+  <div class="house">
+    <div><div class="hallbox"><svg id="seats" viewBox="60 58 780 470" role="group" aria-label="The hall, 136 seats"></svg><div class="now"><b id="clock">8:00:00</b><span id="sofar"></span></div></div>
+    <ul class="key"><li><i></i>on hold</li><li><i class="b"></i>sold</li><li><i class="c"></i>sold twice</li></ul>
+  <div class="strip"><svg id="stave" aria-hidden="true"></svg><input type="range" id="when" min="0" max="600" value="0" aria-label="Rewind the evening"></div>
+  <div class="acts"><button type="button" class="main" id="again">Play the evening again</button><button type="button" id="find">Take me to where it broke</button><button type="button" id="undo" hidden>Put the old rule back</button><p>Each note is one press of a button. The replay keeps what people pressed, though with other rules some would have pressed something else.</p></div>
     </div>
-  </div>
-  <div class="tape">
-    <div><h3>Ben turned up an hour late. He swears his screen said 8:00.</h3></div>
-    <div><input type="range" id="tape" min="0" max="8" value="8" aria-label="Rewind the room"><output for="tape" id="tapeout"></output><button type="button" class="live" id="live" hidden>Back to now</button></div>
+    <div class="side"><div id="tale" aria-live="polite"></div>
+<div class="rule" tabindex="0" role="group" aria-label="The hall’s rules. You can change them.">class Hall : Grain {
+    let holdFor = seconds(<input id="hold" type="number" min="5" max="600" step="10" value="120" aria-label="Seconds a seat is held">)
+    let most = <input id="most" type="number" min="1" max="9" value="4" aria-label="Most seats for one person">
+
+    func pay(who Person, seats Seats) {
+        <button type="button" id="addguard">Check the hold first</button><span id="guard" hidden><mark>guard seats.held(by: who) else {</mark>
+            <mark>return refuse("Your hold ran out")</mark>
+        <mark>}</mark> <button type="button" id="dropguard">Take it out</button></span>
+        seats.sell(to: who)
+    }
+}</div>
+    <p id="verdict" role="status"></p></div>
   </div>
 </section>
 
 <section class="prose" style="padding-top:clamp(56px,9vh,110px)">
-  <h2>The whole room is one class</h2>
-  <div class="text"><p>There are no locks, because a grain (Orleans’ word for one of these programs) handles one message at a time. There is no cache, message broker or session store, because the grain already is all three. You run one program per server and one Postgres database.</p></div>
-  <pre class="code" tabindex="0" aria-label="G# code for a room"><code>package App.Rooms
-
-import Fugue.Live
-import System.Collections.Generic
-
-data class Message(user UserId, body string)
-
-<b>@Journaled(Retain: "90d")</b>   <i>// keep every turn, for the rewind</i>
-class Room : Grain {
-    let members = List[UserId]()
-
-    func join(user UserId) {
-        members.Add(user)   <i>// one at a time, so no lock</i>
+  <h2>One small program for each thing in your app</h2>
+  <div class="text"><p>That hall is one class. So is every cart, document, chat room and open page. Each one handles a single message at a time, so there are no locks. Each one is already its own cache, queue and session store, so you run none of those. You start one program per server and one Postgres database.</p><p>A page is one of them too. When a server dies, people’s half-typed forms come back on another.</p></div>
+  <pre class="code" tabindex="0" aria-label="G# code for a hall and its page"><code><b>@Journaled(Retain: "90d")</b>   <i>// keep every press, for the rewind</i>
+class Hall : Grain {
+    func hold(who Person, seats Seats) {
+        seats.reserve(for: who, until: now + holdFor)
+        <b>later</b>(holdFor) { seats.release(who) }
     }
 }
 
-<i>// each person's screen is a grain too</i>
-async func roomLive(view LiveView, room Room) {
-    <b>scope</b> {                  <i>// children can't outlive this block</i>
-        await for msg in room.posts() {
-            await view.push(view.diff(render(msg)))
+<i>// everyone looking at the hall sees each change</i>
+async func hallPage(view LiveView, hall Hall) {
+    <b>scope</b> {                  <i>// stops when they close the page</i>
+        await for change in hall.changes() {
+            await view.push(view.diff(seatMap(change)))
         }
     }
 }</code></pre>
@@ -216,7 +208,7 @@ async func roomLive(view LiveView, room Room) {
     <div><dt>From Orleans</dt><dd>Grains that wake up when called, on any server, with their state loaded from the database.</dd></div>
     <div><dt>From Phoenix</dt><dd>Pages rendered on the server, with only the changed HTML sent to the browser. Presence and channels come built in.</dd></div>
     <div><dt>From G#</dt><dd><code>scope</code> blocks that show in the indentation what fails together, and message types the compiler checks you handled in full.</dd></div>
-    <div><dt>Only in Fugue</dt><dd>Screens that are grains, a generator that writes the grain, its page and its route in one go, and replay for any of them.</dd></div>
+    <div><dt>Only in Fugue</dt><dd>Screens that are grains, a generator that writes the grain, its page and its route in one go, and replay for any of them, with today’s rules or tomorrow’s.</dd></div>
   </dl>
 </section>
 
@@ -226,6 +218,7 @@ async func roomLive(view LiveView, room Room) {
     <div><dt>Real failures take longer to notice</dt><dd>This page spots a dead server in 0.4 seconds. Orleans waits for several missed health checks first, which its <a href="https://learn.microsoft.com/en-us/dotnet/orleans/implementation/cluster-management">default settings</a> stretch to many seconds. You can tighten that, at the risk of declaring a slow server dead.</dd></div>
     <div><dt>One grain does one thing at a time</dt><dd>That removes locks and also caps how busy one grain can get. A room with a million followers has to be split up, and Fugue would have to make the splitting routine.</dd></div>
     <div><dt>Two grains can disagree</dt><dd>Changing two of them in one gesture is not a transaction by default. Postgres stays the source of truth, and the docs should say so on page one.</dd></div>
+    <div><dt>A replay is not a time machine</dt><dd>Playing old presses through a new rule shows what the hall would have done. It can’t show what people would have done, and it never sends a second email or charges a card twice, because those are switched off in a replay.</dd></div>
     <div><dt>Recording everything fills disks</dt><dd>Rewind is a promise about storage and about privacy law. Recording is priced per grain type, and a <code>forget</code> command removes one person from every recording.</dd></div>
     <div><dt>Grains are not Erlang processes</dt><dd>Mailboxes work differently and the first call to a sleeping grain is slower. Erlang veterans will find the places where the comparison bends.</dd></div>
     <div><dt>Live pages took Phoenix years</dt><dd>Reconnecting, recovering half-filled forms and hiding slow networks were earned release by release. Fugue inherits the homework, not the answers.</dd></div>
@@ -507,78 +500,101 @@ $$('input[name=keep]').forEach(r => r.addEventListener('change', () => {
 }));
 new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) kick(); else if (raf) { cancelAnimationFrame(raf); raf = 0; } }).observe(box);
 addEventListener('resize', () => { measure(); draw(performance.now()); });
+let shipping = false, edition = 1;
+$('#ship').addEventListener('click', async () => { // move the voices off, swap the server, move them back
+  if (shipping) return; hands(); shipping = true; edition++; if (!playing) toggle(true); const b = $('#ship'), nap = ms => new Promise(r => setTimeout(r, ms)); b.disabled = true;
+  for (let i = 0; i < 3; i++) { const s = servers[i]; if (s.up && servers.filter(x => x.up).length > 1) { for (const g of voices) if (g.srv === i && g.wake === null) g.srv = quietest(i); s.up = false; s.spans[s.spans.length - 1].to = pos; hush(i); say(`Server ${s.name} is getting version ${edition}. Its voices stepped over to the others first.`); paint(); await nap(1500); } if (!s.up) plug(i); await nap(500); }
+  say(`Version ${edition} is on all three servers. Nobody missed a note.`); shipping = false; b.disabled = false; paint();
+});
 begin(); measure(); pos = 0;
 for (let p = 0; p < 118; p += .5) { pos = p; run(p); } played = late = lost = 0; act = pos - 30; // open mid-piece
 paint(); if (still) pauseB.textContent = 'Play'; draw(performance.now()); kick();
 window.fugue = { servers, unplug, plug, get voices() { return voices; }, get pos() { return pos; }, tally: () => ({ played, late, lost }), run: n => { for (let i = 0; i < n * 4; i++) { if (servers.some(s => s.up)) pos += .25; run(pos); } draw(performance.now()); count(); } };
 
-/* ---------- The room: one room grain and two screen grains, every turn journaled ---------- */
-const journal = [
-  { who: 'Ana', do: 'time', v: '8:00' }, { who: 'Ana', do: 'say', v: 'Dinner at mine on Friday?' }, { who: 'Ben', do: 'say', v: 'Yes! I’ll bring dessert' },
-  { who: 'Ana', do: 'say', v: 'Let me check the oven timer' }, { who: 'Ben', do: 'leave' }, { who: 'Ana', do: 'time', v: '7:00' }, { who: 'Ana', do: 'say', v: 'Moved it to 7, the roast is quick' }
-];
-journal.push({ who: 'Ben', do: 'back' });
-const people = ['Ana', 'Ben'];
-// A screen is a fold over the journal, minus whatever happened while its owner was away.
-function screen(who, upto) {
-  let s = { time: '', msgs: [], on: true, frozen: null };
-  let room = { time: '', msgs: [] };
-  for (let i = 0; i < upto; i++) {
-    const e = journal[i];
-    if (e.do === 'time') room = { ...room, time: e.v }; if (e.do === 'say') room = { ...room, msgs: [...room.msgs, { who: e.who, v: e.v, i }] };
-    if (e.who === who && e.do === 'leave') s.on = false; if (e.who === who && e.do === 'back') s.on = true;
-    if (s.on) { s.time = room.time; s.msgs = room.msgs; }
+/* ---------- The ticket sale: one hall grain, every button press journaled ---------- */
+const ROWS = 8, PER = i => 10 + i * 2, SEATS = []; for (let r = 0; r < ROWS; r++) for (let k = 0; k < PER(r); k++) SEATS.push({ r, k, name: 'ABCDEFGH'[r] + (k + 1) });
+const LAST = 600, FIRST_RULE = { hold: 120, most: 4, check: false };
+const FOLK = 'Maya Ken Rosa Tom Aisha Lars Ines Theo Noor Sam Yuki Omar Lena Ravi Cleo Finn Zadie Hugo Mei Paul Anouk Kofi Vera Ivan June Malik Tess Bram Nadia Joel Priya Otto Salma Gus Elif Dean Wren Luca Hana Rafi Bea Milo Suki Aron Dina Niels Carmen Eli Faye Tariq Olga Jude Pia Sven Leila Max Ruth Emre Nell Diego Asha Kurt Mina Cole'.split(' ');
+// Play a list of button presses through the hall's rules, up to a moment.
+function hall(presses, rule, until = Infinity) {
+  const seat = SEATS.map(() => ({ hold: null, sold: [] })), had = new Map(), said = [], refused = { taken: 0, late: 0, most: 0 }; let twice = 0;
+  for (const p of presses) {
+    if (p.t > until) break; const open = s => !seat[s].sold.length && !(seat[s].hold && seat[s].hold.end > p.t);
+    if (p.do === 'hold') {
+      if (p.seats.length > rule.most) { refused.most++; said.push({ ...p, no: 'most' }); continue; }
+      if (!p.seats.every(open)) { refused.taken++; said.push({ ...p, no: 'taken' }); continue; }
+      p.seats.forEach(s => { seat[s].hold = { who: p.who, end: p.t + rule.hold }; }); had.set(p.who, p.t); said.push({ ...p, end: p.t + rule.hold });
+    } else {
+      if (!had.has(p.who)) continue; // they were never given the seats, so there was nothing to pay for
+      const mine = p.seats.every(s => seat[s].hold?.who === p.who && seat[s].hold.end > p.t);
+      if (rule.check && !mine) { refused.late++; said.push({ ...p, no: 'late' }); continue; }
+      const clash = p.seats.filter(s => seat[s].sold.length || (seat[s].hold && seat[s].hold.who !== p.who && seat[s].hold.end > p.t));
+      p.seats.forEach(s => { if (seat[s].sold.length === 1) twice++; seat[s].sold.push(p.who); if (seat[s].hold?.who === p.who) seat[s].hold = null; });
+      said.push({ ...p, clash: clash.length > 0, late: !mine });
+    }
   }
-  return s;
+  return { seat, said, refused, twice, sold: seat.filter(s => s.sold.length).length };
 }
-const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const racks = $$('.rack').map((el, i) => ({ el, name: 'ABC'[i], up: true })), grains = [{ n: 'The room', at: 0 }, { n: 'Ana’s screen', at: 1 }, { n: 'Ben’s screen', at: 2 }];
-const phones = $$('.phone'), tape = $('#tape'), tapeout = $('#tapeout'), live = $('#live'), wireEl = $('.wire');
-let queue = [], view = null, before = {}, wires = [];
-const ready = () => grains.every(g => g.at !== null);
-function show() {
-  const upto = view === null ? journal.length : view;
-  phones.forEach(ph => {
-    const who = ph.dataset.p, s = screen(who, upto), waiting = view === null ? queue : [], was = before[who] || { time: s.time, n: s.msgs.length };
-    ph.classList.toggle('past', view !== null); ph.classList.toggle('away', !s.on); 
-    $('.st', ph).textContent = !s.on ? 'Phone in a tunnel' : view !== null ? 'Replayed' : grains[1 + people.indexOf(who)].at === null ? 'Reconnecting' : 'Connected';
-    const tm = $('.time', ph); if (tm.textContent !== s.time) { tm.textContent = s.time; if (was.time) { tm.classList.remove('fresh'); void tm.offsetWidth; tm.classList.add('fresh'); } }
-    $('.msgs', ph).innerHTML = (s.msgs.slice(-5).map((m, k, a) => `<li class="${m.who === who ? 'me' : ''}${s.msgs.length - a.length + k >= was.n ? ' fresh' : ''}">${esc(m.v)}</li>`).join('') +
-      waiting.filter(m => m.who === who).map(m => `<li class="me wait">${esc(m.v)}</li>`).join('')) || '<li class="note">Nothing yet</li>';
-    before[who] = { time: s.time, n: s.msgs.length };
+// The evening that really happened: people choose from what they could see under the first rule.
+function evening(seed = 11) {
+  const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const presses = []; const add = p => { let i = presses.length; while (i && presses[i - 1].t > p.t) i--; presses.splice(i, 0, p); };
+  FOLK.forEach((who, i) => {
+    const t = Math.round((i < 30 ? 4 + i * 4.2 : 132 + (i - 30) * 10.4) + rnd() * 3), now = hall(presses, FIRST_RULE, t), n = [1, 2, 2, 2, 3, 4, 2][Math.floor(rnd() * 7)];
+    const free = s => !now.seat[s].sold.length && !(now.seat[s].hold && now.seat[s].hold.end > t); let best = null, bs = 1e9;
+    for (let s = 0; s + n <= SEATS.length; s++) { if (SEATS[s].r !== SEATS[s + n - 1].r) continue; let ok = true; for (let j = 0; j < n; j++) if (!free(s + j)) { ok = false; break; } if (!ok) continue; const c = Math.abs(SEATS[s].k + (n - 1) / 2 - (PER(SEATS[s].r) - 1) / 2), sc = SEATS[s].r * 2.1 + c + rnd() * 1.5; if (sc < bs) { bs = sc; best = s; } }
+    if (best === null) return; const seats = Array.from({ length: n }, (_, j) => best + j); add({ t, do: 'hold', who, seats });
+    const slow = i < 30 ? i % 3 === 1 : i % 9 === 4, d = slow ? 150 + rnd() * 60 : 18 + rnd() * 70; if (i % 11 !== 7 && t + d < LAST) add({ t: Math.round(t + d), do: 'pay', who, seats });
   });
-  racks.forEach((r, i) => {
-    r.el.classList.toggle('down', !r.up); const here = grains.filter(g => g.at === i).map(g => g.n);
-    $('p', r.el).textContent = r.up ? (here.join(', ') || 'Nothing here') : 'Unplugged'; const b = $('button', r.el); b.textContent = r.up ? 'Unplug' : 'Start'; b.setAttribute('aria-label', (r.up ? 'Unplug Server ' : 'Start Server ') + r.name);
-  });
-  wireEl.innerHTML = wires.map(w => `<div>${w}</div>`).join('');
-  tape.max = journal.length; if (view === null) tape.value = journal.length; live.hidden = view === null;
-  const e = journal[upto - 1], ben = screen('Ben', upto), what = !e ? 'Before anything happened.' : { say: `${e.who} wrote “${e.v}”.`, time: `${e.who} set dinner to ${e.v}.`, leave: `${e.who}’s phone lost its signal.`, back: `${e.who}’s phone came back online.` }[e.do];
-  tapeout.textContent = view === null ? 'Drag back through the recording. Both screens are rebuilt from the saved turns, as each person saw them.'
-    : `Turn ${upto} of ${journal.length}. ${what}` + (!ben.on && ben.time && ben.time !== screen('Ana', upto).time ? ` Ben’s screen still says ${ben.time}, so he was telling the truth.` : '');
-  tape.setAttribute('aria-valuetext', tapeout.textContent);
+  return presses;
 }
-function drain() {
-  if (!ready()) return;
-  while (queue.length) { const m = queue.shift(); journal.push({ who: m.who, do: 'say', v: m.v }); const html = `<li>${esc(esc(m.v))}</li>`; wires.push(`<b>to both screens</b> +${html.replace(/</g, '&lt;')} (${new TextEncoder().encode(`<li>${esc(m.v)}</li>`).length} bytes)`); }
-  wires = wires.slice(-3); show();
+{
+  const NS = 'http://www.w3.org/2000/svg', mk = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const night = evening(), first = hall(night, FIRST_RULE), rule = { ...FIRST_RULE }; let t = 0, going = false, begun = false, pick = null, now;
+  const svg = $('#seats'), dots = [], tape = $('#when'), clock = s => `8:${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  SEATS.forEach((s, i) => { const R = 150 + s.r * 38, n = PER(s.r), a = (-90 + (s.k - (n - 1) / 2) * (28.5 / R * 57.3)) * Math.PI / 180, g = mk('g', { transform: `translate(${(450 + R * Math.cos(a)).toFixed(1)} ${(500 + R * Math.sin(a)).toFixed(1)})`, 'data-s': i }); g.append(mk('circle', { r: 11.5 }), mk('path', { d: 'M0-11.5A11.5 11.5 0 0 1 0 11.5Z' })); svg.append(g); dots.push(g); });
+  const stave = $('#stave'), same = () => rule.hold === FIRST_RULE.hold && rule.most === FIRST_RULE.most && rule.check === FIRST_RULE.check;
+  function score() { // every press is a note, the row it was for is its pitch
+    const W = Math.max(320, stave.clientWidth), H = 150, x = s => 14 + s / LAST * (W - 28), all = hall(night, rule); stave.setAttribute('viewBox', `0 0 ${W} ${H}`); stave.replaceChildren(); for (let i = 0; i < 5; i++) stave.append(mk('path', { class: 'ln', d: `M0 ${45 + i * 15}H${W}` }));
+    const d = mk('path', { class: 'dead', d: `M${x(258)} 22V128` }), l = mk('text', { x: x(258) + 7, y: 144 }); l.textContent = 'Server B dies. Nobody notices.'; if (W < 480) { l.setAttribute('text-anchor', 'middle'); l.setAttribute('x', W / 2); }; stave.append(d, l);
+    for (const e of all.said) { const cx = x(e.t), sz = W < 760 ? .72 : 1, cy = 105 - SEATS[e.seats[0]].r * 8.4, k = e.no ? 'no' : e.clash ? 'bad' : e.do; if (k === 'no') stave.append(mk('path', { class: 'no', d: `M${cx - 5} ${cy - 5}l10 10m0-10l-10 10` })); else { stave.append(mk('path', { class: 'stem ' + k, d: `M${cx + 6 * sz} ${cy - 1}v${-26 * sz}` }), mk('ellipse', { class: k, cx, cy, rx: (k === 'bad' ? 8.5 : 6.5) * sz, ry: (k === 'bad' ? 6 : 4.6) * sz, transform: `rotate(-22 ${cx} ${cy})` })); } }
+    stave.append(mk('path', { class: 'head', id: 'head', d: `M0 8V142` })); head();
+  }
+  const head = () => { const W = stave.viewBox.baseVal.width; $('#head')?.setAttribute('transform', `translate(${14 + t / LAST * (W - 28)} 0)`); };
+  function tell(i) { // everything that ever happened to one seat
+    const all = hall(night, rule, t), out = [], s = SEATS[i]; for (const e of all.said) { if (!e.seats.includes(i)) continue; if (e.no) out.push([e.t, e.who, { taken: 'wanted it, but it was taken.', late: 'tried to pay, and was told the hold had run out.', most: 'asked for too many seats at once.' }[e.no]]); else if (e.do === 'hold') { out.push([e.t, e.who, 'held it.']); if (e.end <= t) out.push([e.end, e.who, 'ran out of time.', 1]); } else out.push([e.t, e.who, e.late && e.clash ? 'paid late. The hall took the money anyway.' : 'paid for it.', 0, e.clash]); }
+    const paidBefore = o => o[3] && out.some(p => p[1] === o[1] && p[2] === 'paid for it.' && p[0] < o[0]); const lines = out.filter(o => !paidBefore(o)).sort((a, b) => a[0] - b[0]), own = all.seat[i].sold;
+    $('#tale').innerHTML = `<h3>Seat ${s.name}</h3><ol>${lines.map(o => `<li${o[4] ? ' class="bad"' : ''}><button type="button" data-t="${o[0]}">${clock(o[0])}</button> ${o[1]} ${o[2]}</li>`).join('') || '<li>Nobody has touched it yet.</li>'}</ol>${own.length > 1 ? `<p class="bad">${list(own)} both have a ticket for it.</p>` : ''}`;
+  }
+  const quiet = () => { $('#tale').innerHTML = `<h3>${t >= LAST ? now.twice ? 'It went wrong somewhere' : 'A good night' : 'On sale now'}</h3><p>${now.twice ? 'The red seats belong to two people. Press one to hear its whole story.' : t >= LAST ? 'Every seat has one owner, or none. Press any seat to hear its story.' : 'Press any seat to hear its whole story.'}</p>`; };
+  function show() {
+    now = hall(night, rule, t); now.seat.forEach((s, i) => { const k = (s.sold.length > 1 ? 'twice' : s.sold.length ? 'sold' : s.hold && s.hold.end > t ? 'held' : 'free') + (pick === i ? ' on' : ''); if (dots[i].getAttribute('class') !== k) dots[i].setAttribute('class', k); });
+    $('#clock').textContent = clock(t); $('#sofar').textContent = `${now.sold} seats sold, ${now.twice || 'none'} of them twice`; $('#sofar').className = now.twice ? 'bad' : ''; if (+tape.value !== Math.round(t)) tape.value = Math.round(t); tape.setAttribute('aria-valuetext', clock(t)); head(); pick === null ? quiet() : tell(pick);
+  }
+  function verdict() {
+    const r = hall(night, rule), v = $('#verdict'); if (same()) { v.innerHTML = `<b>What really happened.</b> ${r.twice} seats were sold twice.`; return; }
+    const no = [r.refused.late && `${r.refused.late} people who paid late were turned away`, r.refused.taken && `${r.refused.taken} ${r.refused.taken > 1 ? 'people' : 'person'} found the seat still held and had to look again`, r.refused.most && `${r.refused.most} asked for too many seats`].filter(Boolean);
+    v.innerHTML = `<b>${r.twice ? `Still ${r.twice} seats sold twice.` : 'No seat is sold twice.'}</b> ${no.length ? cap(list(no)) + '.' : 'Nobody was turned away.'} ${r.sold} seats sold, against ${first.sold} on the night.`;
+  }
+  let last = 0; function tick(n) { if (!going) return; t = Math.min(LAST, t + Math.min(60, n - last) / 1000 * 46); last = n; show(); if (t >= LAST) { going = false; label(); return; } requestAnimationFrame(tick); }
+  const label = () => { $('#again').textContent = going ? 'Stop' : same() ? 'Play the evening again' : 'Play it with your rule'; };
+  function play(from = 0) { begun = true; if (still) { t = LAST; show(); label(); return; } t = from; going = true; last = performance.now(); label(); requestAnimationFrame(tick); }
+  const stop = () => { begun = true; going = false; label(); };
+  tape.addEventListener('input', () => { stop(); t = +tape.value; show(); });
+  $('#again').addEventListener('click', () => going ? stop() : play(0));
+  svg.addEventListener('click', e => { const g = e.target.closest('[data-s]'); if (!g) return; stop(); pick = pick === +g.dataset.s ? null : +g.dataset.s; show(); });
+  $('#tale').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; stop(); t = +b.dataset.t; const p = pick; show(); pick = p; });
+  $('#find').addEventListener('click', () => { stop(); const all = hall(night, rule), e = all.said.find(x => x.clash && x.late); if (!e) { $('#tale').innerHTML = '<h3>Nothing broke</h3><p>With this rule there is no such moment. Put the rule back to see the real night.</p>'; return; } const s = e.seats.find(i => hall(night, rule, LAST).seat[i].sold.length > 1) ?? e.seats[0]; pick = s; const second = all.said.find(x => x.t >= e.t && x.do === 'pay' && !x.no && x.seats.includes(s) && x.who !== e.who); t = Math.max(e.t, second ? second.t : e.t); show(); });
+  function changed() { verdict(); score(); label(); $('#undo').hidden = same(); $('#guard').hidden = !rule.check; $('#addguard').hidden = rule.check; show(); }
+  $('#hold').addEventListener('input', e => { const v = Math.round(+e.target.value); if (!(v >= 5 && v <= 600)) return; rule.hold = v; stop(); changed(); });
+  $('#most').addEventListener('input', e => { const v = Math.round(+e.target.value); if (!(v >= 1 && v <= 9)) return; rule.most = v; stop(); changed(); });
+  $('#addguard').addEventListener('click', () => { rule.check = true; changed(); $('#dropguard').focus({ preventScroll: true }); play(0); });
+  $('#dropguard').addEventListener('click', () => { rule.check = false; stop(); changed(); $('#addguard').focus({ preventScroll: true }); });
+  $('#undo').addEventListener('click', () => { Object.assign(rule, FIRST_RULE); $('#hold').value = rule.hold; $('#most').value = rule.most; stop(); t = LAST; changed(); });
+  new IntersectionObserver((e, o) => { if (!e[0].isIntersecting || begun) return; o.disconnect(); play(0); }, { threshold: .45 }).observe($('.night'));
+  let w = 0; addEventListener('resize', () => { if (w !== innerWidth) { w = innerWidth; score(); } }); if (still) t = LAST; changed();
+  window.fugue.night = { hall, night, rule };
 }
-phones.forEach(ph => $('form', ph).addEventListener('submit', ev => {
-  ev.preventDefault(); const f = $('input', ph), v = f.value.trim(); if (!v) return; f.value = ''; queue.push({ who: ph.dataset.p, v }); show(); setTimeout(drain, 90);
-}));
-function settle() {
-  const up = racks.map((r, i) => i).filter(i => racks[i].up); if (!up.length) return;
-  const moved = grains.filter(g => g.at === null);
-  moved.forEach(g => { g.at = up.slice().sort((a, b) => grains.filter(x => x.at === a).length - grains.filter(x => x.at === b).length)[0]; });
-  if (moved.length) wires.push(`<b>${moved.map(g => g.n).join(' and ')}</b> woke up on Server ${racks[moved[0].at].name}, loaded from turn ${journal.length}`);
-  wires = wires.slice(-3); show(); drain();
-}
-racks.forEach((r, i) => $('button', r.el).addEventListener('click', () => {
-  r.up = !r.up; if (!r.up) grains.forEach(g => { if (g.at === i) g.at = null; }); show(); setTimeout(settle, r.up ? 250 : 1600);
-}));
-tape.addEventListener('input', () => { view = +tape.value; show(); });
-live.addEventListener('click', () => { view = null; show(); tape.focus(); });
-wires.push('Only the changed HTML is sent. Say something to see it.'); show();
 })();
 </script>
 </body>
