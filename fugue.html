@@ -23,7 +23,7 @@
 <meta name="twitter:image" content="https://ckluis.github.io/experiments/previews/social-fugue.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Hanken+Grotesk:wght@400..700&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add('js')</script>
+<script>{const r=document.documentElement;r.classList.add('js');r.dataset.v=/^#(engineers|payment|write|saved|copies|limits)/.test(location.hash)?'engineers':'devops'}</script>
 <style>
 :root{--paper:#d7e4d6;--ink:#0f231c;--soft:#40594d;--line:#a9c0ad;--s:#dd3418;--a:#1c4bd1;--t:#a86a00;--b:#8a1f74;
   --display:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif;--body:"Hanken Grotesk","Helvetica Neue",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--pad:max(20px,4vw)}
@@ -119,14 +119,95 @@ html:not(.js) .night{display:none}
   .tally{gap:24px}.tally dd{font-size:38px}.code{margin-inline:calc(var(--pad)*-1);padding:22px var(--pad);font-size:13.5px;border-radius:0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* two readers */
+.top{position:sticky;top:0;z-index:20;background:var(--paper);align-items:center}
+.switch{display:flex;border:1.5px solid var(--ink);border-radius:99px;padding:3px}
+.top .switch a{padding:7px 18px;border-radius:99px;line-height:1.3;white-space:nowrap}
+.top .switch a:hover{text-decoration:none;background:#bed0c0}
+.top .switch [aria-current],.top .switch [aria-current]:hover{background:var(--ink);color:var(--paper)}
+.js[data-v=devops] #engineers,.js[data-v=engineers] #devops,.js[data-v=devops] .for-eng,.js[data-v=engineers] .for-ops{display:none!important}
+section[id],header[id]{scroll-margin-top:64px}
+html:not(.js) #engineers{border-top:1.5px solid}html:not(.js) #nightbox,html:not(.js) .says fieldset,html:not(.js) .guards,html:not(.js) .fall,html:not(.js) .split,html:not(.js) .dials,html:not(.js) [data-slot],html:not(.js) .beam{display:none}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+.beam{display:block;width:100%;height:clamp(64px,11vw,170px);margin-bottom:-1px}
+.night{padding-top:clamp(20px,4vh,48px)}
+.poster{font-size:clamp(44px,7.4vw,132px)!important;line-height:.93!important;letter-spacing:-.035em;max-width:11em}
+mark{background:#ffc94d;color:var(--ink);padding:.06em .18em;margin:0 -.18em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.letter{padding:clamp(30px,6vh,70px) var(--pad) clamp(70px,12vh,150px);margin-left:calc((100vw - 2*var(--pad))*.2917);max-width:calc(33em + 2*var(--pad));display:grid;gap:18px;font-size:clamp(19px,1.5vw,23px);line-height:1.5}
+.letter .big{font:500 clamp(38px,4.4vw,70px)/1 var(--display);letter-spacing:-.025em;margin-bottom:10px}
+.after{margin-top:26px;max-width:44em}.turn{font:500 clamp(26px,3vw,44px)/1.1 var(--display)}
+/* devops */
+.rack{padding:clamp(40px,8vh,90px) var(--pad) clamp(64px,10vh,130px)}
+.rack ul{list-style:none;margin-top:clamp(30px,6vh,64px)}
+.rack li{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:4px 24px;align-items:center;padding:12px 0}
+.rack s{font:500 clamp(34px,4.8vw,80px)/1.02 var(--display);letter-spacing:-.025em;text-decoration:none;justify-self:start;color:var(--soft);background:linear-gradient(var(--s),var(--s)) 0 56%/100% clamp(3px,.36vw,6px) no-repeat}
+.js .rack s{background-size:0 clamp(3px,.36vw,6px);transition:background-size .55s cubic-bezier(.6,0,.1,1) .15s}.js .rack .seen s{background-size:100% clamp(3px,.36vw,6px)}
+.rack li span{max-width:28em}.keep{margin-top:34px;font-size:clamp(20px,1.7vw,26px);line-height:1.4;max-width:34em}
+.bill{padding:0 var(--pad) clamp(70px,12vh,150px);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:30px 24px;align-items:end}
+.bill h2{font-size:clamp(34px,4.6vw,74px);line-height:.98;margin-bottom:20px}.bill p{max-width:34em}
+.dials{display:grid;gap:18px;margin-top:28px;max-width:34em}.dials label{display:grid;grid-template-columns:1fr auto;font-weight:600;gap:2px 12px}.dials input{grid-column:1/-1;width:100%;height:32px;accent-color:var(--ink)}
+.sum b{display:block;font:500 clamp(72px,10.5vw,190px)/.86 var(--display);letter-spacing:-.05em;font-variant-numeric:lining-nums;margin-bottom:16px;white-space:nowrap}
+.handoff{display:grid;gap:10px;justify-items:start}.night .handoff .main{background:#ffc94d;color:var(--ink);border-color:#ffc94d}.handoff p{font-size:17px;color:#b4cbb9}
+/* engineers */
+.gap{background:var(--ink);color:var(--paper);padding:clamp(24px,5vh,60px) var(--pad) clamp(30px,6vh,70px);overflow:hidden}
+.gap h1{font-size:clamp(32px,3.5vw,58px);line-height:1.02}
+.lines{margin:clamp(30px,6vh,60px) calc(var(--pad)*-1);font-family:var(--mono);font-weight:600;letter-spacing:-.05em;font-size:min(7.3vw,15.5vh)}
+.lines code{display:block;font:inherit;line-height:1.1;padding:0 var(--pad);white-space:nowrap}
+.lines .ghost{color:transparent;-webkit-text-stroke:1.5px #7f9f8f}
+.crack{display:block;background:var(--s);color:#fff;transform:rotate(-4.4deg);margin:.42em -6vw;padding:.2em calc(var(--pad) + 6vw);font:500 .8em/1.1 var(--display);letter-spacing:-.02em;text-align:right}
+.crack b{font-weight:500}
+.js .crack{animation:snap .5s cubic-bezier(.2,1.4,.4,1) .5s backwards}.js .lines .ghost{animation:fade .4s .8s backwards}
+@keyframes snap{from{transform:rotate(-4.4deg) scaleY(0)}}@keyframes fade{from{color:var(--paper);-webkit-text-stroke-color:transparent}}
+.gap p{font-size:clamp(19px,1.6vw,25px);line-height:1.4;max-width:30em;margin-left:auto}
+.pay{padding:0 var(--pad) clamp(64px,11vh,140px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:34px 4vw;align-items:start}
+.pay h2{grid-column:1/-1}.says{display:grid;gap:22px;position:sticky;top:90px}
+.says fieldset,.split fieldset{margin:0}.cuts legend{float:none;margin-bottom:8px}.cuts div{display:flex;flex-wrap:wrap;gap:6px}
+.cuts span{min-width:46px;text-align:center;border:1.5px solid var(--ink)}.cuts .bad span{border-color:var(--s);color:var(--s);font-weight:700}
+.cuts .bad input:checked+span{background:var(--s);color:#fff}.cuts input:disabled+span{opacity:.35;text-decoration:line-through}
+.guards{display:grid;gap:10px}.guards label,.book label{display:grid;grid-template-columns:24px 1fr;gap:10px;cursor:pointer;align-items:start}
+.guards input,.book input{width:22px;height:22px;margin-top:3px;accent-color:var(--ink)}
+.end-state{font-size:clamp(19px,1.5vw,23px);line-height:1.35;min-height:5.4em}.end-state b{display:block;font:500 clamp(28px,2.6vw,42px)/1.08 var(--display);letter-spacing:-.02em;margin-bottom:6px}.end-state.bad b{color:var(--s)}
+.fall{--w:min(46%,400px);min-height:680px}
+.heads{display:grid;grid-template-columns:repeat(4,1fr);width:var(--w);text-align:center;font-weight:600;font-size:16px;line-height:1.15;align-items:end;padding-bottom:10px}
+#fall{list-style:none;position:relative}
+#fall li{display:grid;grid-template-columns:var(--w) minmax(0,1fr);gap:18px;align-items:center;min-height:52px;animation:drop .3s ease-out calc(var(--i)*70ms) backwards}
+@keyframes drop{from{opacity:0;translate:0 -10px}}
+.lanes{position:relative;align-self:stretch;background:linear-gradient(90deg,transparent calc(50% - .75px),#5d7a69 0 calc(50% + .75px),transparent 0) 0/25% 100%}
+.lanes i{position:absolute;top:50%;left:calc((var(--f) + .5)*25%);width:calc(var(--n)*25%);height:3px;margin-top:-1.5px;background:var(--ink)}
+.lanes u{position:absolute;top:50%;left:calc((var(--l) + .5)*25%);width:25px;height:18px;margin:-9px -12px;border-radius:50%;rotate:-20deg;background:var(--ink)}
+.lanes .c0{background:var(--a)}.lanes .c2{background:var(--t)}.lanes .c3{background:var(--b)}
+#fall .same u{background:var(--paper);border:3px solid var(--b)}#fall .bad u{background:var(--s);scale:1.4}#fall .bad i{background:var(--s)}#fall .bad p{color:#b42410;font-weight:600}
+#fall p{padding:7px 0;line-height:1.35}#fall em{font:500 1.35em/1 var(--display);margin-right:4px;font-variant-numeric:lining-nums}
+#fall .stop{display:block;min-height:0;margin:10px 0;padding:9px 16px;background:var(--s);color:#fff;transform:rotate(-1.2deg);font:500 26px/1.1 var(--display)}#fall .stop b{font-weight:500}
+#fall .note p{color:var(--soft)}
+.ways{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:20px}.ways dt{font:500 clamp(28px,2.6vw,42px)/1.1 var(--display);letter-spacing:-.02em;margin-bottom:8px}.ways dd{max-width:26em}
+.copies{padding:0 var(--pad) clamp(50px,8vh,100px)}
+.copies .intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px 24px;align-items:end;margin-bottom:34px}.copies .intro h2{grid-column:1/9}.copies .intro p{grid-column:9/13}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);align-items:stretch;border-block:1.5px solid var(--ink)}
+.split h3{font:500 27px/1.15 var(--display);letter-spacing:-.01em}.copy,.book{padding:24px 0 26px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.copy:last-child{align-items:flex-end;text-align:right}.copy button{background:var(--ink);color:var(--paper);margin-top:auto}.copy button:hover{background:var(--a);border-color:var(--a)}.copy button:disabled{background:none;color:var(--soft);border-color:var(--line);cursor:default}
+.mem{min-height:3.1em}.copy.lost h3{text-decoration:line-through;text-decoration-color:var(--s);text-decoration-thickness:2px}
+.book{background:var(--ink);color:var(--paper);padding:24px 26px 26px;margin:-18px 3vw;position:relative;z-index:1}
+#book{list-style:none;font:15.5px/1.75 var(--mono);min-height:7.2em;width:100%}#book .new{color:#ffc94d;animation:arrive .3s}#book .bad{color:#ff8a70}.book input{accent-color:#ffc94d}.book button:hover{background:var(--paper);color:var(--ink)}
+.copies .end-state{margin:42px 0 34px;max-width:36em}
+.why .code{grid-column:auto}#limits{padding-top:clamp(40px,8vh,90px)}.why{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
+.night .tail h3{font:500 24px/1.2 var(--display);margin-bottom:8px}#tail{list-style:none;font:14px/1.7 var(--mono);white-space:pre;overflow-x:auto;min-height:11.9em}#tail span{color:#8fb3a2}#tail .no{color:#8fb3a2}
+@media(max-width:1040px){.pay{grid-template-columns:minmax(0,1fr)}.says{position:static}.fall{min-height:0}}
+@media(max-width:860px){.letter{margin-left:0}.rack li,.bill,.why,.ways{grid-template-columns:minmax(0,1fr)}.rack li{padding:16px 0}.copies .intro>*{grid-column:1/-1!important}
+  .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px}.book{grid-column:1/-1;grid-row:1;margin:0 calc(var(--pad)*-1);padding-inline:var(--pad)}.split{border-top:0}.gap p{margin-left:0}}
+@media(min-width:861px){.deck{gap:10px}.deck fieldset{gap:2px;margin-left:12px}.deck .main~fieldset:nth-of-type(1){margin-left:auto}.deck fieldset span{padding-inline:11px}}
+@media(max-width:640px){#fall .stop{margin-inline:5px}.top a span{display:none}.top>a{padding-inline:6px 10px;font-size:20px}.top .switch a{padding:8px 13px;font-size:16px}
+  .fall{--w:44%}.heads{height:104px;padding-bottom:8px}.heads span{writing-mode:vertical-rl;rotate:180deg;justify-self:center;text-align:left;font-size:15px}#fall li{gap:12px;min-height:56px}#fall p{font-size:16px}.lanes u{width:20px;height:15px;margin:-7.5px -10px}
+  .copy button{padding:9px 12px;font-size:16px}.mem{min-height:4.6em}.lines{font-size:7.1vw;margin-block:44px}.crack{font-size:1.25em}.end-state{min-height:0}#tail{font-size:13px}}
 </style>
 </head>
 <body>
-<nav class="top" aria-label="Site"><a href="index.html">← All experiments</a><a href="#spec">Fugue, the spec</a></nav>
+<nav class="top" aria-label="Site"><a href="index.html">← <span>All experiments</span></a><div class="switch"><a href="#devops">For DevOps</a><a href="#engineers">For engineers</a></div></nav>
 <main>
+<div class="view" id="devops">
 <header class="open">
   <h1><span>Kill a server.</span> <span>The music keeps going.</span></h1>
-  <p>Four voices are playing a fugue, and each is its own small program on one of three servers. Pull a plug in the middle of a bar. Ship an update at noon. Your app does what the music does: it carries on.</p>
+  <p>Four voices play a fugue. Each is a small program on one of three servers. Pull a plug in the middle of a bar, or ship an update at noon. Your app would do what the music does: carry on.</p>
 </header>
 
 <section class="score" id="killtest" aria-label="The score, one staff per server">
@@ -140,9 +221,14 @@ html:not(.js) .night{display:none}
   <button type="button" class="main" id="sound" aria-pressed="false">Turn the sound on</button>
   <button type="button" id="pause">Pause</button>
   <button type="button" id="ship">Ship an update</button>
-  <fieldset><legend>Each voice keeps its place in</legend>
+  <fieldset><legend>Places are kept in</legend>
     <label><input type="radio" name="keep" value="db" checked><span>the database</span></label>
-    <label><input type="radio" name="keep" value="mem"><span>its server’s memory</span></label>
+    <label><input type="radio" name="keep" value="mem"><span>memory</span></label>
+  </fieldset>
+  <fieldset><legend>Declare a server dead after</legend>
+    <label><input type="radio" name="wait" value=".4" checked><span>0.4 s</span></label>
+    <label><input type="radio" name="wait" value="3"><span>3 s</span></label>
+    <label><input type="radio" name="wait" value="15"><span>15 s</span></label>
   </fieldset>
 </div>
 <div class="news">
@@ -150,27 +236,232 @@ html:not(.js) .night{display:none}
   <dl class="tally"><div><dd id="n-played">0</dd><dt>notes played</dt></div><div><dd id="n-late">0</dd><dt>played late</dt></div><div id="lostbox"><dd id="n-lost">0</dd><dt>lost</dt></div></dl>
 </div>
 
+<section class="letter">
+  <p class="big">You know the night.</p>
+  <p>It’s 2:07 and your phone is buzzing.</p>
+  <p>Checkout is down. The logs say something, but not that.</p>
+  <p>You restart a server. It works again, and nobody can say why.</p>
+  <p>So the report says “improve monitoring”, and everyone goes back to bed.</p>
+  <p>Here’s the thing. <mark>Servers will always die. That was never the problem.</mark></p>
+  <p>The problem is that your cart, your chat room and your half-sold concert hall <b>lived on one.</b></p>
+</section>
+
 <section class="prose" id="spec">
-  <h2>Never go down. Never wonder what happened.</h2>
+  <h2>Give everything in your app a life of its own</h2>
   <div class="text">
-    <p>Fugue is a design for a web framework in <a href="https://davidobando.github.io/gsharp/docs/tour">G#</a>, a young language that runs on .NET. Every cart, document and chat room in your app is a small program with a name. You ask for “hall 42” and never learn, or care, which machine it is on. Lose a machine and it wakes up on another, where it left off.</p>
-    <p>And because every message to it is kept, you can play any of them back: a customer’s broken order, last Friday’s sale, the ten seconds before a crash.</p>
-    <p>Microsoft’s <a href="https://learn.microsoft.com/en-us/dotnet/orleans/overview">Orleans</a> has run programs like that for over a decade, including behind Halo. What it never had is what Phoenix gave Elixir: a pleasant way to build a whole web app on top. Fugue is that missing half.</p>
-    <p>It is a spec, not software. The servers on this page are simulated in your browser, following the rules a real cluster would.</p>
+    <p>In Fugue, every cart, document and chat room is a small program with a name. Nobody has to know which server “hall 42” is on. Lose that server, and the hall wakes up on another one, where it left off.</p>
+    <p>Its history comes along, because every press is kept in Postgres. Remember that for the next part.</p>
+    <p>Microsoft’s <a href="https://learn.microsoft.com/en-us/dotnet/orleans/overview">Orleans</a> has run programs like this for over a decade, including behind Halo. Fugue puts a whole web framework on top.</p>
+    <p><b>It’s a design, not software you can install.</b> The servers on this page are simulated in your browser, following the rules a real cluster would.</p>
+  </div>
+</section>
+<svg class="beam" viewBox="0 0 1440 176" preserveAspectRatio="none" aria-hidden="true" style="background:none"><path fill="#0f231c" d="M0 150L1440 40V177H0Z"/><path fill="#dd3418" d="M0 126.0L250 106.9v24L0 150.0Z"/><path fill="#d98a00" d="M250 82.9L520 62.3v24L250 106.9Z"/><path fill="#1c4bd1" d="M1010 72.8L1300 50.7v24L1010 96.8Z"/><path fill="#8a1f74" d="M1130 39.7L1440 16.0v24L1130 63.7Z"/></svg>
+<div class="slot" data-slot="devops"></div>
+
+<section class="rack" id="run">
+  <h2 class="poster">Now switch off five machines.</h2>
+  <ul>
+    <li><s>The cache</s> <span>Each hall is already in memory, so reading it doesn’t touch the database.</span></li>
+    <li><s>The queue</s> <span>Each hall keeps its own line of waiting messages.</span></li>
+    <li><s>The session store</s> <span>An open page is a small program too, and saves its half-filled form.</span></li>
+    <li><s>The websocket server</s> <span>Every server holds live connections. Any of them will do.</span></li>
+    <li><s>The cron box</s> <span>“Release these seats at 8:02” is saved with the hall and survives a restart.</span></li>
+  </ul>
+  <p class="keep"><b>What stays yours:</b> a load balancer, two or more app servers, and one Postgres that you take very good care of.</p>
+</section>
+
+<section class="cost" id="nights">
+  <h2>Five bad nights, and what you’d do</h2>
+  <dl>
+    <div><dt>A server dies</dt><dd>Nothing, except start a new one. Its halls are silent until the other servers agree it’s gone. With Orleans’ <a href="https://learn.microsoft.com/en-us/dotnet/orleans/implementation/cluster-management">default settings</a> that’s about 15 seconds, so try that setting on the score above.</dd></div>
+    <div><dt>The new version is bad</dt><dd>Ship the old one again, the same way. For a few minutes both versions run side by side, so each must be able to read what the other saved. The build would refuse a release that can’t.</dd></div>
+    <div><dt>Postgres goes down</dt><dd>This is the big one. Open pages keep showing what they had, but every new press is refused, because Fugue won’t say yes to something it can’t save. You fail over to your standby, as you would today.</dd></div>
+    <div><dt>The network splits</dt><dd>A server that’s cut off gets voted out by the rest, and shuts itself down when it finds out. Until then it may show old seats, but it can’t sell one twice.</dd></div>
+    <div><dt>Everybody wants the same hall</dt><dd>That hall’s line gets longer and the others don’t notice. More servers won’t help, since one hall lives in one place. The fix is to split it into sections, and that’s a job for the engineers.</dd></div>
+  </dl>
+</section>
+
+<section class="bill" id="bill">
+  <div>
+    <h2>The bill is mostly disk</h2>
+    <p>Keeping every press is what you pay for being able to go back. You set how long for each kind of program, and one command forgets a person everywhere.</p>
+    <div class="dials">
+      <label>Presses a day <output id="o-press">2 million</output><input type="range" id="r-press" min="0" max="12" value="7"></label>
+      <label>Days you keep them <output id="o-days">90</output><input type="range" id="r-days" min="7" max="365" value="90"></label>
+    </div>
+  </div>
+  <p class="sum" role="status"><b id="o-gb">90 GB</b> <span>of journal in Postgres, before copies and backups. This counts 500 bytes a press with its index, which is our guess and not a measurement.</span></p>
+</section>
+
+<section class="cost" id="watch">
+  <h2>Four numbers on the wall</h2>
+  <dl>
+    <div><dt>The longest wait in any line</dt><dd>One hall in trouble shows here first, by name. Averages would hide it.</dd></div>
+    <div><dt>How long a save takes</dt><dd>Every press waits for one. When Postgres slows down, so does everything else.</dd></div>
+    <div><dt>How many are waking up</dt><dd>A sudden wave means a server just left. A steady one means something keeps crashing.</dd></div>
+    <div><dt>Charges sent but not answered</dt><dd>These are promises to the outside world that are still open. The number should keep falling back to zero.</dd></div>
+  </dl>
+  <p class="after">Orleans already reports its message, activation and health-check counts through .NET’s standard metrics. Line length per hall and open charges would be new in Fugue.</p>
+</section>
+
+<section class="cost" id="honest">
+  <h2>Before you say yes</h2>
+  <dl>
+    <div><dt>Quick to notice means quick to misjudge</dt><dd>Give up on a silent server after three seconds and you will sometimes kill one that was only slow. That’s safe, but its halls all have to move.</dd></div>
+    <div><dt>A backup can’t undo the outside world</dt><dd>One restore brings back every hall, timer and press from the same moment. Cards charged after that moment stay charged, so you’d still have to compare with the card company.</dd></div>
+    <div><dt>Recordings are personal data</dt><dd>Who sat where, and when, is covered by privacy law. The <code>forget</code> command has to reach your backups’ expiry dates as well.</dd></div>
+    <div><dt>Few people have run this</dt><dd>Orleans is well worn. The language on top, G#, is at version 0.6 with one main author, and Fugue itself is still on paper.</dd></div>
+  </dl>
+  <p class="after"><a class="turn" href="#engineers">Now read the engineers’ part</a></p>
+</section>
+</div>
+
+<div class="view" id="engineers">
+<header class="gap">
+  <h1>Your server can die between these two lines</h1>
+  <div class="lines" role="img" aria-label="card.charge(maya, 96). The server dies. order.save()">
+    <code>card.charge(maya, 96)</code>
+    <span class="crack"><b>server dies</b></span>
+    <code class="ghost">order.save()</code>
+  </div>
+  <p>Maya has paid and you have no idea. The page hangs, so Maya presses the button again.</p>
+</header>
+<svg class="beam" viewBox="0 0 1440 176" preserveAspectRatio="none" aria-hidden="true" style="background:#0f231c"><path fill="#d7e4d6" d="M0 150L1440 40V177H0Z"/><path fill="#1c4bd1" d="M0 150.0L170 137.0v24L0 174.0Z"/><path fill="#8a1f74" d="M90 119.1L400 95.4v24L90 143.1Z"/><path fill="#dd3418" d="M1120 40.4L1440 16.0v24L1120 64.4Z"/></svg>
+<section class="letter">
+  <p class="big">You’ve seen this gap.</p>
+  <p>Maybe you left a comment there. Maybe there’s a job that runs at night and “reconciles”.</p>
+  <p>You can swap the lines. Then Maya gets seats and never pays.</p>
+  <p>You can put them in a transaction. The card company isn’t in your database.</p>
+  <p>You can add a queue, a lock and a retry. <mark>Now there are four gaps.</mark></p>
+  <p>The gap itself won’t go away. <b>So write down what you’re about to do, before you do it.</b></p>
+</section>
+
+<section class="pay" id="payment">
+  <h2 class="poster">Stop it at any step. The card is charged once.</h2>
+  <div class="says">
+    <p>Maya buys seats C7 and C8 from hall 42, a small program living on Server A. Choose when that server dies, then follow the payment down the page.</p>
+    <fieldset class="cuts"><legend>Server A dies after step</legend><div id="cuts"></div></fieldset>
+    <div class="guards">
+      <label><input type="checkbox" id="g-intent" checked><span><b>Save before charging.</b> The hall writes down what it’s about to do.</span></label>
+      <label><input type="checkbox" id="g-key" checked><span><b>Put a key on the charge.</b> The card company answers a repeat without charging again.</span></label>
+      <label><input type="checkbox" id="g-stays" checked><span><b>Maya keeps the page open.</b> Untick it and nobody asks again.</span></label>
+    </div>
+    <p class="end-state" id="outcome" role="status"></p>
+  </div>
+  <div class="fall">
+    <div class="heads" aria-hidden="true"><span>Maya</span><span>Hall 42</span><span>Postgres</span><span>Card company</span></div>
+    <ol id="fall"></ol>
   </div>
 </section>
 
+<section class="prose" id="write">
+  <h2>You write the rule. The framework writes the rest.</h2>
+  <div class="text"><p>A hall is one class, and handles one message at a time. So there are no locks, and nothing can change between the check and the lock on the seats.</p><p><code>afterSave</code> does the careful part above. It runs only once the entry is in Postgres, and its key is the hall’s name and the entry’s number. The hall doesn’t wait for the card company. It goes on serving others, and the answer arrives as a message of its own.</p>
+  <p><b>This is proposed code.</b> Fugue is a design for <a href="https://davidobando.github.io/gsharp/docs/tour">G#</a>, a young .NET language, on top of <a href="https://learn.microsoft.com/en-us/dotnet/orleans/overview">Orleans</a>. The demos here run small models of it in your browser.</p></div>
+  <pre class="code" tabindex="0" aria-label="Proposed G# code for a hall and its page"><code><b>@Journaled(Retain: "90d")</b>
+class Hall : Grain {
+    func hold(who Person, seats Seats) {
+        seats.reserve(for: who, until: now + holdFor)
+        <b>later</b>(holdFor) { seats.release(who) }
+    }
+
+    func pay(who Person, seats Seats) {
+        guard seats.held(by: who) else {
+            return refuse("Your hold ran out")
+        }
+        seats.lock(for: who)
+        <b>afterSave</b>(answer: charged) {
+            card.charge(who, seats.price)   <i>// key: hall-42/214</i>
+        }
+    }
+
+    func charged(who Person, receipt Receipt) {
+        seats.sell(to: who)
+    }
+}
+
+<i>// everyone looking at the hall sees each change</i>
+async func hallPage(view LiveView, hall Hall) {
+    <b>scope</b> {                   <i>// stops when they close the page</i>
+        await for change in hall.changes() {
+            await view.push(view.diff(seatMap(change)))
+        }
+    }
+}</code></pre>
+  <dl class="from">
+    <div><dt>From Orleans</dt><dd>Grains, the small programs that wake up when called, on any server.</dd></div>
+    <div><dt>From Phoenix</dt><dd>Pages rendered on the server, with only the changed HTML sent to the browser.</dd></div>
+    <div><dt>From G#</dt><dd><code>scope</code> blocks, so the indentation shows what stops together.</dd></div>
+    <div><dt>New in Fugue</dt><dd>Presses with numbers. Orleans doesn’t remember which messages it <a href="https://learn.microsoft.com/en-us/dotnet/orleans/implementation/messaging-delivery-guarantees">already delivered</a>, because storing them costs too much. Fugue stores them anyway for the replay, so a repeated press gets its first answer.</dd></div>
+  </dl>
+</section>
+
+<section class="prose" id="saved">
+  <h2>What moves when a hall moves</h2>
+  <div class="text">
+    <p><b>Every press</b> is a numbered entry, saved before anyone gets an answer.</p>
+    <p><b>A picture of the hall</b> is saved every 200 entries. Waking up means loading the newest picture and running at most 199 entries on top.</p>
+    <p><b>Timers</b> are entries with a time on them. Nothing counts down in memory.</p>
+    <p><b>The connection to each browser</b> is not saved. The page reconnects, says which change it saw last and gets the rest.</p>
+  </div>
+  <dl class="ways">
+    <div><dt>In a crash</dt><dd>The others vote the server out. The next message for hall 42 wakes it elsewhere, from Postgres.</dd></div>
+    <div><dt>In a release</dt><dd>The hall finishes its message, then hands its memory straight to the next server. Orleans calls this <a href="https://learn.microsoft.com/en-us/dotnet/orleans/grains/grain-lifecycle#grain-migration">grain migration</a>.</dd></div>
+    <div><dt>On a quiet day</dt><dd>Nobody calls, so the hall goes to sleep and takes no memory. The first caller waits a moment longer.</dd></div>
+  </dl>
+</section>
+
+<section class="copies" id="copies">
+  <div class="intro"><h2 class="poster">Two halls. Both think they’re the real one.</h2>
+  <p>The cable between the servers is cut, though both can still reach Postgres. Server B thinks A is dead and has woken its own hall 42. For a few seconds there are two. Sell C7 on both.</p></div>
+  <div class="split">
+    <div class="copy" id="copy-a"><h3>Hall 42 on Server A</h3><p class="mem"></p><button type="button">Sell C7 to Maya</button></div>
+    <div class="book"><h3>The journal in Postgres</h3><ol id="book"></ol><label><input type="checkbox" id="g-num" checked><span>One entry per number</span></label><button type="button" id="mend">Start over</button></div>
+    <div class="copy" id="copy-b"><h3>Hall 42 on Server B</h3><p class="mem"></p><button type="button">Sell C7 to Ken</button></div>
+  </div>
+  <p class="end-state" id="split-says" role="status"></p>
+  <div class="why"><pre class="code" tabindex="0" aria-label="SQL for the journal table"><code>create table journal (
+  grain text,
+  n     bigint,
+  entry jsonb,
+  <b>primary key (grain, n)</b>
+);</code></pre>
+  <p>Orleans works hard to keep one copy, and since version 9 its <a href="https://learn.microsoft.com/en-us/dotnet/orleans/implementation/grain-directory">directory of who lives where</a> is strongly consistent. But a server that’s cut off can go on for a while before it hears it was voted out. So Fugue leaves the last word to the oldest trick in the database. A copy that loses throws its memory away and reads the journal again. Until it tries to write, it can still show an old seat map.</p></div>
+</section>
+
+<svg class="beam" viewBox="0 0 1440 176" preserveAspectRatio="none" aria-hidden="true" style="background:none"><path fill="#0f231c" d="M0 150L1440 40V177H0Z"/><path fill="#8a1f74" d="M120 116.8L470 90.1v24L120 140.8Z"/><path fill="#1c4bd1" d="M0 150.0L190 135.5v24L0 174.0Z"/><path fill="#d98a00" d="M960 52.7L1240 31.3v24L960 76.7Z"/><path fill="#dd3418" d="M1240 55.3L1440 40.0v24L1240 79.3Z"/></svg>
+<div class="slot" data-slot="engineers"></div>
+
+<section class="cost" id="limits">
+  <h2>Where it gets hard</h2>
+  <dl>
+    <div><dt>One hall has a top speed</dt><dd>If a message takes 5 milliseconds with its save, one hall can do 200 a second and no more. Saving several entries in one trip helps. After that you split the hall, and Fugue would have to make that routine.</dd></div>
+    <div><dt>Two halls are not one transaction</dt><dd>Swapping a seat between halls means a hold in one, a hold in the other, then two confirmations, and a way back if the second fails. You write that way back.</dd></div>
+    <div><dt>Not everyone honours your key</dt><dd>Stripe does, and <a href="https://docs.stripe.com/api/idempotent_requests">may drop a key</a> after 24 hours. A mail service without keys leaves you a choice: maybe two emails, or maybe none.</dd></div>
+    <div><dt>Old entries outlive old code</dt><dd>You can rename a message, but last month’s entries still use the old name. Every change needs a line that reads the old shape for as long as you keep the recordings.</dd></div>
+    <div><dt>A replay can’t guess people</dt><dd>It shows what the hall would have done with the same presses. Under another rule, some people would have pressed something else.</dd></div>
+    <div><dt>Grains are not Erlang processes</dt><dd>Mailboxes work differently and the first call to a sleeping grain is slower. Erlang veterans will find the places where the comparison bends.</dd></div>
+    <div><dt>Live pages took Phoenix years</dt><dd>Reconnecting, half-filled forms and slow networks were solved release by release. Fugue inherits the homework, not the answers.</dd></div>
+    <div><dt>The tools are young</dt><dd>G# is at version 0.6 with one main author, and AI models have barely seen it. Orleans also leans on features that .NET’s ahead-of-time compiler can’t handle, so the smallest builds have to wait.</dd></div>
+  </dl>
+  <p class="after"><a class="turn" href="#devops">Now read the DevOps part</a></p>
+</section>
+</div>
+
+<div id="nightbox">
 <section class="night" id="recorder">
-  <div class="intro"><h2>Go back to the moment it broke</h2>
-  <p>Seats for the fugue went on sale at eight. By ten past, eighteen of them had two owners. In most apps you would be guessing from logs. Fugue kept every press, so drag the evening back, change the rule, and play the same night again.</p></div>
+  <div class="intro for-ops"><h2>It’s 2 a.m. Go straight to the minute it broke.</h2>
+  <p>Seats went on sale at eight. By ten past, eighteen of them had two owners. You don’t have to guess from logs, because every press was kept. Drag the evening back, press a red seat, and send the exact minute to whoever wrote the rule.</p></div>
+  <div class="intro for-eng"><h2>Fix the rule. Play the same night again.</h2>
+  <p>A replay feeds the saved presses to your code, old or new. Three things never run a second time: the clock, the dice and the outside world. Their answers are read from the journal, so no card is charged and no email goes out.</p></div>
   <div class="house">
     <div><div class="hallbox"><svg id="seats" viewBox="60 58 780 470" role="group" aria-label="The hall, 136 seats"></svg><div class="now"><b id="clock">8:00:00</b><span id="sofar"></span></div></div>
     <ul class="key"><li><i></i>on hold</li><li><i class="b"></i>sold</li><li><i class="c"></i>sold twice</li></ul>
   <div class="strip"><svg id="stave" aria-hidden="true"></svg><input type="range" id="when" min="0" max="600" value="0" aria-label="Rewind the evening"></div>
-  <div class="acts"><button type="button" class="main" id="again">Play the evening again</button><button type="button" id="find">Take me to where it broke</button><button type="button" id="undo" hidden>Put the old rule back</button><p>Each note is one press of a button. The replay keeps what people pressed, though with other rules some would have pressed something else.</p></div>
+  <div class="acts"><button type="button" class="main" id="again">Play the evening again</button><button type="button" id="find">Take me to where it broke</button><button type="button" id="undo" class="for-eng" hidden>Put the old rule back</button><p>Each note is one press of a button. The people and the hall are made up.</p></div>
     </div>
     <div class="side"><div id="tale" aria-live="polite"></div>
-<div class="rule" tabindex="0" role="group" aria-label="The hall’s rules. You can change them.">class Hall : Grain {
+<div class="rule for-eng" tabindex="0" role="group" aria-label="The hall’s rules. You can change them.">class Hall : Grain {
     let holdFor = seconds(<input id="hold" type="number" min="5" max="600" step="10" value="120" aria-label="Seconds a seat is held">)
     let most = <input id="most" type="number" min="1" max="9" value="4" aria-label="Most seats for one person">
 
@@ -181,51 +472,13 @@ html:not(.js) .night{display:none}
         seats.sell(to: who)
     }
 }</div>
-    <p id="verdict" role="status"></p></div>
+    <p id="verdict" class="for-eng" role="status"></p>
+    <div class="tail for-eng"><h3>The journal at this moment</h3><ol id="tail"></ol></div>
+    <div class="handoff for-ops"><button type="button" class="main" id="handoff">Copy a link to this minute</button><p id="handed" role="status">It opens the engineers’ side at the same moment, with the rule next to it.</p></div></div>
   </div>
 </section>
-
-<section class="prose" style="padding-top:clamp(56px,9vh,110px)">
-  <h2>One small program for each thing in your app</h2>
-  <div class="text"><p>That hall is one class. So is every cart, document, chat room and open page. Each one handles a single message at a time, so there are no locks. Each one is already its own cache, queue and session store, so you run none of those. You start one program per server and one Postgres database.</p><p>A page is one of them too. When a server dies, people’s half-typed forms come back on another.</p></div>
-  <pre class="code" tabindex="0" aria-label="G# code for a hall and its page"><code><b>@Journaled(Retain: "90d")</b>   <i>// keep every press, for the rewind</i>
-class Hall : Grain {
-    func hold(who Person, seats Seats) {
-        seats.reserve(for: who, until: now + holdFor)
-        <b>later</b>(holdFor) { seats.release(who) }
-    }
-}
-
-<i>// everyone looking at the hall sees each change</i>
-async func hallPage(view LiveView, hall Hall) {
-    <b>scope</b> {                  <i>// stops when they close the page</i>
-        await for change in hall.changes() {
-            await view.push(view.diff(seatMap(change)))
-        }
-    }
-}</code></pre>
-  <dl class="from">
-    <div><dt>From Orleans</dt><dd>Grains that wake up when called, on any server, with their state loaded from the database.</dd></div>
-    <div><dt>From Phoenix</dt><dd>Pages rendered on the server, with only the changed HTML sent to the browser. Presence and channels come built in.</dd></div>
-    <div><dt>From G#</dt><dd><code>scope</code> blocks that show in the indentation what fails together, and message types the compiler checks you handled in full.</dd></div>
-    <div><dt>Only in Fugue</dt><dd>Screens that are grains, a generator that writes the grain, its page and its route in one go, and replay for any of them, with today’s rules or tomorrow’s.</dd></div>
-  </dl>
-</section>
-
-<section class="cost" id="honest">
-  <h2>What it would cost you</h2>
-  <dl>
-    <div><dt>Real failures take longer to notice</dt><dd>This page spots a dead server in 0.4 seconds. Orleans waits for several missed health checks first, which its <a href="https://learn.microsoft.com/en-us/dotnet/orleans/implementation/cluster-management">default settings</a> stretch to many seconds. You can tighten that, at the risk of declaring a slow server dead.</dd></div>
-    <div><dt>One grain does one thing at a time</dt><dd>That removes locks and also caps how busy one grain can get. A room with a million followers has to be split up, and Fugue would have to make the splitting routine.</dd></div>
-    <div><dt>Two grains can disagree</dt><dd>Changing two of them in one gesture is not a transaction by default. Postgres stays the source of truth, and the docs should say so on page one.</dd></div>
-    <div><dt>A replay is not a time machine</dt><dd>Playing old presses through a new rule shows what the hall would have done. It can’t show what people would have done, and it never sends a second email or charges a card twice, because those are switched off in a replay.</dd></div>
-    <div><dt>Recording everything fills disks</dt><dd>Rewind is a promise about storage and about privacy law. Recording is priced per grain type, and a <code>forget</code> command removes one person from every recording.</dd></div>
-    <div><dt>Grains are not Erlang processes</dt><dd>Mailboxes work differently and the first call to a sleeping grain is slower. Erlang veterans will find the places where the comparison bends.</dd></div>
-    <div><dt>Live pages took Phoenix years</dt><dd>Reconnecting, recovering half-filled forms and hiding slow networks were earned release by release. Fugue inherits the homework, not the answers.</dd></div>
-    <div><dt>The language is young</dt><dd>G# is at version 0.6 with one main author, and AI models have barely seen it. The parts underneath are ordinary .NET, which limits the damage if it stalls.</dd></div>
-    <div><dt>The smallest builds have to wait</dt><dd>Orleans still leans on features that .NET’s ahead-of-time compiler can’t handle. Fugue would ship as one larger file first.</dd></div>
-  </dl>
-</section>
+<svg class="beam" viewBox="0 0 1440 176" preserveAspectRatio="none" aria-hidden="true" style="background:#0f231c"><path fill="#d7e4d6" d="M0 150L1440 40V177H0Z"/><path fill="#1c4bd1" d="M0 150.0L170 137.0v24L0 174.0Z"/><path fill="#8a1f74" d="M90 119.1L400 95.4v24L90 143.1Z"/><path fill="#dd3418" d="M1120 40.4L1440 16.0v24L1120 64.4Z"/></svg>
+</div>
 </main>
 <footer class="end"><span>Fugue is one of three G# studies, with <a href="chord.html">Chord</a> and <a href="realbook.html">Realbook</a>.</span><a href="index.html">All experiments</a></footer>
 <script>
@@ -269,7 +522,7 @@ function note(v, turn, enter = VOICES[v].enter) {
 }
 
 /* ---------- The cluster ---------- */
-const DETECT = .4 / STEP, WAKE = .12 / STEP;
+let DETECT = .4 / STEP; const WAKE = .12 / STEP;
 const servers = 'ABC'.split('').map(n => ({ name: n, up: true, spans: [{ from: -1e4, to: null }], snap: null, vib: 0, grown: -1e4 }));
 let voices, pos, keep = 'db', played, late, lost, log;
 function begin() {
@@ -292,7 +545,7 @@ function unplug(i) {
   const names = cap(list(hit.map(g => VOICES[g.v].name.toLowerCase())));
   if (!servers.some(x => x.up)) say('Every server is down, so the piece is holding its breath. Start one and it goes on from the same note.');
   else if (!hit.length) say(`Server ${s.name} went down. No voice was living there, so nothing changed.`);
-  else say(`Server ${s.name} went down. ${names} ${hit.length > 1 ? 'have' : 'has'} nowhere to play.`);
+  else say(`Server ${s.name} went down. ${names} ${hit.length > 1 ? 'have' : 'has'} nowhere to play.${DETECT * STEP > 1 ? ` The others will wait ${Math.round(DETECT * STEP)} seconds before they believe it.` : ''}`);
   paint();
 }
 function plug(i) {
@@ -471,12 +724,12 @@ function count() {
 }
 let playing = !still, seen = true, prev = 0, raf = 0, touched = false, act = 0;
 function frame(now) {
-  raf = 0; const dt = Math.min(.1, (now - prev) / 1000); prev = now;
+  raf = 0; if (!W) return; const dt = Math.min(.1, (now - prev) / 1000); prev = now;
   if (playing && servers.some(s => s.up)) { pos += dt / STEP; run(pos + .06 / STEP); }
   if (!touched && playing) attract();
-  draw(now); count(); if (seen) raf = requestAnimationFrame(frame);
+  draw(now); count(); if (seen && box.clientWidth) raf = requestAnimationFrame(frame);
 }
-const kick = () => { if (!raf && seen) { prev = performance.now(); raf = requestAnimationFrame(frame); } };
+const kick = () => { if (!raf && seen && box.clientWidth) { prev = performance.now(); raf = requestAnimationFrame(frame); } };
 // Until someone takes over, the page shows the trick by itself.
 function attract() {
   const t = pos - act;
@@ -493,22 +746,23 @@ soundB.addEventListener('click', async () => {
   if (!sound) ac.suspend();
   soundB.textContent = sound ? 'Turn the sound off' : 'Turn the sound on'; soundB.setAttribute('aria-pressed', sound);
 });
+$$('input[name=wait]').forEach(r => r.addEventListener('change', () => { hands(); DETECT = +r.value / STEP; say(+r.value > 10 ? 'That’s about what Orleans does unless you change it. Slow to notice, and seldom wrong. Pull a plug and count along.' : +r.value > 1 ? 'Three seconds is quick for a real cluster. Now and then it would give up on a server that was only slow.' : 'Fast enough to hear the trick. A real cluster would need longer to be sure.'); }));
 $$('input[name=keep]').forEach(r => r.addEventListener('change', () => {
   hands(); keep = r.value; servers.forEach((s, i) => { if (!s.up) { s.up = true; revive(i); } }); begin(); paint();
   say(keep === 'db' ? 'From the top. Each voice saves its place in the database after every note.' : 'From the top. Each voice now keeps its place only in its server’s memory. Pull a plug and see.');
   if (!playing) toggle(true);
 }));
 new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) kick(); else if (raf) { cancelAnimationFrame(raf); raf = 0; } }).observe(box);
-addEventListener('resize', () => { measure(); draw(performance.now()); });
+const refit = () => { if (!box.clientWidth) return; measure(); draw(performance.now()); }; addEventListener('resize', refit);
 let shipping = false, edition = 1;
 $('#ship').addEventListener('click', async () => { // move the voices off, swap the server, move them back
   if (shipping) return; hands(); shipping = true; edition++; if (!playing) toggle(true); const b = $('#ship'), nap = ms => new Promise(r => setTimeout(r, ms)); b.disabled = true;
   for (let i = 0; i < 3; i++) { const s = servers[i]; if (s.up && servers.filter(x => x.up).length > 1) { for (const g of voices) if (g.srv === i && g.wake === null) g.srv = quietest(i); s.up = false; s.spans[s.spans.length - 1].to = pos; hush(i); say(`Server ${s.name} is getting version ${edition}. Its voices stepped over to the others first.`); paint(); await nap(1500); } if (!s.up) plug(i); await nap(500); }
   say(`Version ${edition} is on all three servers. Nobody missed a note.`); shipping = false; b.disabled = false; paint();
 });
-begin(); measure(); pos = 0;
+begin(); if (box.clientWidth) measure(); pos = 0;
 for (let p = 0; p < 118; p += .5) { pos = p; run(p); } played = late = lost = 0; act = pos - 30; // open mid-piece
-paint(); if (still) pauseB.textContent = 'Play'; draw(performance.now()); kick();
+paint(); if (still) pauseB.textContent = 'Play'; if (box.clientWidth) draw(performance.now()); kick();
 window.fugue = { servers, unplug, plug, get voices() { return voices; }, get pos() { return pos; }, tally: () => ({ played, late, lost }), run: n => { for (let i = 0; i < n * 4; i++) { if (servers.some(s => s.up)) pos += .25; run(pos); } draw(performance.now()); count(); } };
 
 /* ---------- The ticket sale: one hall grain, every button press journaled ---------- */
@@ -569,8 +823,18 @@ function evening(seed = 11) {
   const quiet = () => { $('#tale').innerHTML = `<h3>${t >= LAST ? now.twice ? 'It went wrong somewhere' : 'A good night' : 'On sale now'}</h3><p>${now.twice ? 'The red seats belong to two people. Press one to hear its whole story.' : t >= LAST ? 'Every seat has one owner, or none. Press any seat to hear its story.' : 'Press any seat to hear its whole story.'}</p>`; };
   function show() {
     now = hall(night, rule, t); now.seat.forEach((s, i) => { const k = (s.sold.length > 1 ? 'twice' : s.sold.length ? 'sold' : s.hold && s.hold.end > t ? 'held' : 'free') + (pick === i ? ' on' : ''); if (dots[i].getAttribute('class') !== k) dots[i].setAttribute('class', k); });
-    $('#clock').textContent = clock(t); $('#sofar').textContent = `${now.sold} seats sold, ${now.twice || 'none'} of them twice`; $('#sofar').className = now.twice ? 'bad' : ''; if (+tape.value !== Math.round(t)) tape.value = Math.round(t); tape.setAttribute('aria-valuetext', clock(t)); head(); pick === null ? quiet() : tell(pick);
+    $('#clock').textContent = clock(t); $('#sofar').textContent = `${now.sold} seats sold, ${now.twice || 'none'} of them twice`; $('#sofar').className = now.twice ? 'bad' : ''; if (+tape.value !== Math.round(t)) tape.value = Math.round(t); tape.setAttribute('aria-valuetext', clock(t)); head(); pick === null ? quiet() : tell(pick); tail();
   }
+  function tail() { // the raw entries the picture above is made from
+    const all = hall(night, rule, t).said, from = Math.max(0, all.length - 7);
+    $('#tail').innerHTML = all.slice(from).map((e, i) => { const bad = e.clash && !e.no; return `<li${bad ? ' class="bad"' : e.no ? ' class="no"' : ''}><span>#${String(from + i + 1).padStart(3, '0')}</span> ${clock(e.t)} ${e.do.padEnd(4)} ${e.who.padEnd(6)} ${e.seats.map(s => SEATS[s].name).join(' ')}${e.no ? '  refused' : bad ? '  twice' : ''}</li>`; }).join('') || '<li>Nothing yet.</li>';
+  }
+  $('#handoff').addEventListener('click', async () => {
+    const url = `${location.origin}${location.pathname}#engineers/${Math.round(t)}${pick === null ? '' : '/' + SEATS[pick].name}`, says = $('#handed');
+    try { await navigator.clipboard.writeText(url); says.textContent = `Copied. It opens the engineers’ side at ${clock(t)}${pick === null ? '' : `, on seat ${SEATS[pick].name}`}.`; }
+    catch { says.innerHTML = `Copying is blocked here, so <a href="${url}">open the link</a> instead.`; }
+  });
+
   function verdict() {
     const r = hall(night, rule), v = $('#verdict'); if (same()) { v.innerHTML = `<b>What really happened.</b> ${r.twice} seats were sold twice.`; return; }
     const no = [r.refused.late && `${r.refused.late} people who paid late were turned away`, r.refused.taken && `${r.refused.taken} ${r.refused.taken > 1 ? 'people' : 'person'} found the seat still held and had to look again`, r.refused.most && `${r.refused.most} asked for too many seats`].filter(Boolean);
@@ -593,8 +857,128 @@ function evening(seed = 11) {
   $('#undo').addEventListener('click', () => { Object.assign(rule, FIRST_RULE); $('#hold').value = rule.hold; $('#most').value = rule.most; stop(); t = LAST; changed(); });
   new IntersectionObserver((e, o) => { if (!e[0].isIntersecting || begun) return; o.disconnect(); play(0); }, { threshold: .45 }).observe($('.night'));
   let w = 0; addEventListener('resize', () => { if (w !== innerWidth) { w = innerWidth; score(); } }); if (still) t = LAST; changed();
-  window.fugue.night = { hall, night, rule };
+  window.fugue.night = { refit: () => { if (stave.clientWidth) score(); }, open(at, seat) { stop(); t = at; pick = seat; show(); },  hall, night, rule };
 }
+})();
+</script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- One payment, stopped wherever you like ----------
+   Lanes: 0 Maya, 1 the hall, 2 Postgres, 3 the card company. */
+function pay({ cut = 0, intent = true, key = true, stays = true }) {
+  const rows = [], journal = [], keys = new Set(); let charges = 0, server = 'A';
+  const DIED = {};
+  const step = (id, from, to, text, act, kind) => { rows.push({ id: server === 'A' ? id : 0, from, to, text, kind, server }); if (act) act(); if (server === 'A' && id === cut) throw DIED; };
+  const next = () => 214 + journal.length;
+  const charge = k => { if (key && keys.has(k)) { step(4, 1, 3, `Charge €96 again, key ${k}. “Seen that key. Already paid.”`, null, 'same'); return; } step(4, 1, 3, key ? `Charge €96, key ${k}` : charges ? 'Charge €96 a second time' : 'Charge €96, with no key', () => { charges++; keys.add(k); }, charges ? 'bad' : 'money'); };
+  const settle = () => step(5, 1, 2, `Save #${next()}: paid, C7 and C8 are sold`, () => journal.push('sold'));
+  const answer = () => step(6, 1, 0, 'Here are your tickets');
+  function press(again) {
+    step(1, 0, 1, again ? 'The page reconnects and sends press 7f3 again' : 'Pay for C7 and C8. This is press 7f3');
+    if (journal.includes('sold')) { step(6, 1, 0, 'Press 7f3 is in the journal. Same tickets as before', null, 'same'); return; }
+    step(2, 1, 1, 'Is the hold still good? Yes');
+    if (intent) step(3, 1, 2, `Save #${next()}: Maya is paying, lock the seats`, () => journal.push('paying'));
+    charge(intent ? 'hall-42/214' : 'press-7f3'); settle(); answer();
+  }
+  try { press(false); } catch (e) {
+    if (e !== DIED) throw e;
+    server = 'B'; const last = journal.length ? `reads the journal up to #${213 + journal.length}` : 'finds nothing new in the journal';
+    rows.push({ stop: true, text: 'Server A dies' });
+    if (cut === 6) rows.push({ note: true, text: 'Maya has the tickets already. The hall wakes up when somebody calls.' });
+    else if (journal.length || stays) {
+      rows.push({ from: 2, to: 1, server, text: `Hall 42 wakes on Server B and ${last}` });
+      if (journal.length && !journal.includes('sold')) { charge('hall-42/214'); settle(); if (stays) answer(); else rows.push({ note: true, text: 'Maya is gone. The tickets are waiting in the account.' }); }
+      else if (stays) press(true); else rows.push({ note: true, text: 'Maya is gone. The tickets are waiting in the account.' });
+    } else rows.push({ note: true, text: 'Maya is gone and nothing was written down. Nobody will look at this again.' });
+  }
+  return { rows, charges, ticket: journal.includes('sold') };
+}
+const fair = r => r.charges === (r.ticket ? 1 : 0);
+const said = r => r.charges > 1 ? '<b>Charged twice for one pair of tickets.</b> Maya will find out before you do.'
+  : r.charges && !r.ticket ? '<b>Charged, and no tickets.</b> Only the card company knows.'
+  : !r.charges ? '<b>Not charged, no tickets.</b> A pity, but fair.' : '<b>Charged once, tickets in hand.</b>';
+{
+  const NAMES = ['1, the press', '2, the check', '3, the first save', '4, the charge', '5, the second save', '6, the tickets'], box = $('#cuts'); let cut = 4;
+  box.innerHTML = NAMES.map((n, i) => `<label><input type="radio" name="cut" value="${i + 1}" aria-label="Step ${n}"${i === 3 ? ' checked' : ''}><span>${i + 1}</span></label>`).join('') + '<label><input type="radio" name="cut" value="0"><span>never</span></label>';
+  const chips = [...box.querySelectorAll('input')];
+  function draw(quietly) {
+    const set = { intent: $('#g-intent').checked, key: $('#g-key').checked, stays: $('#g-stays').checked };
+    if (!set.intent && cut === 3) { cut = 4; chips[3].checked = true; } chips[2].disabled = !set.intent;
+    let wrong = 0; chips.forEach(c => { const bad = !c.disabled && !fair(pay({ ...set, cut: +c.value })); wrong += bad; c.parentNode.classList.toggle('bad', bad); });
+    const r = pay({ ...set, cut }), out = $('#outcome');
+    $('#fall').innerHTML = r.rows.map((e, i) => {
+      const d = `style="--i:${quietly ? 0 : i};--f:${Math.min(e.from, e.to)};--n:${Math.abs(e.to - e.from)};--l:${e.to}"`;
+      if (e.stop) return `<li class="stop" ${d}><b>${e.text}</b></li>`;
+      if (e.note) return `<li class="note" ${d}><span class="lanes"></span><p>${e.text}</p></li>`;
+      return `<li class="${e.kind || ''} ${e.server === 'B' ? 'b' : ''}" ${d}><span class="lanes" aria-hidden="true"><i class="${e.to < e.from ? 'l' : ''}"></i><u class="c${e.to}"></u></span><p>${e.id ? `<em>${e.id}</em> ` : ''}${e.text}</p></li>`;
+    }).join('');
+    out.innerHTML = said(r) + ` <span>${wrong ? `With these settings, ${wrong > 1 ? wrong + ' places to stop go wrong. They’re' : 'one place to stop goes wrong. It’s'} marked in red.` : 'With these settings, no place to stop goes wrong.'}</span>`; out.classList.toggle('bad', !fair(r));
+  }
+  chips.forEach(c => c.addEventListener('change', () => { cut = +c.value; draw(); }));
+  ['#g-intent', '#g-key', '#g-stays'].forEach(s => $(s).addEventListener('change', () => draw())); draw();
+}
+
+/* ---------- Two copies of hall 42 ---------- */
+function split() {
+  return { book: [], a: { read: 213, sold: null, asleep: false }, b: { read: 213, sold: null, asleep: false } };
+}
+function sell(s, me, who, numbered) { // a copy decides from memory, then has to get its entry into the journal
+  const c = s[me]; if (c.sold) return 'done';
+  if (numbered && s.book.length) { c.read = 213 + s.book.length; c.sold = s.book[0].who; c.lost = true; return 'refused'; }
+  s.book.push({ n: c.read + 1, who, me }); c.read++; c.sold = who; return 'sold';
+}
+{
+  let s = split(), numbered = true; const says = $('#split-says'), names = { a: 'Maya', b: 'Ken' };
+  function draw() {
+    $('#book').innerHTML = '<li>#212 hold Rosa D4</li><li>#213 pay Rosa D4</li>' + s.book.map(e => `<li class="new${!numbered && s.book.length > 1 ? ' bad' : ''}">#${e.n} sell C7 to ${e.who}</li>`).join('');
+    for (const k of ['a', 'b']) { const c = s[k], el = $('#copy-' + k); el.classList.toggle('lost', !!c.lost); el.querySelector('.mem').textContent = c.lost ? `Read up to #${c.read}. C7 belongs to ${c.sold}.` : c.sold ? `Read up to #${c.read}. C7 sold to ${c.sold}.` : `Read up to #${c.read}. C7 is free.`; el.querySelector('button').disabled = !!c.sold; }
+  }
+  const idle = () => { says.classList.remove('bad'); says.innerHTML = numbered ? 'Both copies have read up to #213, and both believe C7 is free.' : 'Without numbers, Postgres takes whatever it’s given. Sell C7 on both.'; };
+  function go(k) {
+    const r = sell(s, k, names[k], numbered), srv = k.toUpperCase(); draw(); says.classList.toggle('bad', !numbered && s.book.length > 1);
+    says.innerHTML = r === 'refused' ? `<b>#214 is taken.</b> Postgres turns Server ${srv} down. That copy forgets what it knew, reads the journal and tells ${names[k]} the seat is gone.`
+      : s.book.length > 1 ? '<b>C7 is sold twice.</b> Both copies followed the rules, and nobody told either of them no.' : `<b>Server ${srv} got there first.</b> The other copy still believes C7 is free. Try to sell it there too.`;
+  }
+  $('#copy-a button').addEventListener('click', () => go('a')); $('#copy-b button').addEventListener('click', () => go('b'));
+  const reset = () => { s = split(); draw(); idle(); };
+  $('#mend').addEventListener('click', reset); $('#g-num').addEventListener('change', e => { numbered = e.target.checked; reset(); }); reset();
+}
+
+/* ---------- The bill ---------- */
+{
+  const PRESSES = [1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8], p = $('#r-press'), d = $('#r-days');
+  const words = n => n >= 1e6 ? n / 1e6 + ' million' : n.toLocaleString('en');
+  const f = () => { const gb = PRESSES[p.value] * d.value * 500 / 1e9, big = gb >= 1000; $('#o-press').textContent = words(PRESSES[p.value]); $('#o-days').textContent = d.value; $('#o-gb').textContent = (big ? (gb / 1000).toFixed(gb < 1e4 ? 1 : 0) : gb < 10 ? gb.toFixed(1) : Math.round(gb)) + (big ? ' TB' : ' GB'); p.setAttribute('aria-valuetext', words(PRESSES[p.value])); };
+  p.addEventListener('input', f); d.addEventListener('input', f); f();
+}
+
+/* ---------- Two readers, one page ---------- */
+const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, night = $('#nightbox');
+function paint(v) {
+  root.dataset.v = v; $(`[data-slot=${v}]`).append(night);
+  $$('.switch a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  dispatchEvent(new Event('resize')); window.fugue.night.refit();
+}
+function where() { // "#engineers/151/C7" opens the replay at 8:02:31 on seat C7
+  const [id, at, seat] = location.hash.slice(1).split('/'), el = id && document.getElementById(id), view = el && el.closest('.view');
+  return { v: view ? view.id : root.dataset.v || 'devops', el: view === el ? null : el, at: at === undefined ? null : Math.max(0, Math.min(600, +at || 0)), seat };
+}
+function go(first) {
+  const w = where(), change = w.v !== root.dataset.v, act = () => {
+    paint(w.v); if (first && !location.hash) return;
+    if (w.at !== null) { const i = [...'ABCDEFGH'].indexOf((w.seat || '')[0]), k = parseInt((w.seat || '').slice(1), 10) - 1; let n = null; if (i >= 0 && k >= 0 && k < 10 + i * 2) { n = k; for (let r = 0; r < i; r++) n += 10 + r * 2; } window.fugue.night.open(w.at, n); $('#recorder').scrollIntoView({ behavior: 'instant' }); }
+    else if (w.el) w.el.scrollIntoView({ behavior: 'instant' }); else scrollTo({ top: 0, behavior: 'instant' });
+  };
+  if (change && !first && !calm && document.startViewTransition) { const vt = document.startViewTransition(act); vt.ready.catch(() => {}); vt.finished.catch(() => {}); } else act();
+}
+history.scrollRestoration = location.hash.includes('/') ? 'manual' : 'auto';
+addEventListener('hashchange', () => go(false)); go(true); if (location.hash) addEventListener('load', () => go(true), { once: true });
+$$('.switch a, .turn').forEach(a => a.addEventListener('click', () => { if (location.hash === a.hash) scrollTo({ top: 0 }); }));
+if (!calm) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { threshold: .6 }); $$('.rack li').forEach(l => io.observe(l)); } else $$('.rack li').forEach(l => l.classList.add('seen'));
+Object.assign(window.fugue, { pay, fair, split, sell });
 })();
 </script>
 </body>
