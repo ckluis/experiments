@@ -21,7 +21,7 @@ E.places.battle = { data: ['flats'], mood: MOOD, grade: { exposure: .98, bloom: 
     // the leviathan
     const ribs = []; for (let k = 0; k < 7; k++) { const z = -1.4 - k * 3.1, s = 1.1 - Math.abs(k - 2.5) * .06; ribs.push([11.6 * s, -.3, z, 0, s], [-11.6 * s, -.3, z, PI, s]); } S.add(K.many('rib', ribs)); add('spine', 0, 13.3, -5.4, 0, 1.25); add('spine', 0, 12.6, -16.4, 0, 1.15).rotation.x = -.13; add('skull', -5, land(-5, -29) - 2.0, -29, .5, 2.5);
     // the garden that grew in it
-    const R = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(4242), ringP = (n, r0, r1, s0, s1) => Array.from({ length: n }, () => { const a = R() * PI * 2, r = r0 + R() * (r1 - r0); return [Math.sin(a) * r, land(Math.sin(a) * r, Math.cos(a) * r) - .06, Math.cos(a) * r, R() * 6.3, s0 + R() * (s1 - s0)]; }).filter(p => !(p[2] > 9 && Math.abs(p[0]) < 13) && !(p[2] < -5 && p[2] > -17.5 && p[0] > -8 && p[0] < 8));
+    const R = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(4242), ringP = (n, r0, r1, s0, s1) => Array.from({ length: n }, () => { const a = R() * PI * 2, r = r0 + R() * (r1 - r0); return [Math.sin(a) * r, land(Math.sin(a) * r, Math.cos(a) * r) - .06, Math.cos(a) * r, R() * 6.3, s0 + R() * (s1 - s0)]; }).filter(p => !(p[2] > 9 && Math.abs(p[0]) < 13) && !(p[2] < -5 && p[2] > -20 && p[0] > -8 && p[0] < 8));
     for (const [n, c, a, b, s, t] of [['coralA', 26, 10.6, 24, .9, 2.4], ['coralB', 26, 10.4, 22, .8, 1.9], ['fan', 20, 11, 22, .9, 1.9], ['brain', 24, 10.4, 22, .5, 1.6], ['kelp', 46, 10.2, 20, .7, 1.5]]) S.add(K.many(n, ringP(c, a, b, s, t))); S.add(K.many('starfish', [[-3.4, .01, 5.2, 0, 1], [1.2, .01, -.4, 1, .8], [5.6, .01, 1.1, 2, 1.1], [-6.3, .01, -1.7, 3, .8]]));
     add('coralB', X(7), H(7, 1), X(1), .5, 1); add('anchor', X(1), H(1, 6) - .1, X(6), .7, .85).rotation.z = .28; add('wreck', 17.5, -.5, -9, .5, 1.3).rotation.z = .12; add('buoy', -12.5, -.1, 6.5, 0, 1.3).rotation.z = .35; add('kelp', X(0) - .6, H(0, 3), X(3), 1, .8); add('fan', X(8) + .7, H(8, 8), X(8) - .5, -.7, .8); add('brain', X(2) + .5, H(2, 0) - .1, X(0) - .6, 0, .6);
     S.add(K.many('stack', [[-46, -2, -78, 1, 1.8], [50, -2, -92, 2, 2.3], [-90, -3, -130, 3, 3.2], [24, -3, -150, 4, 2.4], [96, -3, -100, .5, 4], [-28, -3, -150, 1.6, 4.4]]));
@@ -70,6 +70,6 @@ E.places.battle = { data: ['flats'], mood: MOOD, grade: { exposure: .98, bloom: 
     };
     P.hud = () => U.filter(u => u.hp > 0).map(u => { const p = u.pos.clone().add(v(0, u.side ? 1.75 * u.scale : 2.12, 0)).project(cam); return { u, x: p.x, y: p.y, z: p.z }; });
     setup(); U.forEach(u => u.update(.016)); const g = st.contact(S, [bed, tiles, ...U.flatMap(u => [u.group, ...(u.string || [])]), A.ilo.kip.group], 0, -2, 20); P.enter = () => { E.mood(S, MOOD); E.world.tGround.value = g.tex; E.world.uGroundB.value.copy(g.b); }; P.enter();
-    P.shots = { title: { p: [9, 4.2, 14], t: [0, 1.6, -2], fov: 40 } }; P.cut = { anchor: v(-3, 0, -12.6), light: [1.05, .95, .95], shade: [.84, .75, 1], hide: [tiles] }; return P;
+    P.shots = { title: { p: [9, 4.2, 14], t: [0, 1.6, -2], fov: 40 } }; P.cut = { anchor: v(-3, 0, -14.8), light: [1.05, .95, .95], shade: [.84, .75, 1], hide: [tiles] }; return P;
   } };
 })();

@@ -125,6 +125,7 @@ void main(){
   vec3 H=normalize(L+V); float nl=dot(N,L), nh=max(dot(N,H),0.), nv=max(dot(N,V),0.), fr=pow(1.-nv,4.);
   vec3 col;
   if(uInk>.5){
+    if(pat==1||pat==2) shade=mix(shade,base*vec3(.93,.80,.84),.5);
     // cel: two flat tones, a hard highlight, nothing in between
     float lum=nl*.5+.5; float th=pat==1?.46:.5; float t=stepAA(th,lum*mix(.62,1.08,smoothstep(.15,.8,ao))); float deep=1.-stepAA(.2,ao)*1.;
     if(metal>.4){ vec3 R=reflect(-V,N); float y=inverseTransformDirection(R,viewMatrix).y; vec3 hi=mix(base,vec3(1.),.55); col=mix(shade,base,stepAA(-.18,y+nl*.35)); col=mix(col,hi,stepAA(.42,y+nl*.3)*(1.-stepAA(.74,y+nl*.3))); col=mix(col,shade*.8,1.-stepAA(.3,ao)); }

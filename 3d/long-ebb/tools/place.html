@@ -9,3 +9,6 @@ window.ready=1})();
 </script>
 <script>window.cutTest=(hero,id,ts)=>{ // draws one cut scene at several moments
  const U=window.U||(window.U=EBB.cutUnit(st));U.cam.aspect=innerWidth/innerHeight;U.play({hero,id},P,()=>{});window.CT=0;return true};window.cutTo=t=>{const dt=1/60;while(CT<t&&U.on){CT+=dt;U.update(dt)}U.render();const e=st.gl.getError();if(e)console.log('gl',e);return U.on?U.state().i:'done'}</script>
+<script>window.sheet=(list,per=5,W=500)=>{ // storyboard sheet: one row per cut scene, one tile per shot
+ const H=Math.round(W*innerHeight/innerWidth),c=document.getElementById('sheet')||document.body.appendChild(Object.assign(document.createElement('canvas'),{id:'sheet'}));c.width=per*W;c.height=list.length*H;c.style.cssText='position:fixed;left:0;top:0;z-index:99;width:100vw;height:auto;background:#222';const x=c.getContext('2d');
+ list.forEach(([h,id,fr=.6],r)=>{cutTest(h,id);let last=-1,t=0,col=0;const dt=1/60;while(U.on&&t<9){const R=U.state(),s=R.shots[R.i],p=R.i?(R.shots[R.i-1].to||0):0,u=s.pre?R.st/s.pre:(R.h.ct-p)/(s.to-p);if(R.stop>0){R.aft=R.T}if(R.i!==last&&R.stop<=0&&(u>=fr||R.aft&&R.T-R.aft>.09)){last=R.i;R.aft=0;U.render();x.drawImage(st.canvas||document.querySelector('canvas'),col++*W,r*H,W,H)}t+=dt;U.update(dt)}});return true}</script>
