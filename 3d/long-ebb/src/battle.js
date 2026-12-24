@@ -8,7 +8,7 @@ const BLOCK = { '7,1': 1, '1,6': 1, '4,2': 0 };
 const RULE = { berrit: { hp: 60, move: 4, attack: [1, 12], guard: [], s1: [4, 9, 2], s2: [4, 7], s3: [3, 22] }, ilo: { hp: 38, move: 5, attack: [6, 10], guard: [], s1: [5, 7], s2: [6, 4, 2], s3: [9, 20] }, abel: { hp: 36, move: 4, attack: [4, 9], guard: [], s1: [6, 18], s2: [9, 12, 9], s3: [5, 7] }, nerys: { hp: 32, move: 4, attack: [5, 10], guard: [], s1: [5, 9, 3], s2: [6, 6, 3], s3: [6, 21] }, dot: { hp: 36, move: 4, attack: [6, 11], guard: [], s1: [5, 4], s2: [9, 0, 9], s3: [5, 20, 1] } };
 E.RULE = RULE;
 E.places = E.places || {};
-E.places.battle = { data: ['flats'], mood: MOOD, grade: { exposure: .98, bloom: .7, sat: 1.12, vig: .34, lo: [.95, .93, 1.12], hi: [1.04, .99, .97] },
+E.places.battle = { data: ['flats'], mood: MOOD, grade: { exposure: .87, bloom: .7, sat: 1.12, vig: .34, lo: [.95, .93, 1.12], hi: [1.04, .99, .97] },
   make(st, q) {
     const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 700), P = { name: 'battle', scene: S, cam, grade: this.grade, mood: MOOD, phase: 'party', round: 1, cuts: true }; E.mood(S, MOOD);
     S.add(E.sky({ zenith: '#2e3484', mid: '#8a78bc', horizon: '#ffab94', cloud: '#ffc4b0', shade: '#6a5698', cover: .5, moon: [-.35, .3, -.88], moonSize: .2, stars: .7 }));
@@ -32,7 +32,7 @@ E.places.battle = { data: ['flats'], mood: MOOD, grade: { exposure: .98, bloom: 
     /* the sides */
     const U = [], A = {}, start = { berrit: [4, 5], ilo: [2, 7], abel: [4, 8], nerys: [6, 7], dot: [5, 6] }, bells = [[3, 1], [6, 2], [2, 3], [5, 0]];
     const smooth = (x, z) => { const [i, j] = cell({ x, z }); return H(clamp(i, 0, N - 1), clamp(j, 0, N - 1)); };
-    for (const n of E.HEROES) { const a = E.actor(n, S, fx); A[n] = a; a.war = true; U.push(Object.assign(a, { side: 0, unit: n, max: RULE[n].hp })); } P.actors = A; const names = ['Old Bronze', 'Second Bell', 'The Cracked One', 'Little Ding']; bells.forEach((c, i) => { const a = E.actor('bell', S, fx, { scale: [1.12, 1, 1.05, .8][i] }); U.push(Object.assign(a, { side: 1, unit: names[i], max: [44, 34, 38, 24][i] })); });
+    for (const n of E.HEROES) { const a = E.actor(n, S, fx); A[n] = a; a.war = true; U.push(Object.assign(a, { side: 0, unit: n, max: RULE[n].hp })); } P.actors = A; const names = ['Old Bronze', 'Second Bell', 'The Cracked One', 'Little Ding']; bells.forEach((c, i) => { const a = E.actor('bell', S, fx, { scale: [1.12, 1, 1.05, .8][i] }); U.push(Object.assign(a, { side: 1, unit: names[i], max: [64, 48, 54, 30][i] })); });
     for (const u of U) { u.height = (x, z) => { const h = smooth(x, z); u.hy = (u.hy ?? h) + (h - (u.hy ?? h)) * .22; return u.hy; }; if (u.kip) u.kip.height = u.height; }
     P.units = U; P.fx = fx; let me = A.berrit;
     const occ = (i, j, but) => U.find(u => u !== but && u.hp > 0 && u.c[0] === i && u.c[1] === j), free = (i, j, u) => inb(i, j) && !BLOCK[i + ',' + j] && !occ(i, j, u);
@@ -65,7 +65,7 @@ E.places.battle = { data: ['flats'], mood: MOOD, grade: { exposure: .98, bloom: 
     P.update = (dt) => {
       const TT = E.world.uTime.value; if (queue.length && !P.hold) { queue[0][0] -= dt; if (queue[0][0] <= 0) queue.shift()[1](); }
       for (const u of U) { u.stepper && u.stepper(dt); u.update(dt); if (u.shield && u.state === 'idle' && u.hp > 0 && Math.random() < dt * 5) fx.p('glow', u.pos.clone().add(v((Math.random() - .5) * .9, .1, (Math.random() - .5) * .9)), v(0, .9, 0), { c: 'gold', s: .035, l: .8, d: 1 }); }
-      const f = P.focus, look = v(0, .5, .2); let d = want, p = pitch; if (P.shot) { cam.position.set(...P.shot.p); cam.position.x += Math.sin(TT * .13) * .5; cam.fov = P.shot.fov; cam.lookAt(...P.shot.t); } else { if (f && !P.cutOn) { look.copy(f[0].pos).lerp(f[1].pos, .5); look.y += .7; d = clamp(f[0].pos.distanceTo(f[1].pos) * 1.5 + 6.5, 9, 17); p = Math.min(pitch, .42); } tgt.lerp(look, Math.min(1, dt * 3.2)); dd += (d - dd) * Math.min(1, dt * 2.8); P.pp = (P.pp ?? p) + (p - (P.pp ?? p)) * Math.min(1, dt * 3); const asp = cam.aspect < .8 ? 1.75 : cam.aspect < 1.2 ? 1.3 : 1; cam.fov = 30; cam.position.set(Math.sin(yaw) * Math.cos(P.pp), Math.sin(P.pp), Math.cos(yaw) * Math.cos(P.pp)).multiplyScalar(dd * asp).add(tgt); cam.lookAt(tgt); }
+      const f = P.focus, look = v(0, -1.1, .2); let d = want, p = pitch; if (P.shot) { cam.position.set(...P.shot.p); cam.position.x += Math.sin(TT * .13) * .5; cam.fov = P.shot.fov; cam.lookAt(...P.shot.t); } else { if (f && !P.cutOn) { look.copy(f[0].pos).lerp(f[1].pos, .5); look.y += .7; d = clamp(f[0].pos.distanceTo(f[1].pos) * 1.15 + 5.6, 8, 16); p = Math.min(pitch, .42); } tgt.lerp(look, Math.min(1, dt * 3.2)); dd += (d - dd) * Math.min(1, dt * 2.8); P.pp = (P.pp ?? p) + (p - (P.pp ?? p)) * Math.min(1, dt * 3); const asp = cam.aspect < .8 ? 1.75 : cam.aspect < 1.2 ? 1.3 : 1; cam.fov = 30; cam.position.set(Math.sin(yaw) * Math.cos(P.pp), Math.sin(P.pp), Math.cos(yaw) * Math.cos(P.pp)).multiplyScalar(dd * asp).add(tgt); cam.lookAt(tgt); }
       cam.updateProjectionMatrix(); cam.updateMatrixWorld(); fx.update(dt, cam);
     };
     P.hud = () => U.filter(u => u.hp > 0).map(u => { const p = u.pos.clone().add(v(0, u.side ? 1.75 * u.scale : 2.12, 0)).project(cam); return { u, x: p.x, y: p.y, z: p.z }; });

@@ -142,6 +142,7 @@ void main(){
     float soft=pat==1?.22:.32; float wrap=pat<=2&&pat>0?.18:.06; float lit=smoothstep(-soft*.35-wrap,soft,nl)*mix(1.,sh,.96)*smoothstep(.0,.35,ao+.12);
     vec3 dif=base*(1.-metal*.92);if(pat==1||pat==2)dif*=1.12;
     vec3 amb=mix(uGround*.85,mix(uHorizon,uZenith,.55),WN.y*.5+.5)*uAmbient;
+    if(pat==1||pat==2) amb*=1.55;
     float aoc=mix(ao,1.,.0); vec3 occ=mix(shade/max(base,.04)*.75,vec3(1.),aoc); occ=min(occ,1.);
     vec3 term=mix(vec3(1.),vec3(1.14,.86,.74),smoothstep(0.,.45,lit)*smoothstep(1.,.45,lit)*(pat==1||pat==2?1.:.35));
     col=dif*(sun*lit*term*.92+amb*occ*aoc);

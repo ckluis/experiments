@@ -77,6 +77,7 @@ folder and its metadata — don't edit it by hand.
 | Design studies | **omegaClass** — an outdoor fire station in one cabinet | Three.js · Parametric rig · PBR + reflections · No-build | Concept | [open the 3d](3d/omegaClassGrills/index.html) · [read the plan](3d/omegaClassGrills/PLAN.md) |
 | Design studies | **STOWORK** — a carry-on that becomes a workstation | Three.js · Parametric rig · No-build | Concept | [open the 3d](3d/portable-office/index.html) · [read the plan](3d/portable-office/PLAN.md) |
 | Design studies | **FOLIO** — a desk that packs into three 20 cm squares | Three.js · Parametric rig · GLSL · No-build | Concept | [open the 3d](3d/folio/index.html) · [read the plan](3d/folio/PLAN.md) |
+| Design studies | **The Long Ebb** — five RPG heroes, built once and drawn two ways | Three.js · Procedural sculpting · GLSL ink and paint · No-build | Concept | [play it](3d/long-ebb/index.html) · [read the plan](3d/long-ebb/PLAN.md) |
 <!-- registry:end -->
 
 ## Card drawings
@@ -98,7 +99,7 @@ npx playwright screenshot --viewport-size=1200,630 --wait-for-timeout=3000 \
   previews/_social-experiments-src.html previews/social-experiments.png
 ```
 
-The 3D studies' social cards come from `previews/_social-3d-src.html#omegaClassGrills`, `#portable-office` and `#folio`, shot the same
+The 3D studies' social cards come from `previews/_social-3d-src.html#omegaClassGrills`, `#portable-office`, `#folio` and `#long-ebb`, shot the same
 way at 1200 × 630. They use the stills in each study's own folder.
 
 ## The rewrites page

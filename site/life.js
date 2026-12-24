@@ -78,6 +78,12 @@
     });
   });
 
+  /* ---- long ebb: the line between the model and the drawing ---- */
+  $$('.twice').forEach(s => {
+    let x = 50, hold = 0, want = 50; s.addEventListener('pointermove', e => { const r = s.getBoundingClientRect(); want = clamp((e.clientX - r.left) / r.width) * 100; hold = 1.6; if (still) s.style.setProperty('--x', want.toFixed(2)); });
+    run(s, (t, dt) => { if (still) return; hold -= dt; const go = hold > 0 ? want : 50 - 58 * Math.sin(t * .55); x += (go - x) * Math.min(1, dt * (hold > 0 ? 14 : 2.4)); s.style.setProperty('--x', x.toFixed(2)); });
+  });
+
   /* ---- wijzer: turn the dial and the day turns with it ---- */
   const coast = $('.coast');
   if (coast) {
