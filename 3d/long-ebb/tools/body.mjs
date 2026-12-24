@@ -25,37 +25,45 @@ export const handM = (F, k) => { const g = 1.04 * F.o.h * (F.o.hand || 1), m = M
 export function head(F, o = {}) {
   o = { jaw: 1, chin: 0, wide: 1, nose: 1, ears: 1, brow: 0, ...o };
   const W = o.wide, J = o.jaw, cy = -0.002 - o.chin;
-  let f = S.u(0.055, S.ell([0, 0.118, -0.008], [0.083 * W, 0.099, 0.1]), S.ell([0, 0.07, 0.02], [0.0685 * W * mix(1, J, 0.5), 0.074, 0.066]));
-  f = S.u(0.045, f, S.mir(S.cone([0.029 * J * W, 0.04, 0.03], [0.004 * J, cy + 0.0005, 0.0635], 0.033, 0.0125)));
-  f = S.u(0.03, f, S.mir(S.ell([0.033 * W, 0.05, 0.046], [0.027, 0.026, 0.034])));
-  f = S.sub(0.035, f, S.mir(S.ell([0.036 * W, 0.08, 0.1185], [0.03, 0.022, 0.024])));
-  if (o.brow) f = S.u(0.02, f, S.mir(S.cone([0.008, 0.1, 0.088], [0.045, 0.104, 0.07], 0.004 + o.brow * 0.004, 0.003)));
-  f = S.u(0.02, f, S.cone([0, 0.066, 0.084], [0, 0.0445, 0.0965 + 0.004 * o.nose], 0.004, 0.0062 * o.nose));
-  f = S.u(0.012, f, S.ell([0, 0.0215, 0.0805], [0.014, 0.0055, 0.006]));
-  const g = f; f = S.sub(0.01, g, S.cone([-0.012, 0.0205, 0.0885], [0.012, 0.0205, 0.0885], 0.0012, 0.0012));
-  const m = solid(f, [-0.1, -0.035, -0.115], [0.1, 0.225, 0.115], 0.0074, 0.0015), q = headM(F);
+  const N = o.nose, by = o.bridge || 0, lipF = o.lips || 1;
+  let f = S.u(0.055, S.ell([0, 0.118, -0.008], [0.083 * W, 0.099, 0.1]), S.ell([0, 0.072, 0.018], [0.0675 * W * mix(1, J, 0.5), 0.074, 0.066]));
+  f = S.u(0.04, f, S.mir(S.cone([0.0585 * J * W, 0.047, 0.002], [0.008 * J, cy + 0.004, 0.0635], 0.0195, 0.0135)));          // jaw line
+  f = S.u(0.02, f, S.ell([0, cy + 0.0045, 0.0665], [0.0165 * J, 0.012, 0.0125]));                                                 // chin
+  f = S.u(0.03, f, S.mir(S.ell([0.0375 * W, 0.0545, 0.047], [0.0265, 0.0215, 0.0315])));                                          // cheekbone
+  f = S.u(0.022, f, S.mir(S.cone([0.012, 0.0985 , 0.0855], [0.052 * W, 0.099, 0.0625], 0.0085 + o.brow * 0.004, 0.006 + o.brow * 0.002)));     // brow
+  f = S.sub(0.03, f, S.mir(S.ell([0.036 * W, 0.0775, 0.1165], [0.0285, 0.0205, 0.0225])));                                          // socket
+  f = S.u(0.02, f, S.mir(S.ell([0.0355 * W, 0.0755, 0.0665], [0.0205, 0.0165, 0.0155])));                                         // the eye itself
+  f = S.u(0.017, f, S.cone([0, 0.089, 0.0845], [0, 0.0475, 0.0975 + 0.005 * N + by], 0.0048 * N, 0.0056 * N));                    // nose: bridge
+  f = S.u(0.008, f, S.ell([0, 0.0463, 0.0982 + 0.005 * N + by], [0.0066 * N, 0.0056 * N, 0.0062 * N]), S.mir(S.ell([0.0074 * N, 0.0442, 0.0915 + 0.004 * N], [0.0046 * N, 0.0044 * N, 0.0064 * N])));
+  f = S.sub(0.004, f, S.mir(S.ell([0.0046 * N, 0.0402, 0.0965 + 0.004 * N], [0.0026 * N, 0.0018, 0.0036 * N])));
+  f = S.sub(0.008, f, S.cone([0, 0.0372, 0.0985], [0, 0.0295, 0.0965], 0.0022, 0.0026));                                          // philtrum
+  f = S.u(0.013, f, S.ell([0, 0.0215, 0.079], [0.0215, 0.0125, 0.0085]));                                                           // muzzle
+  f = S.u(0.004, f, S.mir(S.cone([0.0025, 0.0252, 0.0872], [0.0125, 0.0226, 0.0825], 0.0027 * lipF, 0.0009)), S.cone([-0.007, 0.0163, 0.0855], [0.007, 0.0163, 0.0855], 0.0031 * lipF, 0.0031 * lipF));
+  { const g = f; f = S.sub(0.0035, g, S.u(0.002, S.cone([-0.0125, 0.0212, 0.0855], [0, 0.0204, 0.0906], 0.0004, 0.0006), S.cone([0, 0.0204, 0.0906], [0.0125, 0.0212, 0.0855], 0.0006, 0.0004))); }
+  if (o.age) { const g = f; f = S.sub(0.007, g, S.mir(S.cone([0.0165, 0.0455, 0.0905], [0.0275, 0.0255, 0.0795], 0.0011, 0.0015)));  }
+  const m = solid(f, [-0.1, -0.035, -0.115], [0.1, 0.225, 0.118], 0.0052, 0.0009), q = headM(F);
   m.uv = m.p.map(p => [p[0] / 0.2 + 0.5, (p[1] + 0.03) / 0.2]);
   // face light: lean the normals towards a sphere so shade falls in clean shapes
-  m.n = m.n.map((n, i) => { const p = m.p[i], k = 0.62 * smooth(0.0, 0.05, p[2]) * smooth(0.125, 0.085, p[1]) * smooth(-0.012, 0.006, p[1]) * (1 - 0.75 * smooth(0.02, 0.006, Math.hypot(p[0], (p[1] - 0.048) * 1.1, Math.max(0, 0.088 - p[2]) * 3))); return V.norm(V.mix(n, V.norm(V.sub(p, [0, 0.055, -0.045])), k)); });
+  m.n = m.n.map((n, i) => { const p = m.p[i], near = (x, y, z, r) => smooth(r, r * 0.45, Math.hypot(Math.abs(p[0]) - x, p[1] - y, p[2] - z)), keep = Math.max(near(0, 0.05, 0.1, 0.03), near(0, 0.0205, 0.088, 0.019)), k = 0.42 * smooth(0.0, 0.05, p[2]) * smooth(0.125, 0.085, p[1]) * smooth(-0.012, 0.006, p[1]) * (1 - keep); return V.norm(V.mix(n, V.norm(V.sub(p, [0, 0.055, -0.045])), k)); });
   F.add(xf(m, q), 'face', 'head', { aoK: 0.7 });
-  if (o.ears) { let e = S.ell([0.0845 * W, 0.063, -0.008], [0.011, 0.029 * o.ears, 0.018]); e = S.sub(0.008, e, S.ell([0.096 * W, 0.066, -0.002], [0.008, 0.019, 0.01])); if (o.ears > 1.2) e = S.u(0.015, e, S.cone([0.086 * W, 0.075, -0.012], [0.105 * W, 0.108, -0.045], 0.011, 0.002)); F.both(xf(solid(e, [0.06, 0.02, -0.06], [0.12, 0.125, 0.02], 0.0042, 0.001), q), 'skin', 'headL'.slice(0, 4)); }
+  if (o.ears) { let e = S.u(0.008, S.ell([0.0845 * W, 0.0665, -0.009], [0.0105, 0.0265 * o.ears, 0.0175]), S.ell([0.0835 * W, 0.043, -0.0035], [0.0075, 0.0095, 0.0085])); e = S.sub(0.005, e, S.ell([0.0965 * W, 0.068, -0.007], [0.0085, 0.0185, 0.0115])); e = S.u(0.004, e, S.cone([0.0885 * W, 0.0785, -0.0125], [0.0885 * W, 0.0555, -0.0075], 0.0032, 0.0028), S.ell([0.087 * W, 0.0605, 0.0035], [0.0045, 0.006, 0.0035])); if (o.ears > 1.2) e = S.u(0.015, e, S.cone([0.086 * W, 0.075, -0.012], [0.105 * W, 0.108, -0.045], 0.011, 0.002)); F.both(xf(solid(e, [0.06, 0.02, -0.06], [0.12, 0.125, 0.02], 0.0032, 0.0008), q), 'skin', 'headL'.slice(0, 4)); }
   const nk = F.b('neck'), hd = F.b('head'), s = F.o.h, r = (o.neck || 1) * 0.048 * s;
   F.add(loft([V.add(nk, [0, -0.05 * s, -0.004]), nk, V.add(hd, [0, 0.0, -0.004 * s]), V.add(hd, [0, 0.05 * s, 0.002])], oval(t => r * (1.32 - 0.36 * Math.sin(Math.min(1, t * 1.5) * Math.PI / 2)), t => r * (1.25 - 0.28 * Math.sin(Math.min(1, t * 1.5) * Math.PI / 2))), 10, 20), 'skin', ['chest', 'neck', 'head'], { pow: 3 });
 }
 
 /* hands: a fist that can hold things, an open hand, a pointing hand. The runtime shows one of each. */
-export function hands(F, mat, { bulk = 1, finger = mat, sides = 'LR' } = {}) {
+export function hands(F, mat, { bulk = 1, finger = mat, sides = 'LR', empty = '' } = {}) {
   const xs = [0.0285, 0.0098, -0.0092, -0.0272], ln = [0.95, 1.05, 1, 0.82], B = bulk;
   const palm = S.u(0.02, S.box([0, 0.048, 0.002], [0.039 * B, 0.043, 0.0155 * B], 0.014), S.cone([0, 0, 0], [0, 0.03, 0], 0.026 * B, 0.027 * B));
   const chain = (a, r0, r1, k = 0.008) => S.u(k, ...a.slice(1).map((p, i) => S.cone(a[i], p, mix(r0, r1, i / (a.length - 1)), mix(r0, r1, (i + 1) / (a.length - 1)))));
-  const make = kind => {
+  const make = (kind, shut) => {
     const f = [palm];
-    xs.forEach((x, i) => { const l = ln[i], curl = [[x, 0.086, 0.004], [x * 1.02, 0.086 + 0.026 * l, -0.014], [x * 0.96, 0.076 + 0.014 * l, -0.045], [x * 0.92, 0.05, -0.043]], open = [[x, 0.086, 0.003], [x * 1.16, 0.086 + 0.036 * l, -0.002], [x * 1.24, 0.086 + 0.062 * l, -0.012], [x * 1.26, 0.086 + 0.084 * l, -0.026]];
-      f.push(chain(kind === 'fist' || (kind === 'point' && i > 0) ? curl : kind === 'point' ? [[x, 0.086, 0.003], [x, 0.122, 0], [x, 0.168, -0.004]] : open, 0.0112 * B, 0.0088 * B)); });
-    f.push(kind === 'open' ? chain([[0.03, 0.022, -0.004], [0.057, 0.052, -0.014], [0.066, 0.082, -0.024]], 0.0145 * B, 0.0095 * B) : chain([[0.03, 0.022, -0.006], [0.05, 0.05, -0.026], [0.034, 0.074, -0.056], [0.014, 0.08, -0.064]], 0.0145 * B, 0.0095 * B));
-    return solid(S.u(0.009, ...f), [-0.055, -0.04, -0.09], [0.09, 0.2, 0.03], 0.0074, 0.0012);
+    xs.forEach((x, i) => { const l = ln[i], curl = [[x, 0.086, 0.004], [x * 1.02, 0.086 + 0.026 * l, -0.014], [x * 0.96, 0.076 + 0.014 * l, -0.045], [x * 0.92, 0.05, -0.043]], tight = [[x, 0.086, 0.004], [x * 1.0, 0.086 + 0.024 * l, -0.016], [x * 0.96, 0.078 + 0.01 * l, -0.04], [x * 0.94, 0.056, -0.028]], open = [[x, 0.086, 0.003], [x * 1.16, 0.086 + 0.036 * l, -0.002], [x * 1.24, 0.086 + 0.062 * l, -0.012], [x * 1.26, 0.086 + 0.084 * l, -0.026]];
+      f.push(chain(kind === 'fist' || (kind === 'point' && i > 0) ? (shut ? tight : curl) : kind === 'point' ? [[x, 0.086, 0.003], [x, 0.122, 0], [x, 0.168, -0.004]] : open, 0.0104 * B, 0.0084 * B, 0.004)); f.push(S.ell([x, 0.087, 0.0085], [0.0088 * B, 0.0105, 0.0085 * B])); });
+    f.push(kind === 'open' ? chain([[0.03, 0.022, -0.004], [0.057, 0.052, -0.014], [0.066, 0.082, -0.024]], 0.0145 * B, 0.0095 * B) : chain([[0.03, 0.022, -0.006], [0.05, 0.05, -0.026], [0.034, 0.074, shut ? -0.05 : -0.056], [0.014, 0.08, shut ? -0.054 : -0.064]], 0.0145 * B, 0.0095 * B));
+    const web = S.u(0.0045, ...f); return solid(web, [-0.055, -0.04, -0.09], [0.09, 0.2, 0.03], 0.0052, 0.0009);
   };
-  for (const kind of ['fist', 'open', 'point']) { const m = make(kind); for (const k of sides) F.add(xf(m, handM(F, k)), mat, 'hand' + k, { group: kind + k, noAO: kind !== 'fist', id: k === 'L' ? 201 : 202 }); }
+  for (const kind of ['fist', 'open', 'point']) { for (const k of sides) F.add(xf(make(kind, empty.includes(k)), handM(F, k)), mat, 'hand' + k, { group: kind + k, noAO: kind !== 'fist', id: k === 'L' ? 201 : 202 }); }
 }
 export function limb(F, bones, mat, rad, o = {}) { // a loft down one limb; rad(t) gives [side, front] with t from top to bottom
   const { nt = 22, na = 18, from = 0, to = 1, group, uvk = 1, pow } = o, pts = []; const J = bones.map(b => F.b(b)); J.push(F.bones[F.at[bones.at(-1)]].end);

@@ -1,4 +1,5 @@
 import { person, head, hands, limb, torso, trunk, boots, armBones, legBones, skirtBones, skirtSkin, skirt, capeBones, capeSkin, chain, chainSkin, lock, combed, cap, plate, headM, handM, HS, ringTube, V, M, S, solid, sheet, loft, tube, oval, round, lathe, join, xf, mirror, spline, prof, clamp, mix, smooth, TAU, box, aim } from '../body.mjs';
+import { trunkSDF, armRim, suit, layer, mantle, trousers, boot, band, ringOn, cast, only, above, below, armTo, armhole, any } from '../tailor.mjs';
 
 // BERRIT STROUD, gatewarden. The shield is the last sluice gate of the old sea wall, handwheel and all.
 export default function () {
@@ -14,20 +15,23 @@ export default function () {
   hands(F, 'leather', { bulk: 1.1 });
 
   // gambeson and arms
-  F.add(torso(F, 'quilt', [[-.1, .135, .108, -.005, 2.3], [-.02, .152, .118, -.008, 2.4], [.06, .135, .105, -.004, 2.4], [.14, .128, .1, 0, 2.4], [.24, .148, .112, .004, 2.4], [.33, .17, .12, .002, 2.5], [.4, .155, .098, -.008, 2.4], [.445, .1, .076, -.014, 2.2], [.475, .064, .062, -.014, 2]], { rep: 8 }), 'quilt', ['hips', 'spine', 'chest', 'clavL', 'clavR'], { pow: 3 });
-  F.both(limb(F, armBones, 'quilt', t => { const r = mix(.063, .043, smooth(0, .55, t)) + .004 * Math.sin(t * 60) * (t < .5 ? 1 : 0); return [r, r * 1.02]; }, { from: -.04, uvk: 4 }), 'quilt', ['clavL', 'armL', 'foreL'], { pow: 7 });
-  F.both(limb(F, legBones, 'dark', t => { const r = t < .5 ? mix(.092, .064, smooth(0, .5, t)) : mix(.064, .048, smooth(.5, 1, t)); return [r, r * 1.04]; }, { from: -.03, to: .96 }), 'dark', ['hips', 'thighL', 'shinL'], { pow: 9 });
+  const U = suit(F, [[-.1, .135, .108, -.005, 2.3], [-.02, .152, .118, -.008, 2.4], [.06, .135, .105, -.004, 2.4], [.14, .128, .1, 0, 2.4], [.24, .148, .112, .004, 2.4], [.33, .16, .112, .002, 2.5], [.4, .145, .09, -.008, 2.4], [.445, .1, .076, -.014, 2.2], [.475, .064, .062, -.014, 2]], [.064, .055, .046, .04, .032], { elbow: .8, k: .04, trap: .028 });
+  layer(F, 'quilt', U, { keep: only(above(F, -.08), p => Math.min((p[1] - Y0) / s - .428, .09 - Math.hypot(p[0] / 1.3, p[2] + .012 * s) / s)), uv: p => { const al = U.along(p), q = [Math.abs(p[0]), p[1], p[2]], arm = U.trunk(q) > U.arm(q), A = F.b('armL'), d = V.sub(q, A); return arm ? [Math.abs(Math.atan2(d[2], (d[0] * .75 + d[1] * .66))) / Math.PI * 2.2, al * 2.6] : [Math.abs(Math.atan2(p[0], p[2])) / Math.PI * 4, (p[1] - Y0) / s * 4]; } });
+  trousers(F, 'dark', { hip: [.13, .108], r: [.09, .073, .055, .05, .038], to: .16 });
 
   // breastplate: keel down the middle, waist taper, brass-rolled neck and arm openings
   const keel = (x, z, y, a) => { const f = Math.max(0, Math.cos(a)); return [x, z + .016 * f ** 22 * smooth(.08, .2, y) * smooth(.44, .34, y) + .012 * f ** 3 * smooth(.2, .3, y) * smooth(.42, .33, y)]; };
   const bp = [[.095, .143, .112, 0, 2.4], [.15, .137, .109, .004, 2.4], [.22, .154, .121, .007, 2.5], [.3, .176, .131, .006, 2.6], [.36, .172, .124, 0, 2.6], [.405, .15, .104, -.008, 2.4], [.44, .108, .086, -.014, 2.2]];
-  F.add(torso(F, 'navy', bp, { shape: keel, nu: 56, nv: 26, thick: .006 }), 'navy', ['spine', 'chest'], { pow: 4 });
+  const kl = (y, a) => { const f = Math.max(0, Math.cos(a)); return .016 * f ** 22 * smooth(.08, .2, y) * smooth(.44, .34, y) + .012 * f ** 3 * smooth(.2, .3, y) * smooth(.42, .33, y); };
+  const bt = trunkSDF(F, [[.05, .15, .118, 0, 2.4], ...bp, [.5, .06, .06, -.014, 2]]), bst = S.u(.02 * s, bt, p => Math.max(U.base(p) - .0115 * s, Y0 + .35 * s - p[1])), bpf = p => bst([p[0], p[1], p[2] - (p[2] > 0 ? kl((p[1] - Y0) / s, Math.atan2(p[0], p[2])) * s : 0)]);
+  layer(F, 'navy', U, { form: bpf, h: .0062, k: .002, keep: only(above(F, .095), p => .098 - Math.hypot(p[0] / 1.12, p[2] + .012 * s) / s, p => .017 - U.arm(p) / s), skin: ['spine', 'chest'], pow: 4 });
+  F.both(ringTube(armRim(F, bpf, U, .0165), .0055 * s, 60, 6), 'brass', ['chest', 'clavL'], { pow: 4 }); { const pts = []; for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, x = Math.sin(a) * .098 * 1.12 * s, z = (Math.cos(a) * .098 - .012) * s; let lo = Y0 + .3 * s, hi = Y0 + .5 * s; for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; bpf([x, m, z]) < 0 ? lo = m : hi = m; } pts.push([x, lo, z]); } F.add(ringTube(pts, .0062 * s, 60, 6), 'brass', 'chest'); }
   const ring = (y, x, z, dz, r, mat, bone, k = 2.4) => { const p = []; for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, c = Math.sin(a), d = Math.cos(a), q = 2 / k; p.push([Math.sign(c) * Math.abs(c) ** q * x * s, Y0 + y * s, (Math.sign(d) * Math.abs(d) ** q * z + dz) * s]); } F.add(ringTube(p, r * s, 56, 6), mat, bone); };
-  ring(.097, .146, .115, 0, .0065, 'brass', ['spine', 'chest']); ring(.44, .108, .087, -.014, .007, 'brass', 'chest', 2.2);
+  ring(.097, .146, .115, 0, .0065, 'brass', ['spine', 'chest']); 
   // two brass lines following the keel, and the tide mark: three small waves
-  for (const sg of [-1, 1]) { const f = spline(bp), pts = []; for (let i = 0; i <= 12; i++) { const v = mix(.12, .93, i / 12), r = f(v), a = sg * mix(.1, .62, smooth(0, 1, i / 12)), c = Math.sin(a), d = Math.cos(a), k = 2 / r[4]; let x = Math.sign(c) * Math.abs(c) ** k * r[1], z = Math.abs(d) ** k * r[2] + r[3]; [x, z] = keel(x, z, r[0], a); pts.push([x * s, Y0 + r[0] * s, (z + .001) * s]); } F.add(tube(pts, .0036 * s, 40, 6), 'brass', ['spine', 'chest'], { pow: 4 }); }
+  for (const sg of [-1, 1]) { const pts = []; for (let i = 0; i <= 14; i++) { const y = mix(.115, .41, i / 14), a = sg * mix(.1, .62, smooth(0, 1, i / 14)); pts.push(cast(bpf, [0, Y0 + y * s, 0], [Math.sin(a), 0, Math.cos(a)], .001 * s)); } F.add(tube(pts, .0036 * s, 40, 6), 'brass', ['spine', 'chest'], { pow: 4 }); }
   // gorget
-  F.add(sheet((u, v) => { const a = u * TAU, r = mix(.085, .064, smooth(0, 1, v)) + .008 * smooth(.8, 1, v), f = Math.cos(a); return [Math.sin(a) * r * 1.08 * s, Y0 + (mix(.418, .487, v) - .012 * f * (1 - v * .3)) * s, (f * r * .98 - .012) * s]; }, 40, 10, { wrapU: true, flip: true, thick: .005 }), 'steel', ['chest', 'neck'], { pow: 3 });
+  F.add(sheet((u, v) => { const a = u * TAU, r = mix(.094, .064, smooth(0, 1, v)) + .008 * smooth(.8, 1, v), f = Math.cos(a); return [Math.sin(a) * r * mix(1.32, 1.08, smooth(0, .8, v)) * s, Y0 + (mix(.41, .487, v) - .012 * f * (1 - v * .3)) * s, (f * r * .98 - .012) * s]; }, 40, 10, { wrapU: true, flip: true, thick: .005 }), 'steel', ['chest', 'neck'], { pow: 3 });
   { const p = []; for (let i = 0; i < 36; i++) { const a = i / 36 * TAU, r = .0725; p.push([Math.sin(a) * r * 1.08 * s, Y0 + (.487 - .0085 * Math.cos(a)) * s, (Math.cos(a) * r * .98 - .012) * s]); } F.add(ringTube(p, .0052 * s), 'brass', ['chest', 'neck'], { pow: 3 }); }
   // waist lames, belt
   for (let k = 0; k < 3; k++) { const y = .092 - k * .036; F.add(torso(F, 'steel', [[y, .143 + k * .007, .113 + k * .005, -.002, 2.4], [y - .024, .15 + k * .008, .119 + k * .006, -.003, 2.4], [y - .046, .157 + k * .009, .126 + k * .007, -.003, 2.4]], { nu: 56, nv: 6, thick: .005 }), k === 1 ? 'navy' : 'steel', ['hips', 'spine'], { pow: 4 }); }
@@ -51,24 +55,24 @@ export default function () {
   }
   // elbows, vambraces, gauntlet cuffs
   const elb = F.b('foreL'), wr = F.b('handL');
-  F.both(xf(solid(S.u(.01, S.ell([0, 0, 0], [.056, .05, .058]), S.ell([0, 0, -.045], [.02, .036, .03])), [-.08, -.07, -.1], [.08, .07, .08], .012), M.mul(aim(elb, F.arm, [0, 0, 1]), M.sc(s))), 'steel', () => ({ armL: .5, foreL: .5 }));
+  F.both(xf(solid(S.u(.01, S.ell([0, 0, 0], [.062, .054, .064]), S.ell([0, 0, -.045], [.02, .036, .03])), [-.08, -.07, -.1], [.08, .07, .08], .012), M.mul(aim(elb, F.arm, [0, 0, 1]), M.sc(s))), 'steel', () => ({ armL: .5, foreL: .5 }));
   const va = limb(F, ['foreL'], 'navy', t => { const r = mix(.058, .046, smooth(.1, .8, t)) + .012 * smooth(.82, 1, t); return [r, r * 1.02]; }, { from: .2, to: 1.04, nt: 18, na: 26, caps: false }); F.both(va, 'navy', 'foreL');
   for (const [t, r] of [[.2, .058], [.55, .053], [1.04, .0595]]) { const p = V.mix(elb, wr, t), m = aim(p, F.arm, [0, 0, 1]); F.both(ringTube(Array.from({ length: 24 }, (_, i) => M.pt(m, [Math.sin(i / 24 * TAU) * r * s / 1.05 * 1.03, 0, Math.cos(i / 24 * TAU) * r * s / 1.05 * 1.05])), .0042 * s, 36, 5), 'brass', 'foreL'); }
   { const h = handM(F, 'L'); F.both(xf(solid(S.int(.004, S.box([0, .052, .012], [.046, .04, .018], .012), S.plane([0, 0, -1], -.002)), [-.06, 0, -.01], [.06, .11, .04], .006), h), 'steel', 'handL'); for (let i = 0; i < 4; i++) F.both(xf(solid(S.ell([.0285 - i * .0186, .096, .008], [.0125, .014, .011]), [-.05, .07, -.01], [.05, .12, .03], .0055), h), 'brass', 'handL'); }
   // greaves, knees, boots
-  boots(F, 'dark', 'leather', { top: .33, calf: .06, w: 1.12, len: 1.04 });
+  boot(F, 'dark', 'leather', { top: .33, calf: .056, w: 1.12, len: 1.04, cap: 0, heel: .022 });
   const kn = F.b('shinL'), an = F.b('footL');
   F.both(sheet((u, v) => { const a = (u * 2 - 1) * 2.0, c = V.mix(an, kn, mix(.1, .9, v)), r = mix(.056, .072, smooth(0, .65, v)) + .004, k = .012 * Math.max(0, Math.cos(a)) ** 14; return [c[0] + Math.sin(a) * r * s, c[1], c[2] + (Math.cos(a) * (r + .002) + k - .004) * s]; }, 34, 18, { flip: true, thick: .006 }), 'navy', 'shinL');
   for (const t of [.1, .9]) F.both(tube(Array.from({ length: 17 }, (_, i) => { const a = (i / 16 * 2 - 1) * 2.0, c = V.mix(an, kn, t), r = mix(.056, .072, smooth(0, .65, t)) + .005, k = .012 * Math.max(0, Math.cos(a)) ** 14; return [c[0] + Math.sin(a) * r * s, c[1], c[2] + (Math.cos(a) * (r + .002) + k - .004) * s]; }), .0045 * s, 40, 7), 'brass', 'shinL');
   F.both(xf(solid(S.u(.012, S.ell([0, 0, .012], [.062, .066, .06]), S.ell([0, .002, .066], [.018, .04, .016]), S.ell([.058, 0, 0], [.014, .038, .036])), [-.09, -.08, -.06], [.09, .08, .1], .012), M.mul(M.tr(...kn), M.sc(s))), 'steel', () => ({ thighL: .5, shinL: .5 }));
   for (let j = 0; j < 3; j++) { const q = F.b('footL'); F.both(xf(sheet((u, v) => { const a = (u * 2 - 1) * 1.45, z = .02 + j * .036 + v * .045, r = .049 - j * .001 + .002; return [Math.sin(a) * r, .034 + Math.cos(a) * (r * (1.12 - j * .27) - v * .008) + .004, z]; }, 18, 5, { flip: false, thick: .004 }), M.mul(M.tr(q[0], 0, q[2]), M.sc(s))), 'steel', ['footL', 'toeL'], { pow: 4 }); }
   // cape, clasped over both shoulders
-  const cp = sheet((u, v) => { const x = u * 2 - 1, t = v, w = mix(.165, .31, t ** .8), f = Math.sin(x * 9.5 + 1) * .5 + Math.sin(x * 17) * .3, y = .43 - t * .87 + .028 * (1 - x * x) * (1 - t) - .02 * Math.cos(x * 3) * t; return [x * w * s, Y0 + y * s, (-.105 - .13 * t - .035 * smooth(0, .2, t) + .035 * t * f + .05 * x * x * (1 - t) - .02 * x * x * t) * s]; }, 48, 28, { thick: .006, uv: (u, v) => [u * 24, v] }); F.add(cp, 'coral', capeSkin(F));
+  const cp = sheet((u, v) => { const x = u * 2 - 1, t = v, w = mix(.165, .31, t ** .8), f = Math.sin(x * 9.5 + 1) * .5 + Math.sin(x * 17) * .3, y = .43 - t * .87 + .028 * (1 - x * x) * (1 - t) - .02 * Math.cos(x * 3) * t; return [x * w * s, Y0 + y * s, (-.122 - .125 * t - .034 * smooth(0, .2, t) + .035 * t * f + .05 * x * x * (1 - t) - .02 * x * x * t) * s]; }, 48, 28, { thick: .006, uv: (u, v) => [u * 24, v] }); F.add(cp, 'coral', capeSkin(F));
   F.both(xf(lathe([[.03, 0], [.03, .006], [.022, .012], [.02, .009], [.008, .014], [0, .015]], 24), M.mul(aim([.118 * s, Y0 + .425 * s, .062 * s], [.35, .55, .85], [0, 1, 0]), M.sc(s * .85))), 'brass', 'chest');
 
   /* hair: a thick braid pinned across the brow line, loose locks at the temples, the rest in a rope down the back */
   const H = headM(F), hs = HS(F), add = (m, o) => F.add(xf(m, H), 'hair', 'head', { id: 60, ...o });
-  add(cap(F, 1.055, S.u(.02, S.plane([0, -.75, .66], .0 - .0385), S.plane([0, 0, 1], -.03))));
+  add(cap(F, 1.055, S.u(.02, S.plane([0, -.75, .66], -.064), S.plane([0, 0, 1], -.03))));
   for (let i = 0; i < 17; i++) { const az = (i / 16 * 2 - 1) * 2.7, q = Math.abs(az); add(combed(F, az, { from: [Math.PI, .55], el1: q < .9 ? .72 - .1 * q : mix(.6, -.12, smooth(.9, 2, q)), lift: 1.07, w: .021, th: .008, n: 6, taper: .25, tip: .5, na: 8, nt: 12 }), { id: 60 + i % 5 }); }
   const braid = (path, r, n, m2) => { const P = spline(path), out = []; for (let k = 0; k < 3; k++) { const pts = []; for (let i = 0; i <= n * 6; i++) { const t = i / (n * 6), a = t * n * TAU + k * TAU / 3, c = P(t), T = V.norm(V.sub(P(Math.min(1, t + .01)), P(Math.max(0, t - .01)))); const N = V.norm(m2(c)), B = V.norm(V.cross(T, N)), rr = (typeof r === 'function' ? r(t) : r); pts.push(V.add(c, V.add(V.mul(B, Math.sin(a) * rr * .95), V.mul(N, Math.sin(a * 2) * rr * .5)))); } const Q = spline(pts); out.push(loft(Q, (t, a) => { const rr = (typeof r === 'function' ? r(t) : r); return [Math.cos(a) * rr * .72, Math.sin(a) * rr * .62]; }, n * 6, 6, { uv: (u, t) => [u, t * n % 1] })); } return out; };
   { const p = []; for (let i = 0; i <= 14; i++) { const a = (i / 14 * 2 - 1) * 1.9; p.push([Math.sin(a) * .088, .185 - .075 * smooth(.9, 1.9, Math.abs(a)) + .006 * Math.cos(a), -.004 + Math.cos(a) * .096 * (1 - .12)]); } braid(p, .0145, 7, c => V.sub(c, [0, .11, -.01])).forEach((m, k) => add(m, { id: 70 + k })); }

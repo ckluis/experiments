@@ -3,7 +3,7 @@
 (function () {
 const E = self.EBB = self.EBB || {};
 const PAT = { none: 0, face: 1, skin: 2, cloth: 3, leather: 4, metal: 5, hair: 6, wood: 7, glow: 8, glass: 9, fur: 10, quilt: 11, blade: 12, scale: 13, board: 14, plaster: 15, stone: 16, coral: 17, sail: 18, rock: 19, cord: 20, pane: 21, cobble: 22, sand: 23, flag: 24, leafy: 25, moss: 26, water: 27 };
-const MOTIF = { none: 0, wave: 1, leaf: 2, star: 3, diamond: 4, stripe: 5 };
+const MOTIF = { none: 0, wave: 1, leaf: 2, star: 3, diamond: 4, stripe: 5, chitin: 14, patina: 15 };
 const bytes = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
 const lin = h => new THREE.Color(h).convertSRGBToLinear();
 
@@ -25,8 +25,9 @@ const VERT = `
 #include <skinning_pars_vertex>
 #include <shadowmap_pars_vertex>
 attribute vec3 aInfo; // occlusion, material, part
+attribute float aCurve;
 uniform sampler2D tMat; uniform float uHull, uInk; uniform vec2 uRes;
-varying vec3 vN, vV, vW, vR, vRN; varying vec2 vUv2; varying float vAO, vFogD; flat varying float vMat, vPart, vSeed;
+varying vec3 vN, vV, vW, vR, vRN; varying vec2 vUv2; varying float vAO, vFogD, vCv; flat varying float vMat, vPart, vSeed;
 void main(){
   #include <skinbase_vertex>
   #include <beginnormal_vertex>
@@ -40,7 +41,7 @@ void main(){
   transformed=(instanceMatrix*vec4(transformed,1.)).xyz; seed=fract(instanceMatrix[3].x*.37+instanceMatrix[3].z*.73); vRN=vec3(0.);
   #endif
   vSeed=seed+fract(modelMatrix[3].x*.31+modelMatrix[3].z*.57);
-  vAO=aInfo.x/255.; vMat=aInfo.y; vPart=aInfo.z; vUv2=uv;
+  vCv=aCurve; vAO=aInfo.x/255.; vMat=aInfo.y; vPart=aInfo.z; vUv2=uv;
   vec4 worldPosition=modelMatrix*vec4(transformed,1.);
   vec4 mv=viewMatrix*worldPosition;
   vN=normalize(transformedNormal); vV=-mv.xyz; vW=worldPosition.xyz; vFogD=-mv.z;
@@ -59,7 +60,7 @@ const FRAG = `
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
 uniform sampler2D tMat, tFace; uniform vec3 uZenith,uHorizon,uGround,uRim,uFogC; uniform float uAmbient,uRimK,uTime,uInk,uFade,uFlash,uGlow,uWet; uniform vec4 uFog,uFaceCell; uniform vec3 uFlashC,uKeyDir,uInkLight,uInkShade; uniform float uMode;
-varying vec3 vN,vV,vW,vR,vRN; varying vec2 vUv2; varying float vAO,vFogD; flat varying float vMat,vPart,vSeed; uniform vec3 uSunD,uSunC; uniform float uLamp; uniform sampler2D tGround; uniform vec4 uGroundB;
+varying vec3 vN,vV,vW,vR,vRN; varying vec2 vUv2; varying float vAO,vFogD,vCv; flat varying float vMat,vPart,vSeed; uniform vec3 uSunD,uSunC; uniform float uLamp; uniform sampler2D tGround; uniform vec4 uGroundB;
 ${NOISE}
 vec3 bumpN(vec3 N,vec3 P,float h){vec3 dx=dFdx(P),dy=dFdy(P),r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(det)*N-g);}
 vec3 haze(vec3 col,float d,vec3 W,vec3 dir){float hf=exp(-max(0.,W.y-uFog.z)*uFog.y);float f=1.-exp(-d*d*uFog.x*uFog.x*(.35+.65*hf));vec3 c=mix(uFogC,uSunC,pow(max(dot(dir,uSunD),0.),5.)*uFog.w);return mix(col,c,f);}
@@ -85,6 +86,19 @@ void main(){
   // surface detail, all in rest space so it sticks to the figure
   if(pat==1){ vec2 q=uv; if(q.x>.02&&q.x<.98&&q.y>.0&&q.y<1.&&vRN.z>.05){ face=texture2D(tFace,(q+uFaceCell.xy)*uFaceCell.zw); if(face.a>0.) face.rgb=pow(face.rgb/face.a,vec3(2.2)); } }
   if(pat==1||pat==2){ base=mix(base,base*vec3(1.05,.93,.9),near*.5*(fbm(vR*60.)-.3)); }
+  if(pat==5&&d.z>.92){ float run=fbm(vR*vec3(17.,3.2,17.)+3.), pit=fbm(vR*26.); float g=smoothstep(.50,.62,run*.72+pit*.34+.30*smoothstep(.05,-.5,vCv)-.34*smoothstep(.1,.5,vCv)-.02); if(uInk>.5) g=step(.55,g); base=mix(base,vec3(.115,.42,.34)*(.75+.6*pit),g*.9); shade=mix(shade,vec3(.03,.14,.16),g); metal*=1.-g; rough=mix(rough,.9,g); }
+  if(pat==10&&d.z>.86&&d.z<.89){ float bl=smoothstep(.5,.62,fbm(vR*13.)); base=mix(base,base*vec3(.5,.36,.5),bl*.7); base=mix(base,trim,smoothstep(.74,.8,vn(vR*95.))*.3); base=mix(base,trim,.65*smoothstep(.2,.6,vCv)); rough=.36; }
+  float det=clamp(2.2-vFogD*.42,0.,1.)*(1.-uInk), mid=clamp(1.6-vFogD*.13,0.,1.)*(1.-uInk), hf=0.;
+  if(uInk<.5&&pat<14&&pat!=1&&pat!=8&&pat!=9){ float cv=vCv+(fbm(vR*70.)-.45)*.5*step(.02,abs(vCv)); float up=smoothstep(.16,.62,cv), dn=smoothstep(-.10,-.55,cv);
+    if(pat==3||pat==11){ base*=1.+.16*up-.34*dn; } else if(pat==4){ base=mix(base,mix(base*1.7,vec3(.62,.44,.28),.35),up*.55); base*=1.-.45*dn; rough=mix(rough,.42,up*.5); } else if(pat==5||pat==12){ base=mix(base,mix(base,vec3(1.),.42),up*.75); rough=mix(rough,.18,up*.6); base*=1.-.55*dn; } else if(pat==2){ base*=1.-.2*dn; } else { base*=1.+.22*up-.35*dn; } }
+  if(pat==3){ vec3 aw=abs(vRN); vec2 wq=aw.x>max(aw.y,aw.z)?vR.zy:aw.y>aw.z?vR.xz:vR.xy; vec2 g=wq*820.; float wv=max(sin(g.x)*sin(g.y*.5+1.57*floor(g.x/3.1416)),0.); hf+=det*wv*.00016; base*=1.-det*.10*(1.-wv); hf+=mid*(fbm(vR*24.)*.0034+fbm(vR*58.+3.)*.0009); rough=clamp(rough+.08*fbm(vR*30.),.1,1.); }
+  if(pat==11){ hf+=mid*fbm(vR*30.)*.0016; }
+  if(pat==4){ vec2 ci;float ce;vec3 aw=abs(vRN); vec2 lq=aw.x>max(aw.y,aw.z)?vR.zy:aw.y>aw.z?vR.xz:vR.xy; vo(lq*420.,ci,ce); hf+=det*smoothstep(0.,.35,ce)*.00022+mid*(fbm(vR*42.)*.0022); }
+  if(pat==5||pat==12){ hf+=mid*(fbm(vR*22.)*.0011); float sc=smoothstep(.80,.86,vn(vR*vec3(240.,32.,240.)+vPart)); base*=1.-.18*sc*mid; }
+  if(pat==6){ hf+=mid*(sin(uv.x*62.8+fbm(vR*30.)*3.)*.00050+sin(uv.x*182.+fbm(vR*50.)*4.)*.00016); }
+  if(pat==10){ if(d.z>.86) hf+=mid*(fbm(vR*55.)*.0022+smoothstep(.6,.8,vn(vR*95.))*.0008); else hf+=mid*fbm(vR*vec3(150.,150.,34.))*.0030; }
+  if(pat==7){ hf+=mid*fbm(vR*vec3(110.,12.,110.))*.0022; }
+  if(hf!=0.){ N=bumpN(N,-vV,hf); WN=inverseTransformDirection(N,viewMatrix); }
   if(pat==3||pat==11){ float w=sin(vR.x*2600.)*sin(vR.y*2600.); base*=1.+near*.06*w; float f=fbm(vR*14.); base*=mix(1.,.86+.28*f,(1.-uInk)*.8); shade*=mix(1.,.86+.28*f,(1.-uInk)*.8); }
   if(pat==11){ vec2 q=vec2(uv.x*6.,uv.y*9.); vec2 g=abs(fract(vec2(q.x+q.y,q.x-q.y))-.5); float s=min(.5-g.x,.5-g.y); line=smoothstep(.07,.02,s); ao*=1.-line*.45; }
   if(pat==4){ float g=fbm(vR*95.); base*=1.+(g-.5)*.5*(1.-uInk); rough=clamp(rough+(g-.5)*.3,.1,1.); }
@@ -175,12 +189,12 @@ function matTexture(mats) {
   const t = new THREE.DataTexture(d, 32, 4, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t;
 }
 E.geometry = function (d) { // shared by every copy of the same figure
-  if (d.geo) return d.geo; const g = new THREE.BufferGeometry(), P = new Uint16Array(bytes(d.P).buffer), n = d.nv, p = new Float32Array(n * 3), T = new Int16Array(bytes(d.T).buffer), uv = new Float32Array(n * 2), W = d.W && bytes(d.W);
+  if (d.geo) return d.geo; const g = new THREE.BufferGeometry(), P = new Uint16Array(bytes(d.P).buffer), n = d.nv, p = new Float32Array(n * 3), T = new Int16Array(bytes(d.T).buffer), uv = new Float32Array(n * 2), W = d.W && bytes(d.W), CV = d.C ? new Int8Array(bytes(d.C).buffer) : null;
   for (let i = 0; i < n; i++) { for (let c = 0; c < 3; c++) p[i * 3 + c] = d.lo[c] + P[i * 3 + c] / 65535 * (d.hi[c] - d.lo[c]); uv[i * 2] = T[i * 2] / 4096; uv[i * 2 + 1] = T[i * 2 + 1] / 4096; }
   g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(bytes(d.N).buffer), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  g.setAttribute('aInfo', new THREE.BufferAttribute(bytes(d.A), 3, false)); if (d.J) { g.setAttribute('skinIndex', new THREE.BufferAttribute(bytes(d.J), 4, false)); g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4, true)); }
+  g.setAttribute('aInfo', new THREE.BufferAttribute(bytes(d.A), 3, false)); if (CV) g.setAttribute('aCurve', new THREE.BufferAttribute(CV, 1, true)); if (d.J) { g.setAttribute('skinIndex', new THREE.BufferAttribute(bytes(d.J), 4, false)); g.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4, true)); }
   const I = bytes(d.I); g.setIndex(new THREE.BufferAttribute(d.wide ? new Uint32Array(I.buffer) : new Uint16Array(I.buffer), 1));
-  for (const k of 'PNTAJWI') delete d[k];
+  for (const k of 'PNTAJWIC') delete d[k];
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 3.2); d.geo = g; d.matTex = matTexture(d.mats); return g;
 };
 E.figure = function (name) {
