@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Ebb: an RPG character study in 3D and 2D</title>
+<meta name="description" content="An RPG character study you can play. Five heroes walk a 3D town, fight on a 3D battle map and enter a first-person dungeon, and every attack can cut to a hand-inked 2D anime scene built from the same models.">
+<link rel="canonical" href="https://ckluis.github.io/experiments/3d/long-ebb/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ckluis / experiments">
+<meta property="og:url" content="https://ckluis.github.io/experiments/3d/long-ebb/">
+<meta property="og:title" content="The Long Ebb: an RPG character study">
+<meta property="og:description" content="Five heroes, 25 actions, four settings. The same models walk the town, fight on the map, enter the dungeon and star in inked anime cut scenes.">
+<meta property="og:image" content="https://ckluis.github.io/experiments/previews/social-long-ebb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Three of the five heroes on a stone quay at sunset, half of the picture in 3D and half inked">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@ckluis">
+<meta name="twitter:creator" content="@ckluis">
+<meta name="twitter:image" content="https://ckluis.github.io/experiments/previews/social-long-ebb.png">
+<meta name="theme-color" content="#1b1430">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@700;800&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/three.min.js"></script>
+<script defer src="src/figure.js"></script>
+<script defer src="src/face.js"></script>
+<script defer src="src/pose.js"></script>
+<script defer src="src/clips.js"></script>
+<script defer src="src/fx.js"></script>
+<script defer src="src/stage.js"></script>
+<script defer src="src/actor.js"></script>
+<script defer src="src/cut.js"></script>
+<script defer src="src/studio.js"></script>
+<script defer src="src/town.js"></script>
+<script defer src="src/battle.js"></script>
+<script defer src="src/dungeon.js"></script>
+<script defer src="src/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#case">Skip the game</a>
+
+<section id="stage" aria-label="The Long Ebb, playable">
+  <img class="poster" src="renders/title.webp" width="2000" height="1125" alt="Five heroes lined up on a stone quay at sunset, stranded ships and a broken moon behind them.">
+  <canvas id="view" tabindex="0" aria-label="Live 3D scene. Click it, then use W A S D or the arrow keys to move and 1 to 5 for actions."></canvas>
+  <div class="shade"></div><div class="gog"></div><div class="veil"></div><div id="bars" aria-hidden="true"></div><div id="floats" aria-hidden="true"></div>
+  <div id="wipe" role="slider" tabindex="0" aria-label="Compare the 3D and 2D drawings" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden></div>
+  <header class="top">
+    <nav><a href="../../index.html">&larr; Experiments</a><a href="PLAN.md">Read the plan</a></nav>
+    <div id="places" role="group" aria-label="Setting"><button type="button" data-p="studio">Model sheet</button><button type="button" data-p="town">Town</button><button type="button" data-p="battle">Battle map</button><button type="button" data-p="dungeon">Dungeon</button></div>
+  </header>
+  <div class="title">
+    <h1>The Long Ebb</h1>
+    <p>The moon broke, the sea went out, and it never came back. Five heroes from one harbour town, built once and drawn two ways: as 3D models you play, and as 2D anime when they strike.</p>
+    <div id="load"><span>Waking the harbour</span><em><i></i></em></div><button type="button" class="go" id="start" hidden>Walk the town</button>
+  </div>
+  <p class="flatnote" id="flat" hidden>This browser can’t show live 3D, so here is a still picture instead. The rest of the study is below.</p>
+  <p id="note" role="status"></p>
+  <div id="card" aria-hidden="true"><b></b><span></span></div>
+  <div id="map" hidden aria-hidden="true"><canvas width="232" height="232"></canvas><span id="hp"><u></u></span></div>
+  <div id="pad" hidden>
+    <button type="button" data-m="tl" aria-label="Turn left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5L4 10l5 5M4 10h9a6 6 0 0 1 6 6v3"/></svg></button><button type="button" data-m="f" aria-label="Step forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button><button type="button" data-m="tr" aria-label="Turn right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l5 5-5 5M20 10h-9a6 6 0 0 0-6 6v3"/></svg></button>
+    <button type="button" data-m="l" aria-label="Step left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><button type="button" data-m="b" aria-label="Step back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></button><button type="button" data-m="r" aria-label="Step right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
+  </div>
+  <div class="hud">
+    <div id="heroes" role="group" aria-label="Hero"><button type="button" data-h="berrit" aria-pressed="false"><img src="renders/face-berrit.webp" width="148" height="176" alt=""><span>Berrit</span></button><button type="button" data-h="ilo" aria-pressed="false"><img src="renders/face-ilo.webp" width="148" height="176" alt=""><span>Ilo</span></button><button type="button" data-h="abel" aria-pressed="false"><img src="renders/face-abel.webp" width="148" height="176" alt=""><span>Abel</span></button><button type="button" data-h="nerys" aria-pressed="false"><img src="renders/face-nerys.webp" width="148" height="176" alt=""><span>Nerys</span></button><button type="button" data-h="dot" aria-pressed="false"><img src="renders/face-dot.webp" width="148" height="176" alt=""><span>Dot</span></button></div>
+    <div class="right">
+      <div class="line"><strong id="who"></strong><span id="hint"></span><div id="turn" hidden><span></span><button type="button">End turn</button></div><label class="sw" id="cutwrap"><input type="checkbox" id="cut" role="switch">Anime cut scenes</label></div>
+      <div id="acts" role="group" aria-label="Actions"><button type="button" data-a="attack"><b>Attack</b><small>Attack</small></button><button type="button" data-a="guard"><b>Defend</b><small>Defend</small></button><button type="button" data-a="s1"><b>Skill 1</b><small>Skill 1</small></button><button type="button" data-a="s2"><b>Skill 2</b><small>Skill 2</small></button><button type="button" data-a="s3"><b>Skill 3</b><small>Skill 3</small></button></div>
+    </div>
+  </div>
+</section>
+
+<main id="case">
+  <div class="in brief">
+    <h2>One cast, four ways to meet them</h2>
+    <p class="lead">Many games build a hero several times over: once for the map, once for the fight, once for the art. Here each hero is sculpted once, and that one model has to hold up everywhere, from a turntable close-up to an inked cut scene.</p>
+  </div>
+  <div class="in cast">
+    <article class="hero" style="--c:#2a62a8" id="berrit">
+      <div class="pic"><img src="renders/sheet-berrit.webp" width="1400" height="1050" loading="lazy" alt="Berrit Stroud drawn twice from one pose: lit 3D on the left, inked 2D on the right."></div>
+      <div><h3>Berrit Stroud</h3><p class="role">Shield and sword. She holds the line.</p><p class="bio">She was a lock-keeper until there was no water left to hold back. The shield is the hatch from her own sluice gate, and she still stands behind it as if the sea might return any minute.</p>
+      <ul class="skills"><li><button type="button" data-play="berrit attack town 1"><b>Gate Cut</b><span>A step in and one heavy downward cut.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="berrit guard town 1"><b>Hold Fast</b><span>Plants the shield. Hits on her do a third of their harm.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="berrit s1 town 1"><b>Floodgate</b><span>Swings the shield open and lets out a wall of water.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="berrit s2 town 1"><b>Anchor</b><span>Ghost chains pin a target to its square for a turn.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="berrit s3 town 1"><b>Breakwater</b><span>A leap, and the blade grows to the size of a mast.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li></ul></div>
+    </article>
+    <article class="hero" style="--c:#2c7a45" id="ilo">
+      <div class="pic"><img src="renders/sheet-ilo.webp" width="1400" height="1050" loading="lazy" alt="Ilo Fenn drawn twice from one pose: lit 3D on the left, inked 2D on the right."></div>
+      <div><h3>Ilo Fenn</h3><p class="role">Bow, and a fox who listens when he feels like it.</p><p class="bio">Ilo maps the dry sea floor and sells the maps. Kip, a tidefox, was found asleep in a wrecked galley and has never left. He finds the path, she finds the range.</p>
+      <ul class="skills"><li><button type="button" data-play="ilo attack town 1"><b>Loose</b><span>One clean arrow.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="ilo guard town 1"><b>Slip</b><span>A sidestep that leaves only leaves where she stood.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="ilo s1 town 1"><b>Kip, Go</b><span>A whistle. Kip leaps, claws twice and trots home.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="ilo s2 town 1"><b>Seven Gulls</b><span>Arrows fired at the sky come down as diving birds.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="ilo s3 town 1"><b>Long Shot</b><span>A full breath, a full draw, and a line of light across the map.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li></ul></div>
+    </article>
+    <article class="hero" style="--c:#b5562a" id="abel">
+      <div class="pic"><img src="renders/sheet-abel.webp" width="1400" height="1050" loading="lazy" alt="Abel Quill drawn twice from one pose: lit 3D on the left, inked 2D on the right."></div>
+      <div><h3>Abel Quill</h3><p class="role">Healer. He keeps the lamps lit.</p><p class="bio">Abel has lit the harbour lamps every night for forty years, including the thirty when no ship came. The flame in his lantern is the first one, and it can mend what it shines on.</p>
+      <ul class="skills"><li><button type="button" data-play="abel attack town 1"><b>Lantern Swing</b><span>Throws a coal of light from the crook of his staff.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="abel guard town 1"><b>Small Hours</b><span>A dome of lamplight that nothing dark can cross.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="abel s1 town 1"><b>Mend</b><span>Lights gather on one friend and close the wound.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="abel s2 town 1"><b>Lamplight</b><span>Everyone he can see is healed at once.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="abel s3 town 1"><b>Last Light</b><span>Calls down a pillar of noon.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li></ul></div>
+    </article>
+    <article class="hero" style="--c:#6a3fb0" id="nerys">
+      <div class="pic"><img src="renders/sheet-nerys.webp" width="1400" height="1050" loading="lazy" alt="Nerys Vale drawn twice from one pose: lit 3D on the left, inked 2D on the right."></div>
+      <div><h3>Nerys Vale</h3><p class="role">Mage. The tide still answers her.</p><p class="bio">When the moon broke, the sea stopped listening to it. It listens to Nerys instead, a bucketful at a time. She is nineteen, and very tired of being asked to bring it all back.</p>
+      <ul class="skills"><li><button type="button" data-play="nerys attack town 1"><b>Bead</b><span>Three drops of water, thrown hard.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="nerys guard town 1"><b>Still Water</b><span>A sphere of calm water that swallows blows.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="nerys s1 town 1"><b>Breaker</b><span>A real wave, borrowed for two seconds.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="nerys s2 town 1"><b>Storm Glass</b><span>Lightning for everyone within three squares.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="nerys s3 town 1"><b>Moonpull</b><span>A small moon lifts the target, then lets go.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li></ul></div>
+    </article>
+    <article class="hero" style="--c:#c2552b" id="dot">
+      <div class="pic"><img src="renders/sheet-dot.webp" width="1400" height="1050" loading="lazy" alt="Dot Tolliver drawn twice from one pose: lit 3D on the left, inked 2D on the right."></div>
+      <div><h3>Dot Tolliver</h3><p class="role">Tinker. Six shots and one pair of very good goggles.</p><p class="bio">Dot repairs diving bells, which is awkward now that things live in them. One lens of her goggles sees heat and the other sees springs, so traps, pins and tumblers light up through solid stone.</p>
+      <ul class="skills"><li><button type="button" data-play="dot attack town 1"><b>Quick Draw</b><span>One shot from the hip.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="dot guard town 1"><b>Folding Plate</b><span>Her satchel opens into a brass fan of armour.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="dot s1 town 1"><b>Fan the Hammer</b><span>All six chambers in under a second.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="dot s2 town 1"><b>Look Closer</b><span>Goggles down. Shows traps, opens locks, marks weak points.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-play="dot s3 town 1"><b>Limpet</b><span>A ticking brass snail. It sticks, then it goes off.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li></ul></div>
+    </article>
+    <article class="hero" style="--c:#a8324a" id="bellback">
+      <div class="pic"><img src="renders/foe.webp" width="1400" height="1050" loading="lazy" alt="An inked Bellback, a red crab wearing a corroded diving bell, raising one huge claw against burst lines."></div>
+      <div><h3>The Bellback</h3><p class="role">The enemy. It gets its own close-ups.</p><p class="bio">When the sea left, the crabs moved into whatever it dropped. The big ones took diving bells. Each attack has its own shot list, and the scene changes if the hero blocks, or if the hit puts them down.</p>
+      <ul class="skills"><li><button type="button" data-foe="claw"><b>Low Toll</b><span>One heavy claw, straight down.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-foe="spin"><b>Millstone</b><span>Pulls in its legs and comes at you like a top.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li><li><button type="button" data-foe="peal"><b>Dead Peal</b><span>Rings itself. Everyone close by feels it.</span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.5v13l11-6.500z"/></svg></button></li></ul></div>
+    </article>
+  </div>
+
+  <section class="dark"><div class="in">
+    <h2>How a model becomes a drawing</h2>
+    <p class="lead">The cut scenes are not video, and nothing was drawn by hand. The browser draws them live from the same skeleton, sword and pose the 3D view uses.</p>
+    <div class="steps">
+      <div><img src="renders/step-1.webp" width="800" height="600" loading="lazy" alt="Nerys in the lit 3D view, staff raised."><h3>Take the pose</h3><p>The skill plays on the ordinary 3D model. A shot list picks the camera: eyes, wind-up, strike, result.</p></div>
+      <div><img src="renders/step-2.webp" width="800" height="600" loading="lazy" alt="The same pose in flat colour with ink outlines on blank paper."><h3>Ink it</h3><p>Light collapses to two flat tones. One pen draws the outline, a second finds every seam and crease inside it.</p></div>
+      <div><img src="renders/step-3.webp" width="800" height="600" loading="lazy" alt="The battle map rendered as a soft gouache painting with no characters."><h3>Paint the place</h3><p>The town, map or dungeon is rendered once from the same camera, then brushed into a gouache backdrop.</p></div>
+      <div><img src="renders/step-4.webp" width="800" height="600" loading="lazy" alt="The finished anime frame with ink, painted background and water effects."><h3>Shoot it like anime</h3><p>Figures are held for two film frames at a time, speed lines run at full rate, and the hit lands on a stark ink flash.</p></div>
+    </div>
+  </div></section>
+
+  <section class="in places" style="padding-top:clamp(64px,8vw,116px)">
+    <div class="place"><img src="renders/town.webp" width="1800" height="900" loading="lazy" alt="The harbour square at sunset with bunting, hull-roofed houses and stranded ships."><h3>Lanternkeel</h3><p>A harbour with no water. The roofs are upturned hulls and the quay looks out on ships that never floated again. Walk it with anyone, talk to the other four, and try any skill on the old sparring bell.</p><button type="button" class="go" data-go="town">Go there</button></div>
+    <div class="place"><img src="renders/battle.webp" width="1800" height="900" loading="lazy" alt="Heroes and bell-shelled crabs on stone tiles beneath enormous ribs."><h3>The Ribs</h3><p>A turn-based fight inside something enormous. Move, act, then the Bellbacks take their turn. They claw, spin down open lanes, and ring when two of you stand close. Attacks from both sides play as cut scenes, and a switch turns that off.</p><button type="button" class="go" data-go="battle">Go there</button></div>
+    <div class="place"><img src="renders/dungeon.webp" width="1800" height="900" loading="lazy" alt="A first-person view down a lamplit stone tunnel towards a locked gate glowing through Dot’s goggles."><h3>The Undergate</h3><p>The tunnels inside the sea wall, in first person, one square at a time. Whoever leads steps into view to act. One passage has a trap in it and one gate is locked, so bring Dot and use Look Closer.</p><button type="button" class="go" data-go="dungeon">Go there</button></div>
+  </section>
+
+  <section class="in two">
+    <div><h2>What this proves</h2><ul><li>Every hero plays all five actions in the town, on the battle map and in the dungeon, in 3D or as a cut scene. That is 150 combinations from 25 animations.</li><li>One new hero costs one sculpt, five animations and one short shot list. The places need no changes.</li><li>It runs in a browser tab with no install and no video files.</li></ul></div>
+    <div><h2>What a real game still needs</h2><ul><li>A story, levelling, items, sound and music. None of that is here.</li><li>A character artist. These models are sculpted by code, with no 3D art package behind them, and a good artist would still beat them.</li><li>More than one enemy. The Bellback is doing a lot of work.</li><li>Tuning for older phones, which will run it at a lower resolution.</li></ul></div>
+  </section>
+</main>
+<footer><div class="in"><span>A concept by Chris Kluis. Characters, places and names are original.</span><a href="../../index.html">All experiments</a></div></footer>
+</body>
+</html>

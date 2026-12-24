@@ -1,0 +1,25 @@
+{
+  "name": "The Long Ebb",
+  "order": 70,
+  "status": "concept",
+  "line": "five RPG heroes, built once and drawn two ways",
+  "question": "Can one 3D model walk a town, fight on a map and star in its own anime cut scene?",
+  "body": "A character study for a role-playing game. Five heroes with an attack, a defence and three skills each, playable in a 3D town, a turn-based battle map and a first-person dungeon. Any of their 25 actions, and the enemy’s attacks, can cut to a 2D anime scene that the browser inks live from the same model.",
+  "stack": [
+    "Three.js",
+    "Procedural sculpting",
+    "GLSL ink and paint",
+    "No-build"
+  ],
+  "links": [
+    {
+      "label": "Play it",
+      "href": "3d/long-ebb/index.html"
+    },
+    {
+      "label": "Read the plan",
+      "href": "3d/long-ebb/PLAN.md"
+    }
+  ],
+  "alt": "The Long Ebb: one hero drawn half as a lit 3D form and half as an ink drawing"
+}
