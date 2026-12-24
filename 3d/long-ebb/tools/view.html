@@ -8,5 +8,11 @@ const g=new THREE.Mesh(new THREE.CircleGeometry(6,48),new THREE.MeshLambertMater
 (async()=>{const names=(q.get('f')||'berrit').split(',');for(const n of names)await load(n);
 window.figs=names.map((n,i)=>{const f=EBB.figure(n);S.add(f.group);f.group.position.x=(i-(names.length-1)/2)*1.1;const all=Object.keys(f.data.groups).filter(k=>!/^(open|point)/.test(k));f.show(Object.fromEntries(all.map(k=>[k,1])));if(EBB.paintFaces)EBB.paintFaces(f);return f});
 // shot(w,h, from, at, fov, {ry, ink, expr, show})
-window.shot=(w,h,from,at,fov,o={})=>{R.setPixelRatio(1);R.setSize(w,h);EBB.res.value.set(w,h);const c=new THREE.PerspectiveCamera(fov,w/h,.05,80);c.position.set(...from);c.lookAt(...at);figs.forEach(f=>{f.group.rotation.y=o.ry||0;f.ink(!!o.ink);f.u.uHull.value=o.hull||2.2;if(o.show)f.show(o.show);if(o.expr!=null&&f.expr)f.expr(o.expr);if(o.pose)o.pose(f)});R.toneMapping=o.ink?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;S.traverse(m=>{if(m.isMesh&&m.material&&!m.isSkinnedMesh)m.material.needsUpdate=true});R.render(S,c);return true};window.ready=1})();
+window.shot=(w,h,from,at,fov,o={})=>{R.setPixelRatio(1);R.setSize(w,h);EBB.res.value.set(w,h);const c=new THREE.PerspectiveCamera(fov,w/h,.05,80);c.position.set(...from);c.lookAt(...at);figs.forEach(f=>{f.group.rotation.y=o.ry||0;f.ink(!!o.ink);f.u.uHull.value=o.hull||2.2;if(o.show)f.show(o.show);if(o.expr!=null&&f.expr)f.expr(o.expr);if(o.pose)o.pose(f)});R.toneMapping=o.ink?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;S.traverse(m=>{if(m.isMesh&&m.material&&!m.isSkinnedMesh)m.material.needsUpdate=true});R.render(S,c);return true};figs.forEach(f=>EBB.rig(f));
+window.act=(n,k,t)=>o=>{};
+window.strip=async(w,h,name,act,times,from,at,fov,ink)=>{ // contact sheet of one action
+ const f=figs.find(x=>x.name===name),W=w,cv=document.createElement('canvas');cv.width=w*times.length;cv.height=h;const g=cv.getContext('2d');
+ times.forEach((t,i)=>{const a=act==='idle'?null:EBB.actions[name][act];const step=.03;for(let q=i?0:-.6;q<=0;q+=step){}let p;const po=tt=>a?EBB.play(a.keys,tt):act==='idle'?EBB.idle(name,tt,1):0;const t0=Math.max(0,t-.5);for(let q=t0;q<=t+1e-4;q+=.02){p=po(q);const r=p.root;p.root=[r[0],r[1],a&&a.melee?r[2]*.6:r[2]];f.rig.apply(p);f.rig.swing(.02,q===t0)}
+ if(f.expr)f.expr(p.x||'calm');shot(w,h,from,at,fov,{ink});g.drawImage(R.domElement,i*w,0)});document.body.innerHTML='';document.body.append(cv);return true};
+window.ready=1})();
 </script></body>

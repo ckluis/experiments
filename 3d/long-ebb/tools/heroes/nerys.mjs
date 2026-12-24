@@ -24,7 +24,7 @@ export default function () {
   // capelet
   F.add(sheet((u, v) => { const a = u * TAU, f = Math.sin(a * 11) * .006 * v, x = mix(.062, .205, v ** .8) + f, z = mix(.06, .135, v ** .85) + f, y = .468 - .15 * v ** 1.6 - .018 * Math.cos(a) * v - .025 * v * smooth(.8, 1, Math.abs(Math.cos(a))); return [Math.sin(a) * x * s, Y0 + y * s, (Math.cos(a) * z - .008) * s]; }, 72, 14, { wrapU: true, thick: .005, uv: (u, v) => [u * 30, v] }), 'plum', p => { const k = smooth(.09, .2, Math.abs(p[0])), n = p[0] > 0 ? 'L' : 'R'; return { chest: 1 - k * .75, ['clav' + n]: k * .4, ['arm' + n]: k * .35 }; });
   // sleeves: narrow to the elbow, then a bell
-  F.both(limb(F, armBones, 'plain', t => { const r = mix(.047, .034, smooth(0, .5, t)); return [r, r]; }, { from: -.02, to: .98 }), 'plain', ['clavL', 'armL', 'foreL'], { pow: 5 });
+  F.both(limb(F, armBones, 'plain', t => { const r = mix(.047, .034, smooth(0, .5, t)); return [r, r]; }, { from: -.02, to: .98 }), 'plain', ['clavL', 'armL', 'foreL'], { pow: 7 });
   const elb = F.b('foreL'), wr = F.b('handL'), ax = F.arm, bell = (r0, r1, len, th) => sheet((u, v) => { const a = u * TAU, m = aim(elb, ax, [0, 0, 1]), r = mix(r0, r1, v ** 1.6) + Math.sin(a * 7) * .006 * v * v, y = mix(.03, len, v) + .055 * v * v * Math.max(0, -Math.cos(a - 1.57 + Math.PI)) ; return M.pt(m, [Math.sin(a) * r * s, y * s, Math.cos(a) * r * s * 1.1]); }, 44, 16, { wrapU: true, thick: th, flip: false, uv: (u, v) => [u * 18, v] });
   F.both(bell(.037, .105, .235, .0045), 'plum', ['foreL']); F.both(bell(.034, .094, .215, .003), 'lining', ['foreL']); F.both(ringTube(Array.from({ length: 20 }, (_, i) => M.pt(aim(V.add(elb, V.mul(ax, .03 * s)), ax, [0, 0, 1]), [Math.sin(i / 20 * TAU) * .04 * s, 0, Math.cos(i / 20 * TAU) * .043 * s])), .0045), 'gold', 'foreL');
   // skirts
@@ -35,7 +35,7 @@ export default function () {
   F.add(skirt(F, 'pearl', { y1: -.12, len: .27, r0: [.15, .125], r1: [.225, .2], folds: 15, deep: .016, seed: 2, hem: a => .04 * Math.max(0, -Math.cos(a)), nu: 130, nv: 10 }), 'pearl', skirtSkin(F));
   // belt of coins
   for (let i = 0; i < 9; i++) { const a = mix(.45, TAU - .45, i / 8), r = [.139, .116]; F.add(xf(lathe([[.0135, 0], [.0135, .003], [.009, .0045], [0, .003]], 14), M.mul(aim([Math.sin(a) * r[0] * s, Y0 - (.035 + .012 * Math.sin(i / 8 * Math.PI)) * s, (Math.cos(a) * r[1] - .008) * s], [Math.sin(a), .05, Math.cos(a)], [0, 1, 0]), M.sc(s))), 'gold', 'hips'); }
-  F.both(limb(F, legBones, 'tights', t => { const r = t < .5 ? mix(.076, .05, smooth(0, .5, t)) : mix(.05, .034, smooth(.6, 1, t)) + .006 * Math.exp(-(((t - .66) / .1) ** 2)); return [r, r * 1.05]; }, { from: -.03, to: .97 }), 'tights', ['hips', 'thighL', 'shinL'], { pow: 5 });
+  F.both(limb(F, legBones, 'tights', t => { const r = t < .5 ? mix(.076, .05, smooth(0, .5, t)) : mix(.05, .034, smooth(.6, 1, t)) + .006 * Math.exp(-(((t - .66) / .1) ** 2)); return [r, r * 1.05]; }, { from: -.03, to: .97 }), 'tights', ['hips', 'thighL', 'shinL'], { pow: 9 });
   boots(F, 'boot', 'corset', { top: .44, calf: .052, w: .86, len: .95, flare: 1.16, dip: .03 });
 
   /* hair and hat */

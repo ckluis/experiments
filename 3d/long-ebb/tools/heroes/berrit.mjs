@@ -15,8 +15,8 @@ export default function () {
 
   // gambeson and arms
   F.add(torso(F, 'quilt', [[-.1, .135, .108, -.005, 2.3], [-.02, .152, .118, -.008, 2.4], [.06, .135, .105, -.004, 2.4], [.14, .128, .1, 0, 2.4], [.24, .148, .112, .004, 2.4], [.33, .17, .12, .002, 2.5], [.4, .155, .098, -.008, 2.4], [.445, .1, .076, -.014, 2.2], [.475, .064, .062, -.014, 2]], { rep: 8 }), 'quilt', ['hips', 'spine', 'chest', 'clavL', 'clavR'], { pow: 3 });
-  F.both(limb(F, armBones, 'quilt', t => { const r = mix(.063, .043, smooth(0, .55, t)) + .004 * Math.sin(t * 60) * (t < .5 ? 1 : 0); return [r, r * 1.02]; }, { from: -.04, uvk: 4 }), 'quilt', ['clavL', 'armL', 'foreL'], { pow: 5 });
-  F.both(limb(F, legBones, 'dark', t => { const r = t < .5 ? mix(.092, .064, smooth(0, .5, t)) : mix(.064, .048, smooth(.5, 1, t)); return [r, r * 1.04]; }, { from: -.03, to: .96 }), 'dark', ['hips', 'thighL', 'shinL'], { pow: 5 });
+  F.both(limb(F, armBones, 'quilt', t => { const r = mix(.063, .043, smooth(0, .55, t)) + .004 * Math.sin(t * 60) * (t < .5 ? 1 : 0); return [r, r * 1.02]; }, { from: -.04, uvk: 4 }), 'quilt', ['clavL', 'armL', 'foreL'], { pow: 7 });
+  F.both(limb(F, legBones, 'dark', t => { const r = t < .5 ? mix(.092, .064, smooth(0, .5, t)) : mix(.064, .048, smooth(.5, 1, t)); return [r, r * 1.04]; }, { from: -.03, to: .96 }), 'dark', ['hips', 'thighL', 'shinL'], { pow: 9 });
 
   // breastplate: keel down the middle, waist taper, brass-rolled neck and arm openings
   const keel = (x, z, y, a) => { const f = Math.max(0, Math.cos(a)); return [x, z + .016 * f ** 22 * smooth(.08, .2, y) * smooth(.44, .34, y) + .012 * f ** 3 * smooth(.2, .3, y) * smooth(.42, .33, y)]; };
@@ -35,9 +35,9 @@ export default function () {
   { const c = [0, Y0 - .071 * s, .137 * s]; F.add(xf(join([lathe([[0, .012], [.018, .011], [.03, .006], [.033, 0], [.033, -.006]].reverse(), 28), xf(ringTube(Array.from({ length: 24 }, (_, i) => [Math.sin(i / 24 * TAU) * .024, .011, Math.cos(i / 24 * TAU) * .024]), .003), M.id())]), M.chain(M.tr(...c), M.rx(Math.PI / 2), M.sc(1.1))), 'brass', 'hips'); }
   // skirt and tassets
   F.add(skirt(F, 'skirt', { y1: -.06, len: .345, r0: [.16, .128], r1: [.232, .206], folds: 9, deep: .013, from: .035, to: .965, nu: 84, nv: 14, hem: a => .015 * Math.cos(a * 2) }), 'skirt', skirtSkin(F));
-  F.add(skirt(F, 'dark', { y1: -.05, len: .3, r0: [.145, .115], r1: [.19, .165], folds: 7, deep: .008, nu: 60, nv: 10 }), 'dark', skirtSkin(F));
+  F.add(skirt(F, 'dark', { y1: -.05, len: .3, r0: [.135, .105], r1: [.168, .142], folds: 7, deep: .008, nu: 60, nv: 10 }), 'dark', skirtSkin(F));
   for (const [a0, w, l] of [[.5, .3, .2], [1.18, .34, .225], [1.95, .3, .2]]) {
-    const parts = [0, 1, 2].map(k => { const P = (u, v) => { const x = (u * 2 - 1), y = -.074 - k * l * .27 - v * l * .42, W = w * (1 - .1 * k) * (1 - .12 * v), a = a0 + x * W, R = .174 + (-.074 - y) * .24 + .012 * (1 - x * x) - k * .004 + .012; return [Math.sin(a) * R * s, Y0 + (y - .014 * (1 - x * x) * v) * s, Math.cos(a) * R * .83 * s]; }; return plate((u, v) => P(u, v), 14, 8, .005 * s, .0036 * s); });
+    const parts = [0, 1, 2].map(k => { const P = (u, v) => { const x = (u * 2 - 1), y = -.074 - k * l * .27 - v * l * .42, W = w * (1 - .1 * k) * (1 - .12 * v), a = a0 + x * W, R = .174 + (-.074 - y) * .24 + .012 * (1 - x * x) - k * .004 + .026; return [Math.sin(a) * R * s, Y0 + (y - .014 * (1 - x * x) * v) * s, Math.cos(a) * R * .83 * s]; }; return plate((u, v) => P(u, v), 14, 8, .005 * s, .0036 * s); });
     for (const [m, r] of parts) { F.both(m, 'navy', skirtSkin(F)); F.both(r, 'brass', skirtSkin(F)); }
   }
   // pauldrons: four lames over each shoulder, the left one built up
@@ -89,7 +89,7 @@ export default function () {
     const o = { p: [], n: [], uv: [], i: [] }; for (let k = 0; k < m.i.length; k += 3) { const t = [m.i[k], m.i[k + 1], m.i[k + 2]], n = V.norm(V.cross(V.sub(m.p[t[1]], m.p[t[0]]), V.sub(m.p[t[2]], m.p[t[0]]))); for (const v of t) { o.i.push(o.p.length); o.p.push(m.p[v]); o.n.push(n); o.uv.push(m.uv[v]); } } SW(o, 'blade'); }
   SW(tube([[-.098, .088, 0], [-.07, .062, 0], [-.02, .058, 0], [.02, .058, 0], [.07, .062, 0], [.098, .088, 0]], t => .0105 + .004 * Math.abs(t - .5) * 2, 30, 10), 'brass'); SW(box([0, .061, 0], [.026, .014, .015], .3), 'brass'); SW(tube([[0, -.055, 0], [0, .05, 0]], t => .0135 + .0014 * Math.sin(t * 60), 40, 12, { up: [1, 0, 0] }), 'leather'); SW(xf(lathe([[0, -.03], [.014, -.027], [.022, -.012], [.022, .0], [.013, .012], [.012, .02]], 18), M.tr(0, -.066, 0)), 'brass');
   /* the gate */
-  const gt = M.mul(HL, M.chain(M.basis([0, -1, 0], [1, 0, 0], [0, 0, 1], [-.03, .03, .055]), M.sc(1))), G = (m, mat) => F.add(xf(m, gt), mat, 'handL', { group: 'shield', noAO: true });
+  const gt = M.mul(HL, M.chain(M.basis([0, -1, 0], [1, 0, 0], [0, 0, 1], [-.03, .03, .088]), M.sc(.76))), G = (m, mat) => F.add(xf(m, gt), mat, 'handL', { group: 'shield', noAO: true });
   const SWD = .31, SHT = .52, bend = x => -.085 * (x / SWD) ** 2, shp = (u, v) => { const y = (v * 2 - 1), yy = y * SHT, w = SWD * (y > .55 ? Math.sqrt(1 - ((y - .55) / .62) ** 2) : y < -.3 ? 1 - .42 * ((-y - .3) / .7) ** 1.7 : 1), x = (u * 2 - 1) * w; return [x, yy - (y < -.3 ? .06 * (1 - ((u * 2 - 1)) ** 2) * ((-y - .3) / .7) : 0) + (y > .55 ? .03 * (1 - (u * 2 - 1) ** 2) * ((y - .55) / .45) : 0), bend(x)]; };
   { const [m] = plate(shp, 28, 36, .016); G(m, 'navy'); const pts = []; for (let i = 0; i < 20; i++) pts.push(shp(i / 20, 0)); for (let i = 0; i < 30; i++) pts.push(shp(1, i / 30)); for (let i = 0; i < 20; i++) pts.push(shp(1 - i / 20, 1)); for (let i = 0; i <= 30; i++) pts.push(shp(0, 1 - i / 30)); G(tube(pts.map(p => V.add(p, [0, 0, -.006])), .0155, 90, 8, { caps: false }), 'brass');
     // ribs of the gate

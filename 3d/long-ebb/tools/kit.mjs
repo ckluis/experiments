@@ -126,6 +126,8 @@ export function lathe(pts, na = 32, sm = 1) {
   const seg = []; let cur = [q[0]]; for (let i = 1; i < q.length; i++) { cur.push(q[i]); if (!f && i < q.length - 1) { const a = V.norm([q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1], 0]), b = V.norm([q[i + 1][0] - q[i][0], q[i + 1][1] - q[i][1], 0]); if (V.dot(a, b) < 0.8) { seg.push(cur); cur = [q[i]]; } } } seg.push(cur);
   return join(seg.filter(s => s.length > 1).map(s => { const P = (u, v) => { const k = v * (s.length - 1), i = Math.min(s.length - 2, Math.floor(k)), t = k - i, r = mix(s[i][0], s[i + 1][0], t), y = mix(s[i][1], s[i + 1][1], t), a = u * TAU; return [Math.sin(a) * r, y, Math.cos(a) * r]; }; return sheet(P, na, s.length - 1, { wrapU: true, flip: true }); }));
 }
+// a board from a to b: w across, t thick, with its grain running along it
+export function board(a, b, w, t, up = [0, 1, 0], ch = .12) { const d = V.sub(b, a), L = V.len(d), Y = V.norm(d); let X = V.cross(Math.abs(V.dot(Y, V.norm(up))) > .98 ? [1, 0, .01] : up, Y); X = V.norm(X); const Z = V.cross(X, Y), m = solidBox([0, 0, 0], [w / 2, L / 2, t / 2], Math.min(w, t) * ch); m.uv = m.p.map((p, i) => [p[1] + L / 2, (Math.abs(m.n[i][0]) > .7 ? p[2] : p[0]) + w / 2]); return xf(m, M.basis(X, Y, Z, V.mix(a, b, .5))); }
 export function box(c, h, b = 0.1) { return solidBox(c, h, b * Math.min(...h)); }
 function solidBox(c, h, r) { // chamfered box, few triangles
   const m = { p: [], n: [], uv: [], i: [] }, face = (pts, n) => { const s = m.p.length; for (const q of pts) { m.p.push(V.add(c, q)); m.n.push(n); m.uv.push([q[0] + q[2], q[1]]); } const f = V.dot(V.cross(V.sub(pts[1], pts[0]), V.sub(pts[2], pts[0])), n) > 0; for (let k = 1; k + 1 < pts.length; k++) f ? m.i.push(s, s + k, s + k + 1) : m.i.push(s, s + k + 1, s + k); };
@@ -149,7 +151,7 @@ export class Figure {
   mat(name, o) { this.matId[name] = this.mats.length; this.mats.push({ name, ...o }); return this; }
   // skin: a bone name, a list of bones (blended by distance), or f(p, uv) returning {bone: weight}
   add(mesh, mat, skin, o = {}) { if (!(mat in this.matId)) throw Error('no material ' + mat); this.parts.push({ mesh, mat, skin, ...o }); return this; }
-  both(mesh, mat, skin, o = {}) { this.add(mesh, mat, skin, o); const sw = s => typeof s === 'string' ? s.replace(/L$/, 'R') : Array.isArray(s) ? s.map(sw) : (p, uv) => { const r = s([-p[0], p[1], p[2]], uv), q = {}; for (const k in r) q[k.replace(/L$/, 'R')] = r[k]; return q; }; return this.add(mirror(mesh), mat, sw(skin), o); }
+  both(mesh, mat, skin, o = {}) { this.add(mesh, mat, skin, o); const sw = s => typeof s === 'string' ? s.replace(/L$/, 'R') : Array.isArray(s) ? s.map(sw) : s.whole ? s : (p, uv) => { const r = s([-p[0], p[1], p[2]], uv), q = {}; for (const k in r) q[k.replace(/L$/, 'R')] = r[k]; return q; }; return this.add(mirror(mesh), mat, sw(skin), o); }
   weights(part, p, uv) {
     let w = {}; const s = part.skin;
     if (typeof s === 'string') w[s] = 1; else if (typeof s === 'function') w = s(p, uv);
@@ -165,18 +167,22 @@ export class Figure {
     const D = []; for (let k = 0; k < rays; k++) { const y = 1 - (k + 0.5) / rays * 2, r = Math.sqrt(1 - y * y), a = k * 2.399963; D.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
     for (const q of this.parts) q.ao = q.mesh.p.map((p, vi) => { const N = q.mesh.n[vi]; let hit = 0, tot = 0; for (const d of D) { const c = V.dot(d, N); if (c < 0.12) continue; tot += c; const o = V.add(p, V.mul(N, h * 1.7)); for (let s = h; s < reach; s += h * 0.9) { const i = cell(V.add(o, V.mul(d, s))); if (i >= 0 && g[i]) { hit += c * (1 - s / reach) ** 0.6; break; } } } return clamp(1 - hit / tot * 1.15 * (q.aoK ?? 1)); });
   }
+  // scenery: every piece is sculpted alone at the origin and shaded with the ground under it
+  piece(name, fn, { h = .09, reach = 2.6, rays = 48, ground = true } = {}) { const keep = this.parts; this.parts = []; fn(this); const own = this.parts; if (ground) { const e = 9, g = { p: [], n: [], uv: [], i: [] }; let r = 0; for (const q of own) for (const p of q.mesh.p) r = Math.max(r, Math.abs(p[0]), Math.abs(p[2])); r += .4; g.p.push([-r, 0, -r], [r, 0, -r], [r, 0, r], [-r, 0, r]); g.i.push(0, 2, 1, 0, 3, 2); this.parts = [...own, { mesh: { ...g, n: g.p.map(() => [0, 1, 0]) }, ghost: 1 }]; } this.occlusion(h, reach, rays); for (const q of own) q.group = name; this.parts = [...keep, ...own]; this.isSet = true; return this; }
   pack() {
-    this.occlusion();
+    if (!this.isSet) this.occlusion(); else { const used = new Set(this.parts.map(q => q.mat)); this.mats = this.mats.filter(m => used.has(m.name)); this.matId = Object.fromEntries(this.mats.map((m, i) => [m.name, i])); }
+    if (this.mats.length > 32) throw Error('too many materials: ' + this.mats.length);
     let nv = 0, ni = 0; for (const q of this.parts) { nv += q.mesh.p.length; ni += q.mesh.i.length; }
     const lo = [9, 9, 9], hi = [-9, -9, -9]; for (const q of this.parts) for (const p of q.mesh.p) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k]); hi[k] = Math.max(hi[k], p[k]); }
+    for (let k = 0; k < 3; k++) if (!isFinite(lo[k]) || !isFinite(hi[k])) throw Error('not a number in ' + this.parts.filter(q => q.mesh.p.some(p => p.some(x => !isFinite(x)))).map(q => q.group + ':' + q.mat));
     const P = new Uint16Array(nv * 3), N = new Int8Array(nv * 3), T = new Int16Array(nv * 2), A = new Uint8Array(nv * 3), J = new Uint8Array(nv * 4), W = new Uint8Array(nv * 4), I = []; let v = 0; const groups = {};
     const order = [...this.parts].map((q, k) => [q, k]).sort((a, b) => (a[0].group || '').localeCompare(b[0].group || ''));
     for (const [q, k] of order) {
       const m = q.mesh, s = v, g = q.group || 'body'; (groups[g] ||= [I.length, 0]);
-      m.p.forEach((p, e) => { for (let c = 0; c < 3; c++) { P[v * 3 + c] = Math.round((p[c] - lo[c]) / (hi[c] - lo[c]) * 65535); N[v * 3 + c] = Math.round(clamp(m.n[e][c], -1, 1) * 127); } T[v * 2] = clamp(m.uv[e][0] * 4096, -32767, 32767); T[v * 2 + 1] = clamp(m.uv[e][1] * 4096, -32767, 32767); A[v * 3] = Math.round(q.ao[e] * 255); A[v * 3 + 1] = this.matId[q.mat]; A[v * 3 + 2] = (q.id ?? k * 37 + 11) % 251; const w = this.weights(q, p, m.uv[e]); w.forEach(([j, x], c) => { J[v * 4 + c] = j; W[v * 4 + c] = Math.round(x * 255); }); v++; });
+      m.p.forEach((p, e) => { for (let c = 0; c < 3; c++) { P[v * 3 + c] = Math.round((p[c] - lo[c]) / (hi[c] - lo[c]) * 65535); N[v * 3 + c] = Math.round(clamp(m.n[e][c], -1, 1) * 127); } T[v * 2] = clamp(m.uv[e][0] * 4096, -32767, 32767); T[v * 2 + 1] = clamp(m.uv[e][1] * 4096, -32767, 32767); A[v * 3] = Math.round(q.ao[e] * 255); A[v * 3 + 1] = this.matId[q.mat]; A[v * 3 + 2] = (q.id ?? k * 37 + 11) % 251; if (!this.isSet) this.weights(q, p, m.uv[e]).forEach(([j, x], c) => { J[v * 4 + c] = j; W[v * 4 + c] = Math.round(x * 255); }); v++; });
       for (const i of m.i) I.push(i + s); groups[g][1] = I.length - groups[g][0];
     }
     const Ix = nv > 65535 ? new Uint32Array(I) : new Uint16Array(I), b = a => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64');
-    return { name: this.name, nv, ni: I.length, lo, hi, bones: this.bones.map(x => [x.name, x.parent, ...x.pos.map(y => +y.toFixed(4))]), mats: this.mats, groups, meta: this.meta || {}, P: b(P), N: b(N), T: b(T), A: b(A), J: b(J), W: b(W), I: b(Ix), wide: nv > 65535 };
+    return { name: this.name, nv, ni: I.length, lo, hi, bones: this.bones.map(x => [x.name, x.parent, ...x.pos.map(y => +y.toFixed(4))]), mats: this.mats, groups, meta: this.meta || {}, P: b(P), N: b(N), T: b(T), A: b(A), ...(this.isSet ? {} : { J: b(J), W: b(W) }), I: b(Ix), wide: nv > 65535 };
   }
 }

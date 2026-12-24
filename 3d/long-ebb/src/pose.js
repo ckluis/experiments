@@ -38,13 +38,13 @@ E.rig = function (f) {
       set('head', eul(p.hd).multiply(new Q().slerp(cq, .15)));
       for (const [s, g] of [['L', 1], ['R', -1]]) {
         const raise = p.sh[g > 0 ? 0 : 1]; const c2 = cq.clone().multiply(eul([0, 0, g * raise])); place('clav' + s, 'chest'); set('clav' + s, c2); place('arm' + s, 'clav' + s);
-        // hands are given relative to the resting chest, then carried by the real one half way, so leaning reads
-        const h = p[s], tgt = v(h[0] * S, h[1] * S, h[2] * S); const off = v().subVectors(pos.chest, R.chest); tgt.sub(R.chest).applyQuaternion(new Q().slerp(cq, p.free ? 0 : .8)).add(R.chest).add(off);
-        const pole = v(...p[s + 'e']).normalize().applyQuaternion(cq), [el, end] = twoBone(pos['arm' + s], tgt, pole, m.armL, m.foreL), rd = g > 0 ? armRest : armRestR;
+        // hands, weapon directions and elbows are all given in hero space
+        const h = p[s], tgt = v(h[0] * S, h[1] * S, h[2] * S);
+        const pole = v(...p[s + 'e']).normalize(), [el, end] = twoBone(pos['arm' + s], tgt, pole, m.armL, m.foreL), rd = g > 0 ? armRest : armRestR;
         const ud = v().subVectors(el, pos['arm' + s]).normalize(), fd = v().subVectors(end, el).normalize(); const bend = v().crossVectors(ud, fd); 
         const uq = swing(rd, ud, new Q()), bz = v(0, 0, -1); // keep the elbow crease turned towards the pole
         const uq2 = limbQ(rd, v(0, 0, -1), ud, v().copy(pole).addScaledVector(ud, -pole.dot(ud)).lengthSq() > .02 ? pole : bz); set('arm' + s, uq2);
-        const t = v(...p[s + 't']).normalize().applyQuaternion(cq), fing = p[s + 'f'] ? v(...p[s + 'f']).normalize().applyQuaternion(cq) : fd.clone();
+        const t = v(...p[s + 't']).normalize(), fing = p[s + 'f'] ? v(...p[s + 'f']).normalize() : fd.clone();
         const y = fing.addScaledVector(t, -fing.dot(t)); if (y.lengthSq() < .01) y.set(0, -1, 0).addScaledVector(t, t.y); y.normalize(); const hz = v().crossVectors(t, y), hqw = basis(t, y, hz).multiply(g > 0 ? restL : restR);
         // the forearm takes half the twist of the wrist
         const fq0 = swing(rd, fd, new Q()), tw = fq0.clone().invert().multiply(hqw), ax = rd, pr = tw.x * ax.x + tw.y * ax.y + tw.z * ax.z, twist = new Q(ax.x * pr, ax.y * pr, ax.z * pr, tw.w).normalize(); if (twist.w < 0) twist.set(-twist.x, -twist.y, -twist.z, -twist.w); const half = new Q().slerp(twist, .5);
@@ -82,6 +82,7 @@ E.rig = function (f) {
         dir.subVectors(p, c.p[i - 1]).setLength(L); p.copy(c.p[i - 1]).add(dir);
         if (c.skirt !== undefined || c.cape) { const rad = (c.cape ? .1 : .098) * k * s; for (const [x, y] of LP) { b2.subVectors(y, x); const t = THREE.MathUtils.clamp(T3.subVectors(p, x).dot(b2) / b2.lengthSq(), 0, 1); T3.copy(x).addScaledVector(b2, t); T4.subVectors(p, T3); const d = T4.length(); if (d < rad) { if (c.cape) T4.addScaledVector(back, .5 * rad); else T4.addScaledVector(T2.set(Math.sin(c.skirt), 0, Math.cos(c.skirt)).applyQuaternion(wq), rad * .6); p.copy(T3).addScaledVector(T4.normalize(), rad); } } }
         if (c.cape || c.hair) { T3.subVectors(p, spineP); const d = T3.dot(back), min = (c.cape ? .135 : .15) * k * s; if (T3.y < .36 * k * s && d < min && T3.y > -.35 * k * s) p.addScaledVector(back, (min - d) * .7); }
+        if (c.cape) p.y = Math.min(p.y, c.p[i - 1].y - .02 * s * i); else if (c.hair || c.skirt !== undefined) p.y = Math.min(p.y, c.p[0].y + .03 * s);
         if (p.y < .02 * s && !c.hang) p.y = .02 * s;
       }
       for (let i = 0; i < n; i++) { dir.subVectors(c.p[i + 1], c.p[i]).normalize(); T3.copy(c.rest[i]).normalize().applyQuaternion(pq); Q1.setFromUnitVectors(T3, dir); const w = Q1.clone().multiply(pq); const pp = i ? c.last : wq; c.b[i].quaternion.copy(pp).invert().multiply(w); c.last = w; pq.copy(w); }

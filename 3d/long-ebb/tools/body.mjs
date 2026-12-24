@@ -94,7 +94,8 @@ export function skirtBones(F, len, r0 = 0.12, r1 = 0.2, drop = 0.03) {
   for (let i = 0; i < SK; i++) { const a = i / SK * TAU, p = k => { const r = mix(r0, r1, k / SKL) * s; return [Math.sin(a) * r, y0 - len * s * k / SKL, Math.cos(a) * r * 0.85]; }; for (let j = 0; j < SKL; j++) F.bone(`sk${i}_${j}`, j ? `sk${i}_${j - 1}` : 'hips', p(j), p(j + 1)); F.meta.skirt.tips = (F.meta.skirt.tips || []).concat([p(SKL)]); }
   F.skirt = { y0, len: len * s };
 }
-export const skirtSkin = F => p => { const { y0, len } = F.skirt, t = (y0 - p[1]) / len, a = (Math.atan2(p[0], p[2] / 0.85) / TAU + 1) % 1 * SK, i = Math.floor(a), f = smooth(0, 1, a - i), w = {}; if (t <= -0.12) return { hips: 1 }; const x = clamp(t * SKL - 0.35, -1, SKL - 1), j = Math.floor(x), g = x - j;
+export const skirtSkin = F => Object.assign(skirtW(F), { whole: true });
+const skirtW = F => p => { const { y0, len } = F.skirt, t = (y0 - p[1]) / len, a = (Math.atan2(p[0], p[2] / 0.85) / TAU + 1) % 1 * SK, i = Math.floor(a), f = smooth(0, 1, a - i), w = {}; if (t <= -0.12) return { hips: 1 }; const x = clamp(t * SKL - 0.35, -1, SKL - 1), j = Math.floor(x), g = x - j;
   const put = (n, v) => { w[n] = (w[n] || 0) + v; }; for (const [k, v] of [[i % SK, 1 - f], [(i + 1) % SK, f]]) { put(j < 0 ? 'hips' : `sk${k}_${j}`, v * (1 - g)); put(`sk${k}_${Math.min(SKL - 1, j + 1)}`, v * g); } return w; };
 export function skirt(F, mat, { y1 = 0.02, len, r0 = [0.128, 0.105], r1 = [0.21, 0.19], from = 0, to = 1, folds = 9, deep = 0.02, hem = () => 0, thick = 0.006, nu = 96, nv = 22, sharp = 0, curve = 1, rep = 1, z = 0, off = 0, seed = 0, uvv }) {
   const s = F.o.h, Y = F.b('hips')[1] + y1 * s, full = to - from >= 0.999;

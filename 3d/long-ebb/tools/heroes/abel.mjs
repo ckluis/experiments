@@ -11,8 +11,8 @@ export default function () {
   skirtBones(F, .8, .13, .27, .0); head(F, { jaw: 1.0, wide: .97, nose: 1.35, brow: 1, chin: .002, neck: 1.02 }); hands(F, 'skin', { bulk: 1 });
   const T = [[-.1, .13, .105, -.008, 2.3], [-.02, .142, .115, -.01, 2.3], [.06, .134, .11, -.004, 2.3], [.14, .133, .108, 0, 2.3], [.24, .147, .115, .004, 2.4], [.32, .158, .116, .002, 2.4], [.385, .146, .096, -.006, 2.4], [.435, .1, .076, -.013, 2.2], [.475, .064, .062, -.012, 2]];
   F.add(torso(F, 'cream', T, { nu: 44, nv: 28 }), 'linen', ['hips', 'spine', 'chest', 'clavL', 'clavR'], { pow: 3 });
-  F.both(limb(F, armBones, 'linen', t => { const r = mix(.052, .036, smooth(0, .55, t)); return [r, r]; }, { from: -.02, to: 1 }), 'linen', ['clavL', 'armL', 'foreL'], { pow: 5 });
-  F.both(limb(F, legBones, 'linen', t => { const r = t < .5 ? mix(.082, .056, smooth(0, .5, t)) : mix(.056, .042, smooth(.5, 1, t)); return [r, r]; }, { from: -.03, to: .96 }), 'linen', ['hips', 'thighL', 'shinL'], { pow: 5 });
+  F.both(limb(F, armBones, 'linen', t => { const r = mix(.052, .036, smooth(0, .55, t)); return [r, r]; }, { from: -.02, to: 1 }), 'linen', ['clavL', 'armL', 'foreL'], { pow: 7 });
+  F.both(limb(F, legBones, 'linen', t => { const r = t < .5 ? mix(.082, .056, smooth(0, .5, t)) : mix(.056, .042, smooth(.5, 1, t)); return [r, r]; }, { from: -.03, to: .96 }), 'linen', ['hips', 'thighL', 'shinL'], { pow: 9 });
   boots(F, 'leather', 'leather', { top: .3, w: 1.02 });
   // robe: under-robe to the ankle, over-robe split at the sides, then stole and mantle
   F.add(skirt(F, 'cream', { y1: .03, len: .845, r0: [.142, .117], r1: [.262, .25], folds: 10, deep: .022, nu: 130, nv: 24, hem: a => .012 * Math.cos(a * 3) }), 'cream', skirtSkin(F));

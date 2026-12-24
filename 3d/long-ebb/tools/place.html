@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>place viewer</title><style>body{margin:0;background:#667}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script src="../vendor/three.min.js"></script><script>const Q=new URLSearchParams(location.search);const SRC=['figure','face','pose','clips','fx','stage','actor','cut',...(Q.get('src')||Q.get('p')||'town').split(',')];document.write(SRC.map(s=>`<script src="../src/${s}.js"><\/script>`).join(''))</script>
+<script>
+const load=n=>new Promise(r=>{const s=document.createElement('script');s.src='../data/'+n+'.js';s.onload=r;document.body.append(s)});
+(async()=>{const def=EBB.places[Q.get('p')||'town'];for(const n of [...def.data,'berrit','ilo','abel','nerys','dot','kip','bell'])await load(n);
+const st=window.st=EBB.stage(document.getElementById('c'),{keep:1,debug:1});st.size(innerWidth,innerHeight,1,4);const t0=performance.now();const P=window.P=def.make(st,{shadow:2048});P.cam.aspect=innerWidth/innerHeight;console.log('made in',performance.now()-t0|0);
+window.step=(s,inp,dt=1/60)=>{for(let i=0;i<Math.round(s/dt);i++){EBB.world.uTime.value+=dt;P.update(dt,inp)}};window.snap=()=>{(P.render?P.render():st.render3D(P.scene,P.cam,P.grade));const e=st.gl.getError();if(e)console.log('gl',e);return true};
+window.ready=1})();
+</script>
+<script>window.cutTest=(hero,id,ts)=>{ // draws one cut scene at several moments
+ const U=window.U||(window.U=EBB.cutUnit(st));U.cam.aspect=innerWidth/innerHeight;U.play({hero,id},P,()=>{});window.CT=0;return true};window.cutTo=t=>{const dt=1/60;while(CT<t&&U.on){CT+=dt;U.update(dt)}U.render();const e=st.gl.getError();if(e)console.log('gl',e);return U.on?U.state().i:'done'}</script>
