@@ -132,10 +132,18 @@ export function makeWorlds({ esc, linkAttrs, STATUS, groups }) {
     folio: () => `<div class="scrub leaves" data-live>${[0, 1, 2].map(k => `<div style="--k:${k}">${['packed', 'open', 'split', 'deck'].map((n, i) => `<img src="3d/folio/renders/${n}.webp" alt="${i || k ? '' : 'FOLIO packed into a stack, then open as three screens'}" loading="lazy">`).join('')}</div>`).join('')}</div>`,
     'long-ebb': () => `<div class="twice" data-live><img src="rpg/001-the-long-ebb/renders/lineup.webp" width="1600" height="800" alt="Five heroes on a stone quay at sunset, changing from 3D models to an inked 2D drawing of the same moment" loading="lazy"><img src="rpg/001-the-long-ebb/renders/lineup-ink.webp" width="1600" height="800" alt="" loading="lazy"><i></i></div>`,
     uiExplorer: () => tiles(rng),
+    rpg: () => {
+      /* the game's own answers at a trust of 10, as worked out by rpg/002-you-are-only-you/page.js */
+      const lead = 'I’m the one leading here', had = 'I already have my orders', SAY = ['No.', 'I’ll try.', 'Yes.'];
+      const calls = [['Attack', [1, lead], [1, had], [2, 'I trust you']], ['Hold here', [1, lead], [1, had], [1, 'Standing still gets us killed']], ['Protect me', [0, lead], [0, had], [1, 'The lead is against it']], ['Fall back', [0, lead], [0, had], [0, 'I’m not running from this']]];
+      return `<div class="yell"><div class="eyes"><img src="rpg/i/eyes.jpg" width="1280" height="592" alt="The hero’s eyes between two slashes of blue" loading="lazy"><p class="cry" aria-hidden="true">Attack!</p></div>
+    <ul class="squad">${['Lead', 'Medic', 'Archer'].map((n, i) => { const [a, why] = calls[0][i + 1]; return `<li data-a="${a}"><p><b>${SAY[a]}</b> <span>${why}.</span></p><img src="rpg/002-you-are-only-you/i/${n.toLowerCase()}.png" width="320" height="320" alt="" loading="lazy"><strong>${n}</strong></li>`; }).join('')}</ul>
+    <div class="calls" role="group" aria-label="Shout an order to your team">${calls.map(([c, ...a], i) => `<button type="button" aria-pressed="${!i}" data-says="${esc(JSON.stringify(a))}">${c}</button>`).join('')}</div></div>`;
+    },
   };
   const studies = g => {
     const pull = slug => live(g).find(i => i.slug === slug), lead = pull('stowork'), coast = pull('wijzer'), hush = pull('overlook'), rest = live(g).filter(i => ![lead, coast, hush].includes(i));
-    const order = ['long-ebb', 'omegaClass', 'folio', 'uiExplorer'], at = i => (order.indexOf(i.slug) + 1 || 99);
+    const order = ['rpg', 'long-ebb', 'omegaClass', 'folio', 'uiExplorer'], at = i => (order.indexOf(i.slug) + 1 || 99);
     rest.sort((a, b) => at(a) - at(b));
     return `${open(g, 'studio')}
   <header class="w">${title(g)}<p>${esc(g.line)}</p></header>

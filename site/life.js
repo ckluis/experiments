@@ -85,6 +85,20 @@
     run(s, (t, dt) => { if (still) return; hold -= dt; const go = hold > 0 ? want : 50 - 58 * Math.sin(t * .55); x += (go - x) * Math.min(1, dt * (hold > 0 ? 14 : 2.4)); s.style.setProperty('--x', x.toFixed(2)); });
   });
 
+  /* ---- the rpg: shout an order, and each teammate answers for themselves ---- */
+  const yell = $('.yell');
+  if (yell) {
+    const calls = $$('.calls button', yell), squad = $$('.squad li', yell), cry = $('.cry', yell); let k = 0, next = 3.6, held = false;
+    const shout = i => {
+      k = i; calls.forEach((b, j) => b.setAttribute('aria-pressed', j === i)); cry.textContent = `${calls[i].textContent}!`;
+      JSON.parse(calls[i].dataset.says).forEach(([a, why], j) => { squad[j].dataset.a = a; $('b', squad[j]).textContent = ['No.', 'I’ll try.', 'Yes.'][a]; $('span', squad[j]).textContent = `${why}.`; });
+      yell.classList.remove('loud'); void yell.offsetWidth; yell.classList.add('loud');
+    };
+    calls.forEach((b, i) => b.addEventListener('click', () => { held = true; $('.squad', yell).setAttribute('aria-live', 'polite'); shout(i); }));
+    $('.eyes', yell).addEventListener('click', () => $('h3 a', yell.parentElement).click());
+    run(yell, t => { if (still || held || t < next) return; next = t + 4.4; shout((k + 1) % calls.length); });
+  }
+
   /* ---- wijzer: turn the dial and the day turns with it ---- */
   const coast = $('.coast');
   if (coast) {

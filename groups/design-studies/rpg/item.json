@@ -1,0 +1,29 @@
+{
+  "name": "An RPG in the making",
+  "order": 65,
+  "status": "concept",
+  "line": "a team that can refuse you",
+  "question": "What if you could only control yourself, and your team decided whether to listen?",
+  "body": "A turn-based 3D RPG with anime cut scenes, built one numbered step at a time. The Long Ebb was the first step. The second, You are only you, is the game it became: you get one shout a round, and each teammate weighs it against how much they trust you. The page keeps score of the big bets. The game is not open source.",
+  "stack": [
+    "Godot",
+    "Custom engine layer",
+    "Motion capture",
+    "Built by agents"
+  ],
+  "links": [
+    {
+      "label": "See the game",
+      "href": "rpg/index.html"
+    },
+    {
+      "label": "Try the shout",
+      "href": "rpg/002-you-are-only-you/index.html#shout"
+    },
+    {
+      "label": "Watch the clips",
+      "href": "rpg/002-you-are-only-you/index.html#movies"
+    }
+  ],
+  "alt": "An RPG in the making: you shout an order, and three teammates each decide whether to follow it"
+}

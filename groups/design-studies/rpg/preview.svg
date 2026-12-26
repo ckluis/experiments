@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="One red figure shouts Attack, and three teammates answer: I'll try, I'll try, and yes">
+  <defs>
+    <radialGradient id="glow" cx="12%" cy="90%" r="75%"><stop offset="0" stop-color="#d3142b" stop-opacity=".34"/><stop offset="1" stop-color="#d3142b" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#efe6d6" fill-opacity=".06"/></pattern>
+    <g id="body"><path d="M-24 0C-25-34-27-62-17-80Q0-92 17-80C27-62 25-34 24 0Z"/><circle cy="-101" r="17"/></g>
+  </defs>
+  <rect width="640" height="400" fill="#14110c"/><rect width="640" height="400" fill="url(#dots)"/><rect width="640" height="400" fill="url(#glow)"/>
+  <text x="40" y="58" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="26" fill="#efe6d6">Shout, and see who listens.</text>
+  <g font-family="'Barlow Condensed', 'Arial Narrow', Arial, sans-serif" font-style="italic" font-weight="800" text-anchor="middle">
+    <path d="M52 112L222 104L214 166L150 163L136 186L130 163L46 160Z" fill="#fff"/><text x="134" y="149" font-size="40" fill="#d3142b">Attack!</text>
+    <g fill="#efe6d6" font-size="24">
+      <path d="M284 154H376V196H338L330 210L322 196H284Z" fill="#8a5200"/><text x="330" y="183">I’ll try.</text>
+      <path d="M394 154H486V196H448L440 210L432 196H394Z" fill="#8a5200"/><text x="440" y="183">I’ll try.</text>
+      <path d="M504 154H596V196H558L550 210L542 196H504Z" fill="#0b6b3d"/><text x="550" y="183">Yes.</text>
+    </g>
+  </g>
+  <g fill="#d3142b" transform="translate(130 360) scale(1.36)"><use href="#body"/><path d="M14-84C34-92 42-74 62-84C54-66 38-60 14-70Z"/><path d="M-26-40L-58-6L-54-2L-20-32Z"/></g>
+  <g fill="#efe6d6"><use href="#body" x="330" y="360"/><use href="#body" x="440" y="360"/><use href="#body" x="550" y="360"/></g>
+  <path d="M40 360H600" stroke="#efe6d6" stroke-opacity=".3"/>
+</svg>
