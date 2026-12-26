@@ -26,7 +26,7 @@ button:focus-visible{clip-path:none}
 .v2{left:20.6%;width:35.4%;clip-path:polygon(25.4% 0,100% 0,74.6% 100%,0 100%)}
 .v2>img{object-position:40% 50%}
 .v3{left:47.6%;width:52.4%;clip-path:polygon(17.2% 0,100% 0,100% 100%,0 100%)}
-.v3>video,.v3>img{object-position:38% 50%}
+.v3>video,.v3>img{object-position:60% 50%}
 .tag{position:absolute;bottom:clamp(24px,5vh,56px);display:flex;flex-direction:column;align-items:flex-start}
 .v1 .tag{left:max(3vw,18px)}
 .v2 .tag{left:max(2vw,18px)}
@@ -113,7 +113,7 @@ dialog video{width:100%;aspect-ratio:16/9;background:#000}
   .v1{height:31%;clip-path:polygon(0 0,100% 0,100% 74%,0 100%)}
   .v2{inset-block:23.7% auto;height:36%;clip-path:polygon(0 22%,100% 0,100% 78%,0 100%)}
   .v3{inset-block:auto 0;height:47.7%;clip-path:polygon(0 16.5%,100% 0,100% 100%,0 100%)}
-  .v1>img{object-position:50% 80%}.v2>img{object-position:50% 40%}
+  .v1>img{object-position:50% 80%}.v2>img{object-position:50% 40%}.v3>video,.v3>img{object-position:14% 50%}
   .v1 .tag{bottom:auto;top:18px}.v2 .tag{bottom:14%}
   .v3 .tag{bottom:22px;right:auto;left:18px;align-items:flex-start}h1{text-align:left;font-size:clamp(62px,19vw,130px)}.v3 h1{font-size:clamp(54px,17vw,120px)}
   .two,.desk,.paths{grid-template-columns:minmax(0,1fr)}

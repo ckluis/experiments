@@ -71,10 +71,12 @@ const clips = [
   ['8-map-movement', 'Crossing the map', 'Choosing squares and climbing the ruins.', 's4'],
   ['11-bow-sling-staff', 'Bow, sling and staff', 'The rest of the field at work.', 's4'],
   ['13-clothes', 'Clothes that move', 'Four people run in, stop and strike, and what they wear follows.', 's4'],
-  ['3-strike', 'The strike', 'One sword blow, start to finish.', ''],
-  ['4-run', 'The run', 'Weight, scarf and coat at full speed.', ''],
-  ['14-new-face', 'The new face', 'The hero’s face and hair, redrawn: at rest, blinking and calling out.', ''],
-  ['1-grip', 'The grip', 'Both hands on the sword, up close.', ''],
+  ['2-faces', 'Faces', 'The team up close, each through a few moods, and the masks they fight.', 's4'],
+  ['15-voices', 'Old voices, new voices', 'The same lines spoken by the first voices and by the ones in the game now.', 's4'],
+  ['3-strike', 'The strike', 'One sword blow, start to finish.', 's4'],
+  ['4-run', 'The run', 'Weight, scarf and coat at full speed.', 's4'],
+  ['14-new-face', 'The new face', 'The hero’s face and hair, redrawn: at rest, blinking and calling out.', 's4'],
+  ['1-grip', 'The grip', 'Both hands on the sword, up close.', 's4'],
 ];
 $('page').innerHTML = clips.map(([f, name, , cls], i) =>
   `<button class="shot ${cls}" data-i="${i}" aria-label="Play ${name}"><img src="i/${f}.jpg" alt="" loading="lazy"><span>${name}</span></button>`).join('');
