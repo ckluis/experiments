@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>You are only you</title>
+<meta name="description" content="A turn-based 3D RPG where you only ever control yourself and your team decides whether to listen. The idea, a shout you can try, and eleven clips.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://ckluis.github.io/experiments/rpg/002-you-are-only-you/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ckluis / experiments"><meta property="og:url" content="https://ckluis.github.io/experiments/rpg/002-you-are-only-you/">
+<meta property="og:title" content="You are only you"><meta property="og:description" content="A turn-based 3D RPG where you only ever control yourself and your team decides whether to listen. The idea, a shout you can try, and eleven clips.">
+<meta property="og:image" content="https://ckluis.github.io/experiments/rpg/i/social.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#d3142b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../page.css">
+</head><body>
+<header id="game" class="red open">
+  <nav class="wide"><a href="../">All steps</a> <a href="#movies">Watch the clips</a></nav>
+  <div class="wide two">
+    <div>
+      <p class="num">.002</p>
+      <h1>You are only you</h1>
+      <h2>Your team has a mind of its own</h2>
+      <p class="lead">This is a turn-based RPG where you only ever control yourself. Everyone else decides for themselves, and they may or may not do what you say.</p>
+      <p>You start by picking one of three or four very different people. Each has a past, and that choice decides where you stand: at the back of someone else’s team, at the front of your own, or in command of a raid.</p>
+      <p>From there you walk towns and maps, go down into dungeons in first person, and fight on open ground. When a blow really matters, the fight can cut to an anime scene. You can switch those off.</p>
+    </div>
+    <img class="cut" src="i/stand.jpg" alt="The hero in a red scarf stands with sword lowered under blossom trees, a beaten raider behind">
+  </div>
+</header>
+<main>
+<section id="shout" class="white">
+  <div class="wide">
+    <h2>Shout, and see who listens</h2>
+    <p class="lead">You get one shout a round. Your team weighs it against how much they trust you, what the lead already told them and how the fight looks from where they stand. Then they tell you why.</p>
+    <div class="desk">
+      <div class="controls">
+        <div class="orders" id="orders" role="group" aria-label="What you shout"></div>
+        <label for="trust">How much they trust you <output id="trustOut"></output></label>
+        <input type="range" id="trust" min="-40" max="60" step="5" value="10">
+        <label class="check" for="hurt"><input type="checkbox" id="hurt"> The whole team is badly hurt</label>
+      </div>
+      <div class="crew" id="crew" aria-live="polite"></div>
+    </div>
+    <p class="note">These are the answers and the weights the game uses today. Here the lead has already given orders and every enemy is within reach.</p>
+  </div>
+</section>
+
+<section id="scale" class="pink">
+  <div class="wide">
+    <h2>The fight gets bigger. You stay one person.</h2>
+    <div class="scale" id="figures">
+      <figure><div data-n="solo"></div><figcaption><h3>You</h3>A move, an action and a shout.</figcaption></figure>
+      <figure><div data-n="team"></div><figcaption><h3>Your team</h3>Three to five people. They walk the maps and go into dungeons together.</figcaption></figure>
+      <figure><div data-n="raid"></div><figcaption><h3>The raid</h3>Teams join up to fight on large maps. You might follow, lead a team or lead them all.</figcaption></figure>
+    </div>
+    <h3 class="ask">So who are you in this world?</h3>
+    <dl class="paths">
+      <div><dt>The dungeon crawler</dt><dd>Your team and the dark are enough. Now and then a raid pulls you in anyway.</dd></div>
+      <div><dt>The mercenary</dt><dd>You join whichever team or raid will have you, then move on to the next.</dd></div>
+      <div><dt>The leader</dt><dd>You give the orders. What you did last time decides how closely people follow.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="movies" class="ink">
+  <div class="wide">
+    <h2>Eleven clips from the game</h2>
+    <p class="lead">Filmed in the engine as it runs now. Pick one to play it. Seven of them have sound. The two cut scene clips have bright flashes.</p>
+    <div class="page" id="page"></div>
+  </div>
+</section>
+
+<section id="evolution" class="white">
+  <div class="wide">
+    <h2>From .001 to .002</h2>
+    <p class="lead">The Long Ebb asked whether one 3D hero could hold up in a town, a battle, a dungeon and an inked cut scene. It could. .002 keeps that idea and builds a different game on it.</p>
+    <div class="tabs" id="tabs" role="group" aria-label="What to compare"></div>
+    <div class="compare" id="compare">
+      <img id="cNew" alt=""><img id="cOld" alt="">
+      <i></i>
+      <input type="range" id="wipe" min="0" max="100" value="50" aria-label="Slide between .001 and .002">
+    </div>
+    <div class="sides"><span>.001</span><span>.002</span></div>
+    <div class="two lists">
+      <div><h3>Kept</h3><ul><li>3D characters that also star in the drawn scenes</li><li>Towns and maps you walk through</li><li>Turn-based battles on a grid with heights</li><li>First-person dungeons</li><li>Cut scenes you can turn off</li></ul></div>
+      <div><h3>New</h3><ul><li>A different story, world and cast</li><li>You control one person, where .001 gave you all five heroes</li><li>Teammates who judge you and remember</li><li>Its own engine layer on Godot, in place of a browser page</li><li>Movement taken from real captured motion</li><li>Music and sound</li></ul></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="ink"><div class="wide">
+  <p>A purely digital experiment, built by AI agents.</p>
+  <p><a href="../">All steps</a> <a href="../001-the-long-ebb/">Play .001, The Long Ebb</a></p>
+  <p class="small">Copyright 2026 Chris Kluis. All rights reserved: unlike most of these experiments, this one is not open source. Some movement uses data from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.</p>
+</div></footer>
+<dialog id="player" aria-labelledby="pName">
+  <video id="pVideo" controls playsinline></video>
+  <div class="bar"><div><h3 id="pName"></h3><p id="pText"></p></div>
+  <div class="btns"><button id="pPrev">Previous</button><button id="pNext">Next</button><button id="pClose">Close</button></div></div>
+</dialog>
+<script src="page.js"></script>
+</body></html>

@@ -119,5 +119,12 @@ a value in every matrix row to `rewrites/data.json`, plus a card folder under `g
 to the page through `"page"` in its `group.json`. Lines of code are counted one way for every rewrite;
 [`rewrites/evidence/kloc.md`](rewrites/evidence/kloc.md) has the rule and the output.
 
+## The RPG
+
+[`rpg/`](rpg/) has its own landing page and a numbered folder per step: `001-the-long-ebb` is The Long Ebb, and `002-you-are-only-you` is the
+game it became. The big bets on the landing page are the `steps` list in [`rpg/bets.js`](rpg/bets.js). The game's code is private.
+
+**`rpg/` is not open source.** [`rpg/LICENSE`](rpg/LICENSE) covers that folder only. `3d/long-ebb/` is a redirect to its new address.
+
 `baton.html` is a redirect stub — baton moved to its own repository, and the old
 URL is kept so existing links still land somewhere useful.

@@ -130,7 +130,7 @@ export function makeWorlds({ esc, linkAttrs, STATUS, groups }) {
   const art = {
     omegaClass: () => scrub(['closed', 'open-station', 'asado'].map(n => `3d/omegaClassGrills/assets/${n}.webp`), 'omegaClass closed; its roofs lift and its fire is lit'),
     folio: () => `<div class="scrub leaves" data-live>${[0, 1, 2].map(k => `<div style="--k:${k}">${['packed', 'open', 'split', 'deck'].map((n, i) => `<img src="3d/folio/renders/${n}.webp" alt="${i || k ? '' : 'FOLIO packed into a stack, then open as three screens'}" loading="lazy">`).join('')}</div>`).join('')}</div>`,
-    'long-ebb': () => `<div class="twice" data-live><img src="3d/long-ebb/renders/lineup.webp" width="1600" height="800" alt="Five heroes on a stone quay at sunset, changing from 3D models to an inked 2D drawing of the same moment" loading="lazy"><img src="3d/long-ebb/renders/lineup-ink.webp" width="1600" height="800" alt="" loading="lazy"><i></i></div>`,
+    'long-ebb': () => `<div class="twice" data-live><img src="rpg/001-the-long-ebb/renders/lineup.webp" width="1600" height="800" alt="Five heroes on a stone quay at sunset, changing from 3D models to an inked 2D drawing of the same moment" loading="lazy"><img src="rpg/001-the-long-ebb/renders/lineup-ink.webp" width="1600" height="800" alt="" loading="lazy"><i></i></div>`,
     uiExplorer: () => tiles(rng),
   };
   const studies = g => {
