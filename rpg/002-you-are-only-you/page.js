@@ -73,7 +73,7 @@ const clips = [
   ['13-clothes', 'Clothes that move', 'Four people run in, stop and strike, and what they wear follows.', 's4'],
   ['3-strike', 'The strike', 'One sword blow, start to finish.', ''],
   ['4-run', 'The run', 'Weight, scarf and coat at full speed.', ''],
-  ['2-faces', 'Faces', 'You, the team and the enemy, feeling things.', ''],
+  ['14-new-face', 'The new face', 'The hero’s face and hair, redrawn: at rest, blinking and calling out.', ''],
   ['1-grip', 'The grip', 'Both hands on the sword, up close.', ''],
 ];
 $('page').innerHTML = clips.map(([f, name, , cls], i) =>

@@ -18,7 +18,7 @@ const steps = [
   {num: '.002', name: 'You are only you', text: 'One team battle, the first stretch of a crypt and two cut scenes. No towns yet. Today’s names are stand-ins.', link: ['002-you-are-only-you/#movies', 'Watch the clips'], bets: [
     ['test', 'You only control yourself', 'A turn-based fight stays exciting when you play one person in it.'],
     ['test', 'Trust decides who listens', 'Shouting to a team that can refuse beats steering them yourself.'],
-    ['test', 'Big-studio quality, made digitally by agents', 'Closer again, but not there. Clothes move like cloth now. Faces and voices are the weakest parts.'],
+    ['test', 'Big-studio quality, made digitally by agents', 'Closer again, but not there. Clothes move like cloth and the hero has a new face. Voices are the weakest part now.'],
     ['test', 'Our own layer on Godot', 'Small, fast and good-looking. We haven’t measured it on a phone yet.'],
   ]},
   {num: '.003', name: 'Say it out loud', text: 'Hold a button and talk to your team in the .002 battle. Tested on synthetic speech only so far.', link: ['003-say-it-out-loud/', 'See what it hears'], bets: [
