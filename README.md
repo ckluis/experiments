@@ -77,7 +77,8 @@ folder and its metadata — don't edit it by hand.
 | Design studies | **omegaClass** — an outdoor fire station in one cabinet | Three.js · Parametric rig · PBR + reflections · No-build | Concept | [open the 3d](3d/omegaClassGrills/index.html) · [read the plan](3d/omegaClassGrills/PLAN.md) |
 | Design studies | **STOWORK** — a carry-on that becomes a workstation | Three.js · Parametric rig · No-build | Concept | [open the 3d](3d/portable-office/index.html) · [read the plan](3d/portable-office/PLAN.md) |
 | Design studies | **FOLIO** — a desk that packs into three 20 cm squares | Three.js · Parametric rig · GLSL · No-build | Concept | [open the 3d](3d/folio/index.html) · [read the plan](3d/folio/PLAN.md) |
-| Design studies | **The Long Ebb** — five RPG heroes, built once and drawn two ways | Three.js · Procedural sculpting · GLSL ink and paint · No-build | Concept | [play it](3d/long-ebb/index.html) · [read the plan](3d/long-ebb/PLAN.md) |
+| Design studies | **An RPG in the making** — a team that can refuse you | Godot · Custom engine layer · Motion capture · Built by agents | Concept | [see the game](rpg/index.html) · [try the shout](rpg/002-you-are-only-you/index.html#shout) · [watch the clips](rpg/002-you-are-only-you/index.html#movies) |
+| Design studies | **The Long Ebb** — five RPG heroes, built once and drawn two ways | Three.js · Procedural sculpting · GLSL ink and paint · No-build | Concept | [play it](rpg/001-the-long-ebb/index.html) · [read the plan](rpg/001-the-long-ebb/PLAN.md) |
 <!-- registry:end -->
 
 ## Card drawings
