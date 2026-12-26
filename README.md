@@ -122,8 +122,8 @@ to the page through `"page"` in its `group.json`. Lines of code are counted one 
 
 ## The RPG
 
-[`rpg/`](rpg/) has its own landing page and a numbered folder per step: `001-the-long-ebb` is The Long Ebb, and `002-you-are-only-you` is the
-game it became. The big bets on the landing page are the `steps` list in [`rpg/bets.js`](rpg/bets.js). The game's code is private.
+[`rpg/`](rpg/) has its own landing page and a numbered folder per step: `001-the-long-ebb` is The Long Ebb, `002-you-are-only-you` is the
+game it became, and `003-say-it-out-loud` is talking to your team by voice. The big bets on the landing page are the `steps` list in [`rpg/bets.js`](rpg/bets.js). The game's code is private.
 
 **`rpg/` is not open source.** [`rpg/LICENSE`](rpg/LICENSE) covers that folder only. `3d/long-ebb/` is a redirect to its new address.
 

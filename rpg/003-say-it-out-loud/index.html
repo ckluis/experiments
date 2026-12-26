@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Say it out loud</title>
+<meta name="description" content="Step .003 of our RPG: hold a button, talk to your team in your own words, and the game works out what you meant, on your own device.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://ckluis.github.io/experiments/rpg/003-say-it-out-loud/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="ckluis / experiments"><meta property="og:url" content="https://ckluis.github.io/experiments/rpg/003-say-it-out-loud/">
+<meta property="og:title" content="Say it out loud"><meta property="og:description" content="Step .003 of our RPG: hold a button, talk to your team in your own words, and the game works out what you meant, on your own device.">
+<meta property="og:image" content="https://ckluis.github.io/experiments/rpg/003-say-it-out-loud/i/shout.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../i/icon.png">
+<meta name="theme-color" content="#ffd05a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../page.css">
+</head><body>
+<header class="gold open">
+  <nav class="wide"><a href="../">All steps</a> <a href="#movies">Watch it played</a></nav>
+  <div class="wide two">
+    <div>
+      <p class="num">.003</p>
+      <h1>Say it out loud</h1>
+      <h2>Hold the button and talk to your team</h2>
+      <p class="lead">In .002 you picked your shout from four buttons. Now you can say it in your own words. The game works out who you’re talking to and what you want, and your team still decides whether to do it.</p>
+      <p>All of it happens on your own device. Nothing you say is saved or sent anywhere.</p>
+      <p><strong>So far it has only heard synthetic speech.</strong> Nobody has talked to it through a real microphone yet, so this is an early test and not a promise.</p>
+    </div>
+    <img class="cut" src="i/shout.jpg" alt="The hero in a red scarf calls out to the team, arm raised">
+  </div>
+</header>
+<main>
+<section class="white">
+  <div class="wide">
+    <h2>Tap a line, see what it hears</h2>
+    <p class="lead">These are recorded results. We spoke each line in a synthetic voice, played it to the game’s listener and wrote down what came back, including the ones it got wrong.</p>
+    <div class="desk say-desk">
+      <div class="lines" id="lines" role="group" aria-label="What you say"></div>
+      <div class="heard" id="heard" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="pink">
+  <div class="wide">
+    <h2>Two small models, no internet</h2>
+    <p class="lead">One model turns your voice into words. The other knows only this game, and turns those words into orders. It can’t invent a move, because the game’s rules decide what happens next.</p>
+    <figure class="sizes" id="sizes"></figure>
+    <p class="note">Drawn to scale by file size. The large ones are ready-made language models we tried with one simple prompt and no training. They got fewer than one order in five right. A plain word matcher got about 61 to 64 in 100.</p>
+    <dl class="paths">
+      <div><dt>Two orders in one breath</dt><dd>“Archer, shoot the brute! Medic, stay here!” sends each of them their own order.</dd></div>
+      <div><dt>Names carry weight</dt><dd>Someone you call by name finds you harder to ignore than when you shout at everyone.</dd></div>
+      <div><dt>“Say that again?”</dt><dd>When it isn’t sure, a teammate asks. You can repeat it or tap one of its best guesses, at no cost.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="movies" class="ink">
+  <div class="wide">
+    <h2>Watch it played</h2>
+    <p class="lead">Four clips of the real game, with sound. The player’s voice is synthetic too: a sound file stands in for the microphone. The hearing, the understanding and the answers are the game’s own.</p>
+    <div class="page" id="page"></div>
+  </div>
+</section>
+
+<section class="white">
+  <div class="wide">
+    <h2>How often it gets you right</h2>
+    <p class="lead">We played it 464 recordings in synthetic voices, using 58 sentences it had never met. Each mark is one recording.</p>
+    <div class="marks" id="tally" aria-hidden="true"></div>
+    <dl class="paths tally">
+      <div><dt><i class="ok"></i>400 right</dt><dd>It did what was asked, or knew it wasn’t an order.</dd></div>
+      <div><dt><i class="huh"></i>61 not acted on</dt><dd>For 59 it asked “Say that again?”. Two were orders it took for chat.</dd></div>
+      <div><dt><i class="bad"></i>3 acted on wrongly</dt><dd>It was sure of itself and did the wrong thing. This is the one that would annoy you.</dd></div>
+    </dl>
+    <div class="two lists">
+      <div><h3>Works today</h3><ul><li>Attack, hold, protect, fall back, and refusing an order</li><li>“The raider on the left”, “the weakest one”, “the big one”</li><li>Ignoring chat that isn’t meant for the team</li><li>The battle, in our Mac test build</li></ul></div>
+      <div><h3>Not known yet</h3><ul><li>How it does with real people and real microphones</li><li>Shouting, children’s voices and strong accents</li><li>Windows, iPhone and Android: not built yet</li><li>Whether it’s more fun than pressing a button</li></ul></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="ink"><div class="wide">
+  <p>A purely digital experiment, built by AI agents.</p>
+  <p><a href="../">All steps</a> <a href="../002-you-are-only-you/">See .002, You are only you</a></p>
+  <p class="small">Copyright 2026 Chris Kluis. All rights reserved: unlike most of these experiments, this one is not open source. Some movement uses data from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.</p>
+</div></footer>
+<dialog id="player" aria-labelledby="pName">
+  <video id="pVideo" controls playsinline></video>
+  <div class="bar"><div><h3 id="pName"></h3><p id="pText"></p></div>
+  <div class="btns"><button id="pPrev">Previous</button><button id="pNext">Next</button><button id="pClose">Close</button></div></div>
+</dialog>
+<script src="page.js"></script>
+</body></html>

@@ -18,8 +18,12 @@ const steps = [
   {num: '.002', name: 'You are only you', text: 'One team battle, the first stretch of a crypt and two cut scenes. No towns yet. Today’s names are stand-ins.', link: ['002-you-are-only-you/#movies', 'Watch the clips'], bets: [
     ['test', 'You only control yourself', 'A turn-based fight stays exciting when you play one person in it.'],
     ['test', 'Trust decides who listens', 'Shouting to a team that can refuse beats steering them yourself.'],
-    ['test', 'Big-studio quality, made digitally by agents', 'Closer again, but not there. The team speaks now, with synthetic voices that still need work, and clothes move stiffly.'],
+    ['test', 'Big-studio quality, made digitally by agents', 'Closer again, but not there. Clothes move like cloth now. Faces and voices are the weakest parts.'],
     ['test', 'Our own layer on Godot', 'Small, fast and good-looking. We haven’t measured it on a phone yet.'],
+  ]},
+  {num: '.003', name: 'Say it out loud', text: 'Hold a button and talk to your team in the .002 battle. Tested on synthetic speech only so far.', link: ['003-say-it-out-loud/', 'See what it hears'], bets: [
+    ['test', 'Talking beats pressing buttons', 'Giving an order in your own words feels more like leading people. No real person has tried it yet.'],
+    ['test', 'A small model on your device is enough', 'Of 464 test recordings, 400 went right and 3 were acted on wrongly. Nothing is sent anywhere.'],
   ]},
   {num: 'Next', name: 'Waiting for a number', text: 'Bets we’ve named but not started. Each one moves up when we build it.', bets: [
     ['wait', 'Your character changes the game', 'Three or four very different people, each starting from a different place in the world.'],
