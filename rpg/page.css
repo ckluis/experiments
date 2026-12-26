@@ -67,7 +67,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0;cursor
 .page{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;margin-top:44px}
 .shot{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;height:clamp(150px,19vw,250px);grid-column:span 3;background:#000}
 .shot.a{height:clamp(240px,33vw,430px)}
-.s7{grid-column:span 7}.s6{grid-column:span 6}.s5{grid-column:span 5}
+.s7{grid-column:span 7}.s5{grid-column:span 5}.s4{grid-column:span 4}
 .shot>img,.shot>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .shot.whole>img{object-fit:contain}
 .shot:hover>img{transform:scale(1.05)}
@@ -117,7 +117,7 @@ dialog video{width:100%;aspect-ratio:16/9;background:#000}
   .cut{aspect-ratio:16/10}
   .step{grid-template-columns:minmax(0,1fr)}
   .jump{top:18px;right:18px}
-  .shot{grid-column:span 6}.shot.a{grid-column:1/-1}
+  .shot{grid-column:span 6}.shot.a,.shot:last-child{grid-column:1/-1}
 }
 @media(max-width:560px){
   .scale{grid-template-columns:1fr}.scale figure:nth-child(1) svg{width:35%}.scale figure:nth-child(2) svg{width:52%}
