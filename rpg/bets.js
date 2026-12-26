@@ -15,10 +15,10 @@ const steps = [
   {num: '.001', name: 'The Long Ebb', text: 'A browser study with five heroes and no story.', link: ['001-the-long-ebb/', 'Play it'], bets: [
     ['held', 'Build a hero once, use them everywhere', 'The same 3D character works in a town, a battle, a dungeon and a drawn cut scene.'],
   ]},
-  {num: '.002', name: 'You are only you', text: 'One team battle, the first stretch of a crypt and a cut scene. No towns yet. Today’s names are stand-ins.', link: ['002-you-are-only-you/#movies', 'Watch the clips'], bets: [
+  {num: '.002', name: 'You are only you', text: 'One team battle, the first stretch of a crypt and two cut scenes. No towns yet. Today’s names are stand-ins.', link: ['002-you-are-only-you/#movies', 'Watch the clips'], bets: [
     ['test', 'You only control yourself', 'A turn-based fight stays exciting when you play one person in it.'],
     ['test', 'Trust decides who listens', 'Shouting to a team that can refuse beats steering them yourself.'],
-    ['test', 'Big-studio quality, made digitally by agents', 'Much closer than it was. Faces, body movement and voices aren’t there yet.'],
+    ['test', 'Big-studio quality, made digitally by agents', 'Closer again, but not there. The team speaks now, with synthetic voices that still need work, and clothes move stiffly.'],
     ['test', 'Our own layer on Godot', 'Small, fast and good-looking. We haven’t measured it on a phone yet.'],
   ]},
   {num: 'Next', name: 'Waiting for a number', text: 'Bets we’ve named but not started. Each one moves up when we build it.', bets: [

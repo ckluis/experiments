@@ -29,4 +29,5 @@ Barlow, Barlow Condensed, Grenze and Schibsted Grotesk, each under the SIL Open 
 - Movement: the CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. Free to use, also commercially.
 - Character base data: MakeHuman, CC0.
 - Recorded instruments and effects: Versilian Studios (VSCO 2 CE and VCSL) and Kenney, all CC0.
+- Voices: synthetic, made with the Kokoro 82M speech model, whose weights are under the Apache License 2.0. No actors were recorded.
 - Engine: Godot, MIT licence.
