@@ -23,7 +23,7 @@ const steps = [
   ]},
   {num: '.003', name: 'Say it out loud', text: 'Hold a button and talk to your team in the .002 battle. Tested on synthetic speech only so far.', link: ['003-say-it-out-loud/', 'See what it hears'], bets: [
     ['test', 'Talking beats pressing buttons', 'Giving an order in your own words feels more like leading people. No real person has tried it yet.'],
-    ['test', 'A small model on your device is enough', 'Of 464 test recordings, 400 went right and 3 were acted on wrongly. Nothing is sent anywhere.'],
+    ['test', 'A small model on your device is enough', 'Of 464 test recordings, 399 went right and 1 was acted on wrongly. Nothing is sent anywhere.'],
   ]},
   {num: 'Next', name: 'Waiting for a number', text: 'Bets we’ve named but not started. Each one moves up when we build it.', bets: [
     ['wait', 'Your character changes the game', 'Three or four very different people, each starting from a different place in the world.'],

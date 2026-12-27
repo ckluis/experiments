@@ -48,11 +48,11 @@ $('lines').onclick = e => {
 pick(lines[0]);
 
 // The models by file size: areas are to scale.
-const sizes = [[640, '640 MB', 'The largest language model we tried'], [290, '290 MB', 'The smallest we tried'], [28, '28 MB', 'Ours: hears the words', 1], [.3, '0.3 MB', 'Ours: works out the order', 1]];
+const sizes = [[640, '640 MB', 'The largest language model we tried'], [290, '290 MB', 'The smallest we tried'], [14, '14 MB', 'Ours: hears the words', 1], [.3, '0.3 MB', 'Ours: works out the order', 1]];
 $('sizes').innerHTML = sizes.map(([mb, big, what, ours]) => `<div${ours ? ' class="ours"' : ''}><i style="width:${(Math.sqrt(mb / 640) * 100).toFixed(2)}%"></i><p><strong>${big}</strong>${what}</p></div>`).join('');
 
-// 464 test recordings, from rpg-engine/voice/sentences.json.
-$('tally').innerHTML = [...Array(464)].map((_, i) => `<i class="${i < 400 ? 'ok' : i < 461 ? 'huh' : 'bad'}"></i>`).join('');
+// 464 test recordings, played to the current listener: 399 right, 64 not acted on, 1 wrong.
+$('tally').innerHTML = [...Array(464)].map((_, i) => `<i class="${i < 399 ? 'ok' : i < 463 ? 'huh' : 'bad'}"></i>`).join('');
 
 // The clips. File names match rpg-engine/voice.
 const clips = [
